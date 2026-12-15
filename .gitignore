@@ -13,3 +13,11 @@ keys/
 
 # Cache của IDE / plugin — không phải mã nguồn app
 /.impeccable/
+
+# Đồ nghề riêng của người phát hành (ký pack, đóng gói, nghiệm thu) — chỉ chạy trên máy mình
+/sign-pack.js
+/release-tool.js
+/release-tool.html
+/release-tool.bat
+/pack-collab.js
+/test-local-subdir.js
