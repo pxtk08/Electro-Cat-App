@@ -1,0 +1,1271 @@
+/* Ghim file hay dùng + đánh dấu file đang dùng (lưu trong trình duyệt/app) */
+const lsGet = (k,d) => { try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch{ return d; } };
+const lsSet = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} };
+const lsArr = k => { const v=lsGet(k,[]); return Array.isArray(v)?v:[]; };
+let FAV = new Set(lsArr("ecFav")), USEDS = lsArr("ecUsed");
+const favSort = a => FAV.size ? a.map((f,i)=>[f,i]).sort((x,y)=>((FAV.has(y[0].key)?1:0)-(FAV.has(x[0].key)?1:0))||(x[1]-y[1])).map(x=>x[0]) : a;
+const isUsed = f => !!f.key && USEDS.length>0 && USEDS[USEDS.length-1]===f.key;
+/* Tìm kiếm + sắp xếp danh sách */
+let Q="", SORT=lsGet("ecSort","def"), CURALL=[];
+const normQ = s => String(s==null?"":s).normalize("NFD").replace(/\p{M}/gu,"").replace(/đ/g,"d").toLowerCase();
+const filterItems = a => { const q=normQ(Q.trim()); return q ? a.filter(f=>normQ((f.name||"")+" "+(f.file||"")).includes(q)) : a; };
+const sortItems = a => { let r=a.slice(); if(SORT==="name") r.sort((x,y)=>String(x.name||x.file).localeCompare(String(y.name||y.file),undefined,{numeric:true,sensitivity:"base"})); else if(SORT==="recent"){ const pos=f=>f.key?USEDS.lastIndexOf(f.key):-1; r=r.map((f,i)=>[f,i]).sort((x,y)=>(pos(y[0])-pos(x[0]))||(x[1]-y[1])).map(z=>z[0]); } return favSort(r); };
+const TL={vi:{q:"Tìm file…  ( / )",sd:"Mặc định",sn:"Theo tên A→Z",sr:"Dùng gần đây",nm:"Không có file nào khớp",nh:"Thử từ khóa khác hoặc xóa ô tìm.",xo:"Kết quả ở mục khác"},en:{q:"Search files…  ( / )",sd:"Default",sn:"Name A→Z",sr:"Recently used",nm:"No matching files",nh:"Try another keyword or clear the search.",xo:"Results in other sections"},ru:{q:"Поиск файлов…  ( / )",sd:"По умолчанию",sn:"По имени А→Я",sr:"Недавно использованные",nm:"Ничего не найдено",nh:"Попробуйте другой запрос или очистите поиск.",xo:"Результаты в других разделах"},pt:{q:"Buscar arquivos…  ( / )",sd:"Padrão",sn:"Nome A→Z",sr:"Usados recentemente",nm:"Nenhum arquivo encontrado",nh:"Tente outra palavra ou limpe a busca.",xo:"Resultados em outras seções"},zh:{q:"搜索文件…  ( / )",sd:"默认",sn:"名称 A→Z",sr:"最近使用",nm:"没有匹配的文件",nh:"请尝试其他关键词或清空搜索。",xo:"其他分类中有结果"},ja:{q:"ファイルを検索…  ( / )",sd:"デフォルト",sn:"名前順 A→Z",sr:"最近使用",nm:"一致するファイルがありません",nh:"別のキーワードを試すか検索をクリアしてください。",xo:"他のセクションに結果があります"}};
+const noMatchHtml = t => { const T=TL[S.lang]||TL.vi; return `<div class="empty"><div class="eico"><span class="tico"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></span></div><div class="et">${T.nm}</div><div class="eh">${T.nh}</div></div>`; };
+function syncTools(n){ const box=document.getElementById("tools"); if(!box) return; const T=TL[S.lang]||TL.vi; box.hidden = !(n>0); const q=document.getElementById("q"), sel=document.getElementById("sortSel"), x=document.getElementById("qx"); q.placeholder=T.q; const h=[["def",T.sd],["name",T.sn],["recent",T.sr]].map(([k,l])=>`<option value="${k}">${l}</option>`).join(""); if(sel._h!==h){ sel._h=h; sel.innerHTML=h; } sel.value=SORT; x.hidden=!Q; }
+const STAR = on => `<svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="${on?"currentColor":"none"}" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"/></svg>`;
+const emptyHtml = (t, withSync) => {
+  const r=S.region, ic = isSpecial(r) ? `<span class="tico">${COMPASS}</span>` : isUnofficial(r) ? `<span class="tico">${FOLDERPLUS}</span>` : isOther(r) ? `<span class="tico">${PACKAGE_ICON}</span>` : `<i class="rico" data-r="${ricoOf(r)}"></i>`;
+  const g = ISG() && !isUnofficial(r);
+  return `<div class="empty"><div class="eico">${ic}</div><div class="et">${t.none}</div>${API?`<div class="eh">${isUnofficial(r)?t.unoffHint:(g?t.gachaEmpty:t.emptyDrop)}</div>`:""}${withSync&&API&&API.syncList&&!hasAnyFile()&&!isUnofficial(r)?`<button class="btn pri" data-sync="1">☁ ${t.syncOpen}</button>`:""}</div>`;
+};
+const API = window.api || null;
+const BASE = API ? API.dataBase : "";
+/* Cây collab KHÔNG nằm trong data/ nữa mà ở thư mục Data-Collab CÙNG CẤP với data -> main.js đưa luôn
+   gốc file:// và tên thư mục ấy (đọc từ GACHA_DIR_NAME) để relDir()/link "Xem" không phải hardcode đường dẫn. */
+const CINF = (API && API.collabInfo) || {};
+const CBASE = CINF.base || BASE, CNAME = CINF.name || "Data-Collab";
+let NAMES = {}, CUR = [], UNI = {dir:null,exists:false}, SETUP = {cands:[],chosen:null};
+// Ngôn ngữ: ưu tiên lựa chọn đã lưu (bấm nút VI/EN/RU/PT); chưa có thì theo ngôn ngữ của Windows; không hỗ trợ thì dùng English
+function initLang(){
+  const saved=lsGet("ecLang",null); if(saved && LANGS[saved]) return saved;
+  const prefs=(navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language];
+  for(const l of prefs){ const c=String(l||"").toLowerCase().slice(0,2); if(LANGS[c]) return c; }
+  return "en";
+}
+const ricoOf = r => (r === "WindrestPeak" ? "Mondstadt" : r); // Windrest Peak dùng lại icon Mondstadt
+const S = {region:"Mondstadt", lang:initLang(), kind:"le", ed:"", area:"", regsCollapsed:(()=>{ try{ return localStorage.getItem("regsCollapsed")==="1"; }catch{ return false; } })(), collab:lsGet("ecCollab",false), world:lsGet("ecWorld","gacha")};
+/* Bản collab (Electro Cat × Gachatool.com): mặc định tắt, bật bằng trứng phục sinh ở Snezhnaya.
+   world chỉ có nghĩa khi collab đang bật: "gacha" = nguồn dữ liệu Gachatool.com, "mine" = dữ liệu Electro Cat. */
+const ISG = () => !!S.collab && S.world === "gacha";
+/* Khoá tầng 2 khi đọc dữ liệu. Của Electro Cat là mã ngôn ngữ ("vi"); của GachaTool là tên "bản"
+   ("Toàn vùng", "5.0", "Narukami") - cùng một vị trí trong cây thư mục nên toàn bộ code đọc file giữ nguyên. */
+const DKEY = () => ISG() ? S.ed : S.lang;
+/* Khi đang ở giao diện collab: giao diện khóa cứng Tiếng Việt ("vi") bất kể bản thường đang dùng ngôn ngữ gì.
+   Tiếng người dùng chọn cho bản thường được GIỮ NGUYÊN (S.preLang) và trả lại ngay khi tắt collab -
+   không hề ghi đè khóa ecLang đã lưu. */
+const G_LANG = "vi";
+function lockLang(){
+  if(S.collab){ if(S.lang !== G_LANG){ S.preLang = S.lang; S.lang = G_LANG; } }
+  else if(S.preLang){ S.lang = S.preLang; S.preLang = ""; }
+}
+/* tìm xuyên các vùng đất / loại file (cùng nguồn đang xem): gom theo từng mục, bấm vào để nhảy tới mục đó */
+const crossHits = () => {
+  const q = Q.trim(); if(q.length < 2) return [];
+  const out = [];
+  /* GachaTool: mỗi vùng có bộ "bản" riêng -> dò trong bản đang chọn, vùng không có bản đó thì lấy bản đầu */
+  const regs = ISG() ? gRegions().map(id=>({id, n:{[S.lang]: regionName(id)}})) : REGIONS.concat([OTHER,UNOFFICIAL]);
+  regs.forEach(R=>{
+    const dk = ISG() ? gEdOf(R.id) : S.lang;
+    if(!dk) return;
+    (ISG() ? gKinds(R.id, dk) : kindsOf(R.id)).forEach(k=>{
+      if(R.id===S.region && dk===DKEY() && k===S.kind) return;
+      const m = filterItems(get(R.id,dk,k));
+      if(m.length) out.push({r:R.id,k,n:m.length,rn:(R.n||{})[S.lang]||R.id,names:m.slice(0,2).map(f=>f.name||f.file)});
+    });
+  });
+  return out.sort((a,b)=>b.n-a.n);
+};
+const crossHtml = t => {
+  const hits = crossHits(); if(!hits.length) return "";
+  const T = TL[S.lang]||TL.vi, MAX = 12, total = hits.reduce((a,h)=>a+h.n,0);
+  return `<div class="xh"><h6>${esc(T.xo)} · ${total} ${esc(t.files)}</h6>`+hits.slice(0,MAX).map(h=>`<button class="xhit" data-xgo="${esc(h.r)}|${esc(h.k)}"><span class="xp">${esc(h.rn)} › ${esc(kindText(h.r,h.k))}</span><span class="xs">${h.names.map(esc).join(", ")}${h.n>h.names.length?"…":""}</span><span class="xn">${h.n}</span></button>`).join("")+`</div>`;
+};
+const rname = () => REGIONS.concat([SPECIAL,OTHER,UNOFFICIAL]).find(x=>x.id===S.region).n[S.lang];
+const $ = id => document.getElementById(id);
+/* Danh sách chọn tùy chỉnh: thay menu mặc định của trình duyệt cho mọi thẻ <select> */
+(()=>{ let pop=null, cur=null, idx=-1;
+ const close=()=>{ if(pop){ pop.remove(); pop=null; } if(cur){ cur.setAttribute("aria-expanded","false"); cur=null; } };
+ const mark=(i,sc)=>{ if(!pop) return; idx=i; [...pop.children].forEach((c,k)=>c.classList.toggle("act",k===i)); const c=pop.children[i]; if(c&&sc) c.scrollIntoView({block:"nearest"}); };
+ const pick=i=>{ const sel=cur; if(!sel||i<0||!sel.options[i]) return; const changed=sel.selectedIndex!==i; sel.selectedIndex=i; close(); sel.focus(); if(changed) sel.dispatchEvent(new Event("change",{bubbles:true})); };
+ const open=sel=>{ close(); cur=sel; sel.setAttribute("aria-expanded","true");
+  pop=document.createElement("div"); pop.className="ddp"; pop.tabIndex=-1; pop.setAttribute("role","listbox");
+  [...sel.options].forEach((o,i)=>{ const d=document.createElement("div"); d.className="ddi"+(i===sel.selectedIndex?" on":""); d.setAttribute("role","option"); d.dataset.i=i; d.textContent=o.textContent; pop.appendChild(d); });
+  document.body.appendChild(pop);
+  const r=sel.getBoundingClientRect(); pop.style.left="100px"; pop.style.top="100px";
+  const k=(pop.getBoundingClientRect().left/100)||1, below=innerHeight-r.bottom-12, above=r.top-12, up=below<180&&above>below, mh=Math.max(120,Math.min(280,up?above:below));
+  pop.style.minWidth=(r.width/k)+"px"; pop.style.maxHeight=(mh/k)+"px"; pop.style.left=(r.left/k)+"px";
+  pop.style.top=(up?(r.top-6-pop.getBoundingClientRect().height)/k:(r.bottom+6)/k)+"px";
+  mark(sel.selectedIndex,true); pop.focus({preventScroll:true});
+  pop.addEventListener("click",e=>{ e.stopPropagation(); const d=e.target.closest(".ddi"); if(d) pick(+d.dataset.i); });
+  pop.addEventListener("mousemove",e=>{ const d=e.target.closest(".ddi"); if(d) mark(+d.dataset.i,false); });
+  pop.addEventListener("keydown",e=>{ const n=cur.options.length;
+   if(e.key==="ArrowDown"){ e.preventDefault(); mark(Math.min(n-1,idx+1),true); }
+   else if(e.key==="ArrowUp"){ e.preventDefault(); mark(Math.max(0,idx-1),true); }
+   else if(e.key==="Home"){ e.preventDefault(); mark(0,true); } else if(e.key==="End"){ e.preventDefault(); mark(n-1,true); }
+   else if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(idx); }
+   else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); const s=cur; close(); s.focus(); }
+   else if(e.key==="Tab"){ close(); } }); };
+ document.addEventListener("mousedown",e=>{ const s=e.target.closest&&e.target.closest("select"); if(s&&!s.disabled){ e.preventDefault(); if(cur===s) close(); else open(s); } else if(pop&&!pop.contains(e.target)) close(); },true);
+ document.addEventListener("keydown",e=>{ const s=e.target; if(s&&s.tagName==="SELECT"&&!pop&&["ArrowDown","ArrowUp","Enter"," "].includes(e.key)){ e.preventDefault(); open(s); } },true);
+ window.addEventListener("resize",close); document.addEventListener("scroll",e=>{ if(pop&&!pop.contains(e.target)) close(); },true); })();
+{ const q=document.getElementById("q"), x=document.getElementById("qx"), sel=document.getElementById("sortSel");
+  let _qt=0; q.addEventListener("input",()=>{ Q=q.value; clearTimeout(_qt); _qt=setTimeout(()=>render(true),120); });   // gõ tìm kiếm: gộp phím (120ms) + chỉ vẽ lại danh sách/tab, không dựng lại sidebar/tiêu đề
+  x.addEventListener("click",()=>{ Q=""; q.value=""; render(); q.focus(); });
+  sel.addEventListener("change",()=>{ SORT=sel.value; lsSet("ecSort",SORT); render(); });
+  q.addEventListener("keydown",e=>{ if(e.key==="Escape" && Q){ Q=""; q.value=""; render(); e.stopPropagation(); } });
+  document.addEventListener("keydown",e=>{ if(e.key==="/" && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||"") && !document.getElementById("tools").hidden){ e.preventDefault(); q.focus(); q.select(); } }); }
+let SCAN = null, WORLDS = null;
+const prettify = s => { const raw = s.replace(/\.json$/i,""), m = raw.match(/^\s*(\d+)\s*[.)]\s*([\s\S]*)$/);  /* GIỮ lại số thứ tự "1. " ở đầu tên cho đúng như tên file, thứ tự danh sách vẫn nhờ sắp xếp theo tên */ const num = m ? m[1]+". " : "", t = (m ? m[2] : raw).replace(/[-_]+/g," ").trim(); return num + t.charAt(0).toUpperCase() + t.slice(1); };
+const KINDS = ["tong","le","tele","oculi","mora"], SPECIAL_KINDS = ["tele","oculi"];
+/* Danh sách tab riêng theo vùng (vùng không có ở đây dùng KINDS mặc định) */
+const REGION_KINDS = {
+  Mondstadt:   ["tong","le","tele","oculi"],                    // bỏ tab Rương Mora
+  Dragonspine: ["tong","le","tele","oculi"],                    // bỏ Rương Mora; tab oculi hiển thị là Mã Não Đỏ Thẫm
+  Snezhnaya:   ["tong","le","tele","oculi","wingdrop","mora"],  // thêm Giọt Cảnh Ánh Sinh bên phải oculi
+  Sumeru:      ["tong","le","tele","oculi","plume","mora"]      // thêm Tịnh Quang Vũ bên phải oculi
+};
+/* Đặc sản địa phương: tab luôn nằm CUỐI (sát phải), chỉ thêm cho vùng thật sự có đặc sản (tránh tab rỗng) */
+const LOCAL_REGIONS = ["Mondstadt","Liyue","Inazuma","Sumeru","Fontaine","Natlan","NodKrai","Snezhnaya","WindrestPeak","ChenyuVale","FrostMoon"];
+LOCAL_REGIONS.forEach(r => { REGION_KINDS[r] = (REGION_KINDS[r] || KINDS).concat("local"); });
+const isSpecial = r => r===SPECIAL.id, isUnofficial = r => r===UNOFFICIAL.id, isOther = r => r===OTHER.id;
+const isFlat = r => isSpecial(r) || isOther(r) || isUnofficial(r);   // các mục lớn này không chia theo ngôn ngữ
+/* ── Bảng loại của GachaTool ─────────────────────────────────────────────────────────────
+   Một "bản" có đủ loại (nhiệm vụ, rương, giải đố…), khác hẳn 6 tab tong/le/tele/oculi/mora/local.
+   Tên khóa kind do gacha.js + Data-Collab quy định; nhãn hiển thị để nguyên tiếng Việt vì
+   bộ dữ liệu nhúng này lấy thẳng từ gachatool.com (và app gốc của họ cũng chỉ tiếng Việt). */
+const GKIND = {
+  tele:"Điểm dịch chuyển", quest:"Nhiệm vụ", chest:"Rương", challenge:"Khiêu chiến", seelie:"Tiên linh",
+  dialinh:"Địa linh", oculi:"Thần đồng", puzzle:"Giải đố", mora:"Mora",
+  wingdrop:"Giọt Cảnh Ảnh Sinh", plume:"Tịnh Quang Vũ", manhvo:"Mảnh vỡ kí ức", luuminh:"Lưu Minh Tinh Thạch",
+  laothach:"Lão Thạch", botthanhhoa:"Bột thánh hóa", huyenthoai:"Huyền thoại địa phương", cached:"Cá chép thương linh",
+  dongda:"Đống đá lớn", dathanhchuong:"Đá thánh chương", khutuvuc:"Khu tử vực", aranara:"76 con Aranara",
+  asha:"Asha", monetoo:"Monetoo", giotmuc:"Giọt mực", phongan:"Phong Ấn", ankhoa:"Ấn khóa",
+  loilinh:"Lôi linh", hoalinh:"Hỏa linh", manao:"Mã não đỏ thẫm", khac:"Khác"
+};
+const capG = k => k ? k.charAt(0).toUpperCase()+k.slice(1) : k;
+const GKIND_ORDER = Object.keys(GKIND);
+/* Thứ tự hàng "bản": Toàn vùng trước, rồi bản số (4.0 < 5.8 < 7.2), rồi tên khu theo chữ cái.
+   Bảng GED_ORDER sửa tay cho pack không đánh số thư mục (Inazuma 1→6, Sương Nguyệt 3 khu). */
+const VER_RE = /^\d+(\.\d+)+$/;
+const edKey = e => e === "Toàn vùng" ? "0" : VER_RE.test(e) ? "1"+e.split(".").map(x=>String(x).padStart(2,"0")).join("") : "2"+e;
+const GED_ORDER = { Inazuma:["Toàn vùng","Narukami","Kannazuka","Yashiori","Watatsumi","Seirai","Tsurumi"],
+  FrostMoon:["Biển Trăng Dạt Dào","Cao Nguyên Trăng","Vùng Tối Của Mặt Trăng"] };
+const gRoot = () => (SCAN && SCAN.files) || {};
+const gRegions = () => Object.keys(gRoot()).filter(r => !isFlat(r)).sort((a,b)=>{
+  const i=REGIONS.findIndex(x=>x.id===a), j=REGIONS.findIndex(x=>x.id===b);
+  return (i<0?99:i)-(j<0?99:j) || a.localeCompare(b);
+});
+const gEditions = r => { const list = Object.keys(gRoot()[r] || {}), o = GED_ORDER[r];
+  return list.sort((a,b)=>{ if(o){ const i=o.indexOf(a), j=o.indexOf(b); if(i>=0||j>=0) return (i<0?99:i)-(j<0?99:j); } return edKey(a).localeCompare(edKey(b)); }); };
+/* bản nên dùng của một vùng: giữ bản đang mở nếu vùng đó có, không thì lấy bản đầu tiên */
+const gEdOf = r => { const es = gEditions(r); return es.includes(S.ed) ? S.ed : (es[0] || ""); };
+const gKinds = (r, ed) => { const e = ed || S.ed, have = Object.keys(((gRoot()[r]||{})[e]) || {});
+  return GKIND_ORDER.filter(k=>have.includes(k)).concat(have.filter(k=>!GKIND_ORDER.includes(k)).sort()); };
+const otherKinds = () => {
+  const set = new Set(OTHER_DEFAULT_KINDS);
+  if (API && SCAN && SCAN.files && SCAN.files.Other && SCAN.files.Other._) {
+    Object.keys(SCAN.files.Other._).forEach(k => set.add(k));
+  }
+  return [...set];
+};
+const UNOFF_KINDS = REGIONS.map(x=>x.id).concat("Other");   // tab của mục không chính thức: vùng đất + Other
+const kindsOf = r => ISG() ? gKinds(r) : isSpecial(r) ? SPECIAL_KINDS : isOther(r) ? otherKinds() : isUnofficial(r) ? UNOFF_KINDS : REGION_KINDS[r] || KINDS;
+const relDir = (r,l,k) => ISG() ? `${CNAME}/${r}/${l}/${k}` : isFlat(r) ? `${r}/${k}` : `${r}/${l}/${k}`;
+const regionName = id => (REGIONS.find(x=>x.id===id)||{n:{}}).n[S.lang] || id;
+const kindText = (r,k) => ISG() ? (GKIND[k] || capG(k)) : isUnofficial(r) ? (k==="Other" ? UI[S.lang].other : regionName(k)) : isOther(r) ? ((OTHER_TITLES[S.lang]||{})[k] || capG(k)) : ((REGION_KIND_TITLES[S.lang]||{})[r+"|"+k] || UI[S.lang][k]);
+/* Đếm số file mà KHÔNG dựng lại mảng object như get() (chỉ lấy .length) -> bớt CPU + rác bộ nhớ mỗi lần vẽ sidebar */
+const cntOf = (r,l,k) => { if(!ISG() && isFlat(r)) l = "_"; const src = (API && SCAN) ? (((SCAN.files[r]||{})[l])||{})[k] : ((DATA[r]||{})[l]||{})[k]; return src ? src.length : 0; };
+/* Tổng file của một vùng (sidebar): bên GachaTool tính trên đúng bản sẽ mở khi nhảy vào vùng đó */
+const countAll = (r,l) => { if(!ISG()) return kindsOf(r).reduce((a,k)=>a+cntOf(r,l,k),0); const e = gEdOf(r); return gKinds(r,e).reduce((a,k)=>a+cntOf(r,e,k),0); };
+const gCountEd = (r,e) => gKinds(r,e).reduce((a,k)=>a+cntOf(r,e,k),0);
+const defaultKind = r => ISG() ? (gKinds(r).includes("quest") ? "quest" : (gKinds(r)[0] || "")) : isSpecial(r) ? "tele" : isOther(r) ? (otherKinds()[0] || "mora") : isUnofficial(r) ? "Other" : "le";
+const get = (r,l,k) => {
+  if(!ISG() && isFlat(r)) l = "_";
+  const fb = ((DATA[r]||{})[l]||{})[k] || [];
+  if(!(API && SCAN)) return fb;
+  const sc = (((SCAN.files[r]||{})[l])||{})[k] || [];
+  return sc.map(x=>{ const m = fb.find(y=>y.file===x.file)||{}, key = `${relDir(r,l,k)}/${x.file}`, orig = m.name||x.title||prettify(x.file);
+    return {name:NAMES[key]||orig, orig, key, file:x.file, points:x.points, readme:x.readme, langs:m.langs,
+      ...(ISG() ? {kind:k, ord:x.ord, area:x.area||""} : {})}; });
+};
+const readmeOf = (r,l,k) => (API && SCAN && SCAN.readmes) ? (SCAN.readmes[`${r}|${ISG()?l:(isFlat(r)?"_":l)}|${k}`]||"") : "";   // README đi kèm zip của tab đang mở
+// README của MỘT pack đặc sản (nằm trong thư mục riêng của pack) ưu tiên hơn README của cả tab
+const rdOf = f => isUnofficial(S.region) ? (/\.(txt|md|log)$/i.test(f.file) ? f.file : "") : (f.readme || readmeOf(S.region, DKEY(), f.kind || S.kind));
+/* Khu = tầng thư mục nằm giữa "bản" và "loại" trong pack thô (Nod-Krai: 3 đảo, Snezhnaya 7.0: 5 khu),
+   đọc từ _order.meta."a" -> main.js gửi lên thành f.area. Bản chỉ có 1 khu thì hàng chip ẩn hẳn. */
+const areasIn = items => { const m = new Map();
+  for (const f of items) { if(!f.area) continue; const c = m.get(f.area) || {n:0,p:0,o:1e9}, o = f.ord==null?1e9:f.ord;
+    c.n++; c.p += f.points||0; if(o < c.o) c.o = o; m.set(f.area, c); }
+  return [...m].sort((a,b)=>(a[1].o-b[1].o)||(b[1].n-a[1].n)||a[0].localeCompare(b[0])); };
+/* Danh sách "khu" của CẢ bản (gộp mọi loại), đọc thẳng hàng thô của SCAN để không dựng lại object mỗi lần vẽ:
+   khu là tầng thư mục của pack chứ không thuộc riêng loại nào, nên hàng chip đứng yên khi đổi loại. */
+const gAreaItems = () => { const out = [], r = S.region, ed = DKEY();
+  if(!SCAN || !SCAN.files) return out;
+  for(const k of gKinds(r, ed)){ const src = ((SCAN.files[r]||{})[ed]||{})[k] || [];
+    for(const x of src) if(x.area) out.push(x); }
+  return out; };
+/* Đếm file của MỘT loại TRONG một khu (đọc hàng thô của SCAN, không dựng lại object): số trên chip loại
+   phải khớp đúng danh sách sẽ hiện khi bấm vào nó, chứ không đếm của cả bản. */
+const gkCnt = (r, ed, k, ar) => { const src = ((((SCAN || {}).files || {})[r] || {})[ed] || {})[k];
+  if(!src) return 0; if(!ar) return src.length;
+  let n = 0; for(const x of src) if(x.area === ar) n++; return n; };
+/* Hàng chip khu: quá nhiều khu hoặc cửa sổ hẹp thì dồn về MỘT DÒNG cuộn ngang (chip wrap 2-3 dòng đẩy danh sách file
+   xuống quá thấp). Nhãn "Khu" nằm ngoài .awrap nên không bị cuộn mất; data-f="l|r|lr" bật mờ đầu/cuối theo vị trí cuộn.
+   Chỉ đo layout khi bộ chip thật sự đổi (key = Vùng|Bản|số chip|khu đang chọn) -> không nhay chế độ khi chỉ vẽ lại UI. */
+const AREA_WRAP = 6;
+const areaFade = sc => { if(!sc || !sc.classList.contains("scroll")) return;
+  const l=sc.scrollLeft, rr=sc.scrollWidth-sc.clientWidth-l, f=(l>2?"l":"")+(rr>2?"r":"");
+  if(f) sc.dataset.f=f; else delete sc.dataset.f; };
+function areaStrip(af, count){
+  const sc = af.querySelector(".awrap"); if(!sc) return;
+  const key = S.region+"|"+S.ed+"|"+count+"|"+S.area;
+  if(sc._k === key){ areaFade(sc); return; }
+  sc._k = key; af._ac = count; sc.classList.remove("scroll");
+  const one = sc.querySelector("button");
+  if(count > AREA_WRAP || (one && sc.offsetHeight > one.offsetHeight*1.5)) sc.classList.add("scroll");
+  if(!sc._ar){
+    sc._ar = 1; let t;
+    sc.addEventListener("scroll", ()=>areaFade(sc), {passive:true});
+    sc.addEventListener("wheel", e=>{ if(!sc.classList.contains("scroll") || !e.deltaY || Math.abs(e.deltaY)<Math.abs(e.deltaX||0)) return; e.preventDefault(); sc.scrollLeft += e.deltaY; }, {passive:false});
+    window.addEventListener("resize", ()=>{ clearTimeout(t); t = setTimeout(()=>{ sc._k = null; areaStrip(af, af._ac||0); }, 220); });
+  }
+  const on = sc.querySelector("button.on"); if(on) on.scrollIntoView({block:"nearest", inline:"nearest"});
+  areaFade(sc);
+}
+/* Đổi nguồn dữ liệu (GachaTool ↔ Electro Cat): cây thư mục khác hẳn nhau nên phải trỏ SCAN sang bộ khác
+   rồi chọn lại vùng/bản/loại hợp lệ. S.ed chỉ có nghĩa ở thế giới GachaTool -> xóa trắng khi về nguồn gốc. */
+/* Đổi vùng / nguồn nạp trong thế giới GachaTool: mỗi vùng có bộ "bản" riêng -> bản đang chọn có thể không tồn tại ở vùng mới. */
+function syncEd(){ if(!ISG()) return; const eds = gEditions(S.region); if(!eds.includes(S.ed)) S.ed = eds[0] || ""; S.area = ""; }
+function useWorld(w){
+  w = w === "mine" ? "mine" : "gacha";
+  if(w === S.world) return;
+  S.world = w; lsSet("ecWorld", w); S.pickOpen = false; S.ed = ""; S.area = "";
+  pickWorld(); ensureSel(); render();
+}
+/* Chọn lại vùng / bản / loại hợp lệ mỗi khi dữ liệu hoặc nguồn đổi (dữ liệu có thể vừa được ném thêm) */
+function ensureSel(){
+  if(!SCAN) return;
+  if(ISG()){
+    const rs = gRegions();
+    if(rs.length && !rs.includes(S.region)) S.region = rs[0];
+    const eds = gEditions(S.region);
+    if(!eds.includes(S.ed)) S.ed = eds[0] || "";
+    const ks = gKinds(S.region);
+    if(!ks.includes(S.kind)) S.kind = ks.includes("quest") ? "quest" : (ks[0] || "");
+    S.area = "";
+  } else { S.ed = ""; S.area = ""; if(!kindsOf(S.region).includes(S.kind)) S.kind = defaultKind(S.region); }
+}
+const setHTML = (el,html,force) => { if(!force && el._h===html) return false; el._h=html; el.innerHTML=html; return true; };
+function setListHTML(el, html){
+  if(el._h === html) return false;
+  el._h = html;
+  el.innerHTML = html;
+  return true;
+}
+let _scanKey = "", _lastScanAt = 0;
+const normScan = x => (x && typeof x==="object") ? Object.assign({}, x, { files: (x.files && typeof x.files==="object") ? x.files : {}, readmes: (x.readmes && typeof x.readmes==="object") ? x.readmes : {} }) : null;
+/* main.js trả về files/readmes của ElectroCat ở gốc và gacha trong x.worlds.gacha (tránh nhân đôi qua IPC) */
+function setWorlds(x){
+  const gacha = (x && x.worlds && x.worlds.gacha) || {files:{},readmes:{}};
+  const mine = (x && x.worlds && x.worlds.mine) || {files:(x&&x.files)||{},readmes:(x&&x.readmes)||{}};
+  WORLDS = {mine, gacha};
+  pickWorld();
+}
+function pickWorld(){ SCAN = (WORLDS && WORLDS[ISG()?"gacha":"mine"]) || {files:{},readmes:{}}; lockLang(); return SCAN; }
+const reload = () => API ? API.scan().then(x=>{ _lastScanAt = Date.now(); x=normScan(x); const k=JSON.stringify(x); if(SCAN && k===_scanKey) return; _scanKey=k; setWorlds(x); ensureSel(); render(); }) : Promise.resolve();
+const hasAnyFile = () => !!(SCAN && Object.values(SCAN.files).some(r=>Object.values(r).some(l=>l && typeof l==="object" && Object.values(l).some(a=>Array.isArray(a) && a.length))));
+const ICON = '<svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>';
+
+/* Sidebar vùng: đổi vùng chỉ đổi class (không dựng lại nút) + thanh nổi trượt mượt bằng transform tới ô mới.
+   Chỉ animate transform của 1 phần tử -> chạy trên GPU compositor, gần như không tốn CPU. Tự tắt khi motion=off / giảm chuyển động / Tối ưu cực hạn / thu gọn / mobile. */
+const REG_IND = (()=>{
+  const ind=document.createElement("i"); ind.className="regind"; ind.setAttribute("aria-hidden","true");
+  let probe=null;
+  const copy=()=>{   // lấy y nguyên kiểu của .reg.on theo theme hiện tại (từ 1 nút mẫu ẩn) để thanh trượt luôn khớp màu
+    if(!probe){ probe=document.createElement("button"); probe.className="reg on"; probe.tabIndex=-1; probe.setAttribute("aria-hidden","true");
+      probe.style.cssText="position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;overflow:hidden;animation:none;transition:none";
+      probe.innerHTML="<b></b><span></span>"; document.querySelector("aside").appendChild(probe); }
+    const c=getComputedStyle(probe), b=getComputedStyle(probe,"::before"), s=ind.style;
+    s.backgroundImage=c.backgroundImage; s.backgroundColor=c.backgroundColor; s.boxShadow=c.boxShadow; s.borderRadius=c.borderRadius;
+    s.setProperty("--pbi",b.backgroundImage); s.setProperty("--pbc",b.backgroundColor); s.setProperty("--ps",b.boxShadow);
+  };
+  const place=instant=>{
+    const nav=$("regs"); if(!nav||!nav.hasAttribute("data-ind")||S.regsBusy) return;
+    const on=nav.querySelector(".reg.on"); if(!on) return;
+    const a=on.getBoundingClientRect(), n=nav.getBoundingClientRect(); if(!a.height) return;
+    const y=a.top-n.top, prev=ind._y, dist=prev==null?0:y-prev; ind._y=y;
+    if(instant) ind.style.transition="none";
+    ind.style.height=a.height+"px"; ind.style.transform="translateY("+y+"px)";
+    if(instant){ void ind.offsetWidth; ind.style.transition=""; }
+    else if(Math.abs(dist)>2 && ind.animate) fx(on);
+  };
+  /* hiệu ứng chuyển vùng (gọn): thanh nổi trượt mượt, icon vùng mới nảy nhẹ một nhịp */
+  const fx=(on)=>{
+    const ic=on.querySelector(".rico,b>svg");
+    if(ic) ic.animate([{scale:".82"},{scale:"1.12",offset:.6},{scale:"1"}],{duration:380,delay:60,easing:"cubic-bezier(.3,1.4,.5,1)",fill:"backwards"});
+  };
+  let raf=0;
+  new MutationObserver(ms=>{ if(!ms.some(m=>m.target.getAttribute(m.attributeName)!==m.oldValue)||raf) return; raf=requestAnimationFrame(()=>{ raf=0; const n=$("regs"); if(n&&n.hasAttribute("data-ind")){ copy(); place(false); } }); }).observe(document.documentElement,{attributes:true,attributeOldValue:true,attributeFilter:["data-mode","data-dens","data-rp","data-xo","data-motion","data-sfx","data-sp","data-vw","style"]});   // đổi theme/mật độ/cỡ chữ (place(false): không bấm 'snap' giữa chừng khi đang trượt, vd. khóa màu theo vùng đổi style html ngay lúc đổi vùng) (bỏ qua lần ghi lại cùng giá trị, vd. render() gán lang mỗi lần)
+  return (html,collapsed,narrow)=>{
+    const nav=$("regs"), key=html.replace(/class="reg (?:on)?/g,'class="reg ');
+    if(!S.regsFresh && nav._k===key && nav._h!==html){ nav.querySelectorAll(".reg").forEach(b=>b.classList.toggle("on",b.dataset.r===S.region)); nav._h=html; }   // chỉ đổi vùng đang chọn: giữ nguyên nút
+    else setHTML(nav,html,!!S.regsFresh);
+    nav._k=key;
+    const R=document.documentElement, on=nav.querySelector(".reg.on");
+    const ok=on && !collapsed && !narrow && !S.regsFresh && !S.regsBusy && R.dataset.motion!=="off" && R.dataset.sfx!=="off" && R.dataset.xo!=="on" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(!ok){ nav.removeAttribute("data-ind"); return; }
+    if(!nav._ro){ nav._ro=new ResizeObserver(()=>place(true)); nav._ro.observe(nav); }
+    if(ind.parentNode!==nav) nav.prepend(ind);
+    const first=!nav.hasAttribute("data-ind");
+    copy(); nav.setAttribute("data-ind","");
+    place(first);
+  };
+})();
+function renderSide(){
+  const t = UI[S.lang];
+  const narrow = window.matchMedia("(max-width:760px)").matches, collapsed = S.regsCollapsed && !narrow;
+  const gMode = ISG();
+  const rt = $("regTitle"); rt.className = "sidehead" + (collapsed ? " collapsed" : ""); rt.setAttribute("aria-expanded", String(!collapsed));
+  rt.innerHTML = TICK + "<span>" + esc(gMode ? t.gachaRegs : t.official) + "</span>" + (collapsed ? `<small>${(gMode ? gRegions() : REGIONS).length + 1}</small>` : "") + CARET;
+  $("regs").className = S.regsFresh ? "fresh" : "";
+  /* Thế giới GachaTool: chỉ liệt kê các vùng THẬT SỰ có dữ liệu trong Data-Collab (không có Mục Khác) */
+  const list = gMode ? gRegions().map(id=>({id, n:{[S.lang]: regionName(id)}})) : REGIONS.concat([{...OTHER,other:1}]);
+  const regsHtml = (list.filter(R=>!collapsed || R.id===S.region).map((R,ri)=>{   // các vùng ở trên, Other ở dưới Frost Moon
+    const r = R.id;
+    const n = countAll(r,S.lang);   // gacha: countAll tự tính trên bản sẽ mở khi nhảy vào vùng
+    return `<button class="reg ${r===S.region?"on":""}${R.spec?" spec":""}${R.other?" spec":""}${n?"":" nodata"}" data-r="${r}" style="--i:${ri}">${R.spec?`<b>${COMPASS}${R.n[S.lang]}</b>`:R.other?`<b>${PACKAGE_ICON}${R.n[S.lang]}</b>`:`<b><i class="rico" data-r="${ricoOf(r)}"></i>${R.n[S.lang]}</b>`}<span>${n||"-"}</span></button>`;
+  }).join(""));
+  REG_IND(regsHtml, collapsed, narrow);
+}
+function render(tabOnly){
+  const t = UI[S.lang];
+  if(!tabOnly){
+    const T={vi:["Tải / cập nhật dữ liệu","Mở thư mục dữ liệu","Cài đặt thư mục game"],en:["Download / update data","Open data folder","Game folder settings"],ru:["Загрузить / обновить данные","Открыть папку данных","Настройки папки игры"],pt:["Baixar / atualizar dados","Abrir pasta de dados","Configurar pasta do jogo"],zh:["下载 / 更新数据","打开数据文件夹","游戏文件夹设置"],ja:["データのダウンロード / 更新","データフォルダを開く","ゲームフォルダ設定"]}[S.lang];
+    $("syncBtn").title=T[0]; $("openData").title=T[1]; $("gear").title=T[2];
+    /* Bật collab: công tắc nguồn dữ liệu GachaTool | ElectroCat chiếm chỗ nút ngôn ngữ. Ở nguồn Electro
+       Cat, nút đổi thứ tiếng vẫn còn nhưng gọn lại thành icon + mã (ai cũng giữ được quyền đổi tiếng). */
+    const OPEN = $("langs").classList.contains("open");
+    /* ghi nguồn đang xem lên <html> để CSS gạch chân đúng chỗ (chân trang chỉ ghi công khi đang ở GachaTool) */
+    if(S.collab) document.documentElement.dataset.world = S.world; else delete document.documentElement.dataset.world;
+    const wseg = S.collab ? `<div class="wseg" role="group" aria-label="${esc(t.worldSrc)}">` +
+      [["gacha","GachaTool"],["mine","ElectroCat"]].map(([w,n])=>`<button type="button" class="${S.world===w?"on":""}" data-w="${w}" title="${esc(n)}">${n}</button>`).join("") + `</div>` : "";
+    /* Khi đang ở giao diện collab: tạm thời ẩn nút chọn ngôn ngữ (cả popup), chỉ giữ công tắc nguồn dữ liệu */
+    setHTML($("langs"), wseg + (S.collab ? "" :
+      `<button type="button" class="langbtn${S.collab?" mini":""}" id="langBtn" aria-expanded="${OPEN}" title="${LANGS[S.lang]}">` +
+      `<svg width="15" height="15" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418"/></svg>` +
+      `<span class="lcode">${S.lang.toUpperCase()}</span>${S.collab?"":`<span>${esc(LANGS[S.lang])}</span>`}` +
+      `<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` +
+      `<div class="langpop" id="langPop"${OPEN?"":" hidden"}>` +
+      Object.entries(LANGS).map(([k,v])=>`<button type="button" class="${k===S.lang?"on":""}" data-l="${k}" title="${v}"><span>${esc(v)}</span><span class="lc">${k.toUpperCase()}</span></button>`).join("") +
+      `</div>`));
+    if(S.collab){ const gc = document.querySelector(".gcredit"); if(gc){ const sp = gc.querySelector("span"); if(sp && sp._g!==t.gcredit){ sp._g=t.gcredit; sp.textContent=t.gcredit; } gc.title = t.gcredit; } }
+    const zoneUn = isUnofficial(S.region);
+    document.body.dataset.zone = zoneUn ? "unof" : "off";
+    renderSide();
+    const un = $("unoff"), nn = countAll(UNOFFICIAL.id,S.lang);
+    un.hidden = !API || ISG(); un.dataset.r = UNOFFICIAL.id; un.className = "sechead unoffbtn" + (S.region===UNOFFICIAL.id?" on":"");
+    un.innerHTML = FOLDERPLUS + `<span class="ut"><b>${esc(UNOFFICIAL.n[S.lang])}</b><small>${esc(t.selfSort)}</small></span><span>${nn||"-"}</span>`;
+    const bd = $("badge"); bd.className = "badge " + (zoneUn ? "unof" : "off");
+    const bh = ISG() ? CHECK + "GachaTool" : (zoneUn ? "" : CHECK) + esc(zoneUn ? t.selfAdded : t.official);   // dấu tick vẽ bằng SVG cho nét, không lệch baseline như chữ "✓"; ở thế giới GachaTool thì đổi nhãn thành tên nguồn
+    if(bd._h!==bh){ bd._h=bh; bd.innerHTML=bh; }
+    const tr=S.region, ti = isSpecial(tr) ? `<span class="tico">${COMPASS}</span>` : isUnofficial(tr) ? `<span class="tico">${FOLDERPLUS}</span>` : isOther(tr) ? `<span class="tico">${PACKAGE_ICON}</span>` : `<i class="rico" data-r="${ricoOf(tr)}"></i>`;
+    const th=ti+`<span class="ttx">${esc(ISG() && S.ed ? rname()+" · "+S.ed : rname())}</span>`; if($("title")._h!==th){ $("title")._h=th; $("title").innerHTML=th; }
+  }
+  /* GachaTool: hàng tab = các "bản" (Toàn vùng / 5.0 / Narukami), loại file xuống #kfilter,
+     khu (đảo / vùng đất) xuống #afilter. Electro Cat: mọi thứ giữ nguyên như cũ.
+     DKEY() chính là khoá tầng 2 nên get()/relDir()/readmeOf() dùng chung cho cả hai nguồn. */
+  const gMode = ISG() && !isUnofficial(S.region);
+  const ars = gMode ? areasIn(gAreaItems()) : [];
+  if(ars.length < 2) S.area = "";
+  else if(!ars.some(x=>x[0]===S.area)) S.area = ars[0][0];
+  const inArea = a => S.area ? a.filter(f=>f.area===S.area) : a;
+  let allItems = inArea(get(S.region,DKEY(),S.kind));
+  /* Khu đang chọn không có file nào ở loại này -> tự nhảy sang loại đầu tiên có file (đỡ hiện danh sách trống) */
+  if(gMode && S.area && !allItems.length){
+    const alt = gKinds(S.region).find(k=>k!==S.kind && gkCnt(S.region,DKEY(),k,S.area));
+    if(alt){ S.kind = alt; allItems = inArea(get(S.region,DKEY(),S.kind)); }
+  }
+  const items = filterItems(sortItems(allItems)); CUR = items; CURALL = allItems; syncTools(allItems.length);
+  const af = $("afilter");
+  if(af){
+    if(ars.length > 1){
+      af.hidden = false;
+      setHTML(af, `<span class="alab">${esc(t.areaLbl)}</span><div class="awrap">`
+        + ars.map(([a,c])=>`<button type="button" class="${S.area===a?"on":""}" data-area="${esc(a)}" title="${esc(a)} · ${c.n} ${esc(t.files)} · ${c.p} ${esc(t.pts)}">${esc(a)}<i>${c.n}</i></button>`).join("")
+        + `</div>`);
+      areaStrip(af, ars.length);
+    } else { af.hidden = true; af._h = ""; setHTML(af,"",true); }
+  }
+  const kf = $("kfilter"), ks = gMode ? gKinds(S.region) : [];
+  if(kf){
+    if(ks.length > 1){
+      kf.hidden = false;
+      setHTML(kf, ks.map(k=>{ const n = gkCnt(S.region,DKEY(),k,S.area);   // đếm theo đúng khu đang chọn
+        return `<button type="button" class="${k===S.kind?"on":""}" data-k="${k}"${n?"":" disabled"} title="${esc(kindText(S.region,k))}">${esc(kindText(S.region,k))}<i>${n}</i></button>`; }).join(""));
+    } else { kf.hidden = true; kf._h = ""; setHTML(kf,"",true); }
+  }
+  const langTxt = isFlat(S.region) ? "" : (gMode ? (S.ed||"-") + " · " : LANGS[S.lang] + " · ");
+  $("sub").textContent = `${langTxt}${Q.trim()?items.length+"/"+allItems.length:items.length} ${t.files}`;
+  $("tabs").className = "tabs" + (isUnofficial(S.region) ? " ubar" : "") + (gMode ? " edbar" : "");
+  const tabsHtml = isUnofficial(S.region) ? unoffBar(t,allItems) : gMode
+    ? gEditions(S.region).map(e=>`<button class="${e===S.ed?"on":""}" data-e="${esc(e)}" title="${esc(e)}">${esc(e)}<i class="tc">${gCountEd(S.region,e)}</i></button>`).join("")
+    : kindsOf(S.region).map(k=>{
+    let lab = kindText(S.region,k);
+    if(isUnofficial(S.region)){ const c = get(S.region,DKEY(),k).length; if(c) lab += ` (${c})`; }
+    return `<button class="${k===S.kind?"on":""}" data-k="${k}" title="${esc(lab)}">${esc(lab)}</button>`;
+  }).join("") + (API && allItems.length && !gMode ? `<button class="delall" data-delall="1"><svg width="13" height="13" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg>${t.delAll}</button>` : "");
+  let LH = items.length ? items.map((f,idx)=>{
+    const href = (ISG() ? CBASE : BASE) + encodeURI(`${relDir(S.region,DKEY(),S.kind)}/${f.file}`);   // cây collab có gốc file:// riêng
+    const rdName = rdOf(f);
+    const pinned=FAV.has(f.key), used=isUsed(f);
+    return `<div class="row${used?" inuse":""}${pinned?" pinned":""}"><div class="ico">${ICON}</div>
+      <div class="info"><b>${esc(f.name)}${used?`<em class="uset">✓ ${t.inUse}</em>`:""}</b><small><span class="fn">${esc(/\.json$/i.test(f.file)?"waypoints.json":f.file.replace(/^\d+\.\s*/,""))}</span>${f.points==null?"":`<span class="pt"><i class="dot"> · </i>${f.points} ${t.pts}</span>`}</small></div>
+      ${API&&rdName?`<button class="btn" data-rd="${idx}" title="${esc(rdName)}">${isUnofficial(S.region)?t.read:t.readme}</button>`:""}
+      ${API?`${f.key?`<button class="btn ren favb${pinned?" on":""}" data-fav="${idx}" title="${pinned?t.unpin:t.pin}">${STAR(pinned)}</button>`:""}${f.points==null?"":`<button class="btn pri" data-use="${idx}">${t.use}</button>`}<button class="btn ren" data-ren="${idx}" title="${t.rename}"><svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"/></svg></button>${isUnofficial(S.region)?`<button class="btn ren" data-mv="${idx}" title="${t.move}"><svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3"/></svg></button>`:""}<button class="btn del" data-del="${idx}" title="${t.del}"><svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg></button>`:`<a class="btn" href="${href}" target="_blank" rel="noopener">${t.view}</a><a class="btn pri" href="${href}" download="${f.file.split("/").pop()}">${t.dl}</a>`}</div>`;
+  }).join("") : (allItems.length ? noMatchHtml(t) : emptyHtml(t,!gMode));
+if(allItems.length && Q.trim()) LH += crossHtml(t);
+  $("path").textContent = `${t.folder}: ${rname()} / ${langTxt.replace(" · "," / ")}${kindText(S.region,S.kind)}`;
+  $("total").textContent = `${items.reduce((a,f)=>a+(f.points||0),0)} ${t.all}`;
+  if(API) LH += `<div class="hint">${isUnofficial(S.region)?t.unoffHint:(gMode?t.gachaHint:t.dropHint)}</div>`;
+  setHTML($("tabs"), tabsHtml);
+  /* Hàng "bản" cuộn ngang: đổi vùng thì đưa bản đang chọn vào tầm nhìn (kẻo đang xem 7.2 nhảy sang vùng khác vẫn cuộn ở đầu) */
+  if(gMode){ const bar=$("tabs"), on=bar&&bar.querySelector("button.on"), m=document.querySelector("main");
+    if(on && m && on.getBoundingClientRect().top < m.getBoundingClientRect().top + 4) on.scrollIntoView({block:"nearest"}); }
+  const nav = S.region+"|"+DKEY()+"|"+S.kind+"|"+(S.area||"*"), L = $("list");
+  if(setListHTML(L, LH) && L._nav!==nav){
+    L._nav=nav; const m=document.querySelector("main"); if(m) m.scrollTop=0;
+    /* Gắn class chạy animation CÙNG task với lúc ghi nội dung, không để dồn sang khung hình sau:
+       đo thực tế là nội dung được viết lúc +2ms còn class 'go'/'mi' gắn lúc +20ms -> danh sách kịp hiện
+       nguyên vẹn 1-2 khung hình rồi mới bị mIn kéo về opacity 0 chạy lại, nhìn như app load 2 lần. */
+    if(!S.regsFresh && !S.noGo && !tabOnly) L.classList.add("go"); else L.classList.remove("go");
+  } else L._nav=nav;
+  if(!tabOnly) document.documentElement.lang = S.lang;
+}
+
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(msg, undo, type){
+  const el=$("toast"), t=UI[S.lang];
+  if(msg==null||msg==="") return;
+  let title="", detail="", items=[], compact=false, rows=[];
+  if(typeof msg==="object"){ title=msg.title||""; detail=msg.detail||""; items=msg.items||[]; compact=!!msg.compact; rows=msg.rows||[]; }
+  else { const ls=String(msg).split("\n"); title=ls.shift(); detail=ls.join("\n"); }
+  if(!type) type = /^⚠/.test(title) ? "err" : undo ? "ok" : "info";
+  const SV='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">';
+  const ic = compact ? (type==="err" ? SV+'<path d="M12 6.5v7M12 17.5v.01"/></svg>' : SV+'<path d="M5 12.5l4.5 4.5L19 7.5"/></svg>') : (type==="err" ? "!" : type==="info" ? "i" : "✓");
+  const MORE='<span class="tmore" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></span>';
+  const rowsHtml = rows.length ? `<div class="tlw"><div class="tlist">`+rows.map(x=>`<div class="tr" title="${esc(x.t)}"><div class="trm"><div class="trt">${esc(x.t)}</div>${x.s?`<div class="trs">${esc(x.s)}</div>`:""}</div>${x.n?`<span class="trn">${esc(x.n)}</span>`:""}</div>`).join("")+`</div></div>` : "";
+  const MAX=3, chips=items.slice(0,MAX).map(x=>`<span class="tc" title="${esc(x)}">${esc(x)}</span>`).join("")+(items.length>MAX?`<span class="tc more">+${items.length-MAX}</span>`:"");
+  el.className="toast "+type+(compact?" compact":"");
+  el.innerHTML=`<i class="ti">${ic}</i><div class="tb"><div class="tt">${esc(title)}</div>${rowsHtml}${chips?`<div class="tcs">${chips}</div>`:""}${detail?`<div class="td">${esc(detail)}</div>`:""}</div>${undo?`<button class="btn" data-undo="1">${t.undo}</button>`:""}${compact?`<div class="tside"><button class="tx" data-tclose="1" aria-label="×">×</button>${rows.length?MORE:""}</div>`:`<button class="tx" data-tclose="1" aria-label="×">×</button>`}`;
+  const len=title.length+detail.length+items.join("").length*0.3+rows.length*10;
+  const ms = undo ? 8000 : Math.min(8000, Math.max(3000, 2200 + len*40));
+  el.style.setProperty("--tdur", ms+"ms");
+  el.hidden=false; el.classList.remove("out"); void el.offsetWidth;
+  { const lw=el.querySelector&&el.querySelector(".tlw"), ls=lw&&lw.querySelector(".tlist");
+    if(ls){ const upd=()=>el.classList.toggle("more", ls.scrollHeight-ls.clientHeight>2 && ls.scrollTop+ls.clientHeight<ls.scrollHeight-2); ls.onscroll=upd; upd(); } }
+  clearTimeout(toast.t); clearTimeout(toast.h); toast.t=setTimeout(hideToast, ms);
+  if(compact){ // thông báo có danh sách: rê chuột vào thì không tự tắt; bấm vào danh sách (cuộn) không đóng, chỉ bấm chỗ khác / nút × mới đóng
+    el.onmouseenter=()=>{ clearTimeout(toast.t); el.style.setProperty("--tdur","0ms"); };
+    el.onmouseleave=()=>{ clearTimeout(toast.t); toast.t=setTimeout(hideToast,2500); };
+    el.onclick=e=>{ if(!(e.target.closest&&e.target.closest(".tlw"))) hideToast(); }; // bấm vào danh sách (để cuộn) không đóng
+  } else { el.onmouseenter=null; el.onmouseleave=null; el.onclick=hideToast; }
+}
+/* Thông báo dạng danh sách (kết quả thả file): nền/viền giữ như toast thường, chỉ chỉnh bố cục + chữ */
+(()=>{ const st=document.createElement("style");
+  st.textContent=".toast.compact{width:380px;min-width:0;max-width:calc(100vw - 24px);padding:14px 16px;gap:12px;align-items:flex-start}"
+    +".toast.compact .ti{display:flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;min-width:24px;margin-top:1px;border-radius:50%;background:none;box-shadow:none;border:2px solid currentColor;color:var(--pink,#5fd6c0);font-size:0;line-height:0}"
+    +".toast.compact.err .ti{color:#ff8a8a}"
+    +".toast.compact .tb{min-width:0;flex:1}"
+    +".toast.compact .tt{font-size:14.5px;font-weight:600;line-height:1.3}"
+    +".toast.compact .tlw{margin-top:8px}.toast.compact .tside{display:flex;flex-direction:column;align-items:center;justify-content:space-between;align-self:stretch;flex:none}.toast.compact .tmore{display:none;color:var(--text,#fff);opacity:.35;line-height:0;pointer-events:none;margin-bottom:1px}.toast.compact.more .tmore{display:block}.toast.compact .tlist{max-height:216px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-ms-overflow-style:none}.toast.compact .tlist::-webkit-scrollbar{display:none;width:0;height:0}"
+    +".toast.compact .tr{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line,rgba(255,255,255,.1))}"
+    +".toast.compact .tr:first-child{border-top:0}"
+    +".toast.compact .trm{min-width:0;flex:1}"
+    +".toast.compact .trt{font-size:13px;line-height:1.3;color:var(--text,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+    +".toast.compact .trs{margin-top:1px;font-size:11.5px;line-height:1.3;color:var(--mute,rgba(255,255,255,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+    +".toast.compact .trn{flex:none;font-size:12px;font-weight:600;color:var(--pink,#5fd6c0)}"
+    +".toast.compact .td{margin-top:8px;font-size:12px;line-height:1.4;white-space:pre-line;color:var(--mute,rgba(255,255,255,.7))}";
+  document.head.appendChild(st); })();
+function hideToast(){
+  const el=$("toast"); if(el.hidden) return;
+  el.classList.add("out"); clearTimeout(toast.h); toast.h=setTimeout(()=>{ el.hidden=true; el.classList.remove("out"); },200);
+}
+function toastErr(msg){ toast(msg,false,"err"); }
+function askConfirm(msg, okText, cancelText){
+  return new Promise(res=>{
+    const d=$("dlg"), b=$("dbody"), parts=String(msg).split("\n"), title=parts.shift(), rest=parts.join("\n");
+    b.innerHTML=`<div class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg></div><h2>${esc(title)}</h2>${rest?`<p class="mute">${esc(rest)}</p>`:""}<div class="mact"><button class="btn" data-dno="1">${esc(cancelText)}</button><button class="btn danger" data-dyes="1">${esc(okText)}</button></div>`;
+    d.hidden=false;
+    const done=v=>{ d.hidden=true; window.removeEventListener("keydown",key,true); d.removeEventListener("click",clk); res(v); };
+    const clk=e=>{ if(e.target===d||e.target.closest("[data-dno]")){ e.stopPropagation(); done(false); } else if(e.target.closest("[data-dyes]")){ e.stopPropagation(); done(true); } };
+    const key=e=>{ if(e.key==="Escape"){ e.stopImmediatePropagation(); e.preventDefault(); done(false); } else if(e.key==="Enter"){ e.stopImmediatePropagation(); e.preventDefault(); done(!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("[data-dyes]"))); } };
+    d.addEventListener("click",clk); window.addEventListener("keydown",key,true);
+    setTimeout(()=>{ const y=b.querySelector("[data-dno]"); if(y) y.focus(); },30);
+  });
+}
+function openSetup(){
+  $("modal").hidden=false; SETUP.chosen = UNI.exists ? UNI : null; renderModal();
+  API.uniDetect().then(c=>{ SETUP.cands=c; if(UNI.exists && !c.some(x=>x.dir===UNI.dir)) c.unshift(UNI); if(!SETUP.chosen && c.length===1) SETUP.chosen=c[0]; renderModal(); });
+}
+function renderModal(){
+  const t=UI[S.lang], c=SETUP.chosen;
+  const cand = SETUP.cands.map(x=>`<button class="cand${c&&c.dir===x.dir?" on":""}" data-pick="${esc(x.dir)}"><b>${esc(x.dir)}</b><small>${x.hasTarget?t.has:t.noHas} ${esc(x.target)}</small></button>`).join("") || `<p class="mute">${t.none}</p>`;
+  $("mbody").innerHTML = `<h2>${t.uniTitle}</h2><p class="mute">${t.uniDesc}</p><h6>${t.found}</h6><div class="cands">${cand}</div>
+    <button class="btn" data-browse="1">${t.browse}</button>
+    ${c?`<div class="chosen">✓ ${t.cur}: <b>${esc(c.dir)}</b>${c.jsonFiles&&c.jsonFiles.length?`<small>${esc(c.jsonFiles.join(", "))}</small>`:""}</div>`:""}
+    <div class="mact"><button class="btn" data-mclose="1">${t.later}</button><button class="btn pri" data-msave="1" ${c?"":"disabled"}>${t.save}</button></div>`;
+}
+function useFile(i){
+  const f=CUR[i]; if(!f) return;
+  if(!UNI.exists){ openSetup(); return; }
+  API.uniUse(S.region,DKEY(),S.kind,f.file).then(r=>{
+    if(r.error){ toastErr(r.error); return; }
+    if(f.key){ USEDS.push(f.key); USEDS=USEDS.slice(-20); lsSet("ecUsed",USEDS); render(); }
+    toast(`${UI[S.lang].used}: ${f.name}${f.points==null?"":` (${f.points} ${UI[S.lang].pts})`} → ${UNI.dir}`, true);
+  });
+}
+function doDelete(kind, files, msg){
+  const t=UI[S.lang];
+  if(!files.length) return;
+  askConfirm(msg, files.length>1?t.delAll:t.del, t.cancel||"Cancel").then(ok=>{ if(!ok) return; return API.remove(S.region,DKEY(),kind,files).then(r=>{
+    if(r.error){ toastErr(r.error); return; }
+    r.deleted=r.deleted||[]; r.failed=r.failed||[];
+    if(r.deleted.length) toast({title:`${t.deleted} ${r.deleted.length} ${t.files}`, items:r.deleted, detail:r.failed.length?`⚠ ${t.delFail}: ${r.failed.join(", ")}`:""},false,"ok");
+    else toast({title:`⚠ ${t.delFail}`, detail:r.failed.join(", ")},false,"err"); reload(); API.namesGet().then(n=>{NAMES=n||{}; render();});
+  }); });
+}
+const TICK = '<span class="tickc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+const CHECK = '<svg class="bk" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z"/></svg>';
+const CARET = '<svg class="car" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const COMPASS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>';
+const FOLDERPLUS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v4M10 13h4"/></svg>';
+/* ---- Thanh phân loại của mục không chính thức ---- */
+const CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+function unoffBar(t,items){
+  const kinds = kindsOf(S.region);
+  S.lastKind = S.kind;
+  const cur = kinds.includes(S.lastKind) ? S.lastKind : defaultKind(S.region);
+  const cnt = k => get(S.region,S.lang,k).length;
+  const tiles = kinds.filter(k=>!S.pickOnly || cnt(k)>0 || k===cur).map(k=>
+    `<button class="utile${k===cur?" sel":""}${cnt(k)?"":" zero"}" data-k="${esc(k)}"><span>${esc(kindText(S.region,k))}</span><em>${cnt(k)}</em></button>`).join("");
+  const pop = S.pickOpen ? `<div class="ppop"><div class="phead"><span>${t.unoffCat}</span><button class="ptoggle${S.pickOnly?" on":""}" data-pf="1">${t.onlyFiles}</button></div><div class="pgrid">${tiles}</div></div>` : "";
+  const showDel = API && items.length;
+  return `<div class="picker"><button class="ptrig" data-pk="1" aria-expanded="${!!S.pickOpen}"><span class="plabel">${t.unoffCat}</span><span>${esc(kindText(S.region,cur))}</span><em>${cnt(cur)}</em>${CHEV}</button>${pop}</div>`
+    + (showDel ? `<button class="delall" data-delall="1"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg>${t.delAll}</button>` : "");
+}
+/* ---- Đọc README / file văn bản ngay trong app ---- */
+function openReader(fileName, text, ctx){
+  const t=UI[S.lang];
+  $("mbody").innerHTML = `<div class="rd"><h2>${esc(fileName)}</h2><p class="mute">${esc(ctx)}</p><pre class="rdr">${esc(text)}</pre><div class="mact"><button class="btn pri" data-mclose="1">${t.close}</button></div></div>`;
+  $("modal").hidden=false;
+  /* README thường canh sẵn theo ~70 cột: phóng chữ vừa chiều rộng khung + canh giữa khối chữ (dòng quá dài thì giữ cỡ nhỏ nhất và tự xuống dòng) */
+  try{ const pre=$("mbody").querySelector(".rdr"); if(pre){
+    const wOf=l=>[...l.replace(/\t/g,"    ")].reduce((a,c)=>a+(/[\u2e80-\u9fff\uf900-\ufaff\uff01-\uff60\uffe0-\uffe6]/.test(c)?2:1),0);
+    const cols=Math.min(120,Math.max(20,...String(text).split(/\r?\n/).map(wOf)));
+    const fit=()=>{ const avail=pre.clientWidth-48-18; const fs=Math.max(12,Math.min(17,avail/(cols*0.64))); pre.style.fontSize=fs.toFixed(1)+"px"; pre.style.setProperty("--cols",cols); };
+    fit(); if(window.ResizeObserver) new ResizeObserver(fit).observe(pre); } }catch{}
+}
+/* ---- Di chuyển file giữa các tab (mục không chính thức) ---- */
+const MV = {files:[], name:""};
+function openMove(f){
+  MV.files=[f.file]; MV.name=f.name; const t=UI[S.lang];
+  const opts = UNOFF_KINDS.filter(k=>k!==S.kind).map(k=>`<button class="cand" data-mvto="${esc(k)}"><b>${esc(kindText(S.region,k))}</b></button>`).join("");
+  $("mbody").innerHTML = `<h2>${t.moveTitle}</h2><p class="mute">${esc(t.moveHint.replace("{n}",f.name))}</p><div class="cands">${opts}</div>
+    <div class="mact"><button class="btn" data-mclose="1">${t.cancel}</button></div>`;
+  $("modal").hidden=false;
+}
+function doMove(to){
+  const t=UI[S.lang];
+  API.move(S.kind,to,MV.files).then(r=>{
+    $("modal").hidden=true;
+    if(r.error){ toastErr(r.error); return; }
+    const m=[], dest=kindText(S.region,to);
+    if(r.moved.length) m.push(`${t.moved} → ${dest}: ${r.moved.join(", ")}`);
+    if(r.exists.length) m.push(`${t.moveExists}: ${r.exists.join(", ")}`);
+    if(r.failed.length) m.push(`${t.moveFail}: ${r.failed.join(", ")}`);
+    toast(m.join("\n")); reload(); API.namesGet().then(n=>{NAMES=n||{}; render();});
+  });
+}
+/* ---- Đổi tên hiển thị (chỉ trong app) ---- */
+const RN = {key:"", orig:""};
+function openRename(key, orig){
+  RN.key=key; RN.orig=orig; $("modal").hidden=false; renderRename();
+  setTimeout(()=>{ const i=$("renameInput"); if(i){ i.focus(); i.select(); } },0);
+}
+function renderRename(){
+  const t=UI[S.lang], cur=NAMES[RN.key]||"";
+  $("mbody").innerHTML = `<h2>${t.renameTitle}</h2><p class="mute">${t.renameHint}</p>
+    <h6>${t.renameOrig}</h6><div class="orig">${esc(RN.orig)}</div>
+    <h6>${t.renameNew}</h6><input id="renameInput" class="rin" maxlength="120" value="${esc(cur||RN.orig)}">
+    <div class="mact">${cur?`<button class="btn" data-rnreset="1">${t.renameReset}</button>`:""}<button class="btn" data-mclose="1">${t.cancel}</button><button class="btn pri" data-rnsave="1">${t.rnSave}</button></div>`;
+}
+function saveRename(name){
+  API.namesSet(RN.key,name).then(r=>{
+    if(r.error){ toastErr(r.error); return; }
+    NAMES=r.names||{}; $("modal").hidden=true; render(); toast(UI[S.lang].renamed);
+  });
+}
+/* ============ Tải / cập nhật dữ liệu từ GitHub (manifest) ============
+   Hai luồng chạy song song trong cùng một màn hình: kho Electro Cat (data/) và kho collab
+   GachaTool (Data-Collab/). Đang ở nguồn nào thì mở đúng luồng ấy - SYNC.collab quyết định
+   manifest hỏi, nhãn hàng và chỗ ghi, nên không thể tải nhầm pack vùng vào data/. */
+const SYNC = {files:[], sel:new Set(), busy:false, prog:null, err:null, loading:false, lang:lsGet("ecSyncLang","all"), collab:false};
+// Nhận ngôn ngữ của file theo dữ liệu từ updater (fallback theo tên; null = file chung, luôn hiện)
+function syncLangOf(f){
+  if(f && "lang" in f) return f.lang || null;
+  const l=(" "+String(f.path||"")+" "+String(f.name||"")+" ").toLowerCase();
+  if(/vietnam|tiếng việt|tieng viet|[^a-z]vi[^a-z]|[^a-z]vn[^a-z]/.test(l)) return "vi";
+  if(/english|[^a-z]en[^a-z]|[^a-z]eng[^a-z]/.test(l)) return "en";
+  if(/russian|русск|[^a-z]ru[^a-z]|[^a-z]rus[^a-z]/.test(l)) return "ru";
+  if(/portugu|[^a-z]pt[^a-z]|[^a-z]br[^a-z]/.test(l)) return "pt";
+  return null;
+}
+const syncVisible = f => SYNC.lang==="all" || !syncLangOf(f) || syncLangOf(f)===SYNC.lang;
+const mbSize = n => !n ? "" : n < 1048576 ? Math.max(1, Math.round(n/1024))+" KB" : (n/1048576).toFixed(n>=10485760?0:1)+" MB";
+/* Pack collab mang tên vùng (Snezhnaya.zip) -> hiện nhãn vùng đất y như sidebar, đừng bắt người đọc đoán */
+const syncLabel = f => SYNC.collab ? (regionName(String(f.name||"").replace(/\.zip$/i,"")) || f.name) : f.name;
+const regRank = id => { const i = REGIONS.findIndex(x=>x.id===id); return i<0 ? 99 : i; };
+function openSync(){
+  if(!(API && API.syncList)) return;
+  SYNC.collab = ISG();   // mở modal ở nguồn nào thì hỏi kho của nguồn ấy
+  $("modal").hidden=false; SYNC.loading=true; SYNC.err=null; renderSync();
+  syncRefresh(true);
+}
+function syncRefresh(selectPending){
+  return API.syncList(SYNC.collab).then(r=>{
+    SYNC.loading=false;
+    if(r.error){ SYNC.err=r.error; SYNC.files=[]; SYNC.sel=new Set(); }
+    else {
+      SYNC.err=null; SYNC.files=r.files||[];
+      // 17 vùng xếp theo đúng thứ tự vùng đất của app (Mondstadt trước, Nod-Krai giữa...), không theo chữ cái
+      if(SYNC.collab) SYNC.files.sort((a,b)=>regRank(String(a.name).replace(/\.zip$/i,""))-regRank(String(b.name).replace(/\.zip$/i,""))||String(a.name).localeCompare(String(b.name)));
+      SYNC.sel = selectPending
+        ? new Set(SYNC.files.filter(f=>!f.upToDate && syncVisible(f)).map(f=>f.path))
+        : new Set([...SYNC.sel].filter(p=>SYNC.files.some(f=>f.path===p && !f.upToDate)));
+    }
+    if($("syncRoot")) renderSync();
+  });
+}
+function updProg(){
+  const el=$("syncProg"); if(!el) return;
+  const p=SYNC.prog, t=UI[S.lang];
+  if(!p){ el.innerHTML=""; SYNC.maxPct=0; return; }
+  if(p.phase==="checking"){ el.textContent=t.syncChecking; SYNC.maxPct=0; return; }
+  // % tổng cho cả loạt: (số file đã xong + phần của file đang tải) / tổng số file; không bao giờ giảm
+  const tot=Math.max(1,+p.total||1), idx=Math.min(tot,Math.max(1,+p.index||1)), cur=Math.min(100,Math.max(0,+p.percent||0))/100;
+  let pct=Math.round(((idx-1)+cur)/tot*100); pct=Math.min(100,Math.max(SYNC.maxPct||0,pct)); SYNC.maxPct=pct;
+  let nm=String(p.name==null?"":p.name);
+  const parts=nm.split(/,\s+(?=\S)/); if(parts.length>1) nm=parts[0]+" +"+(parts.length-1);   // host gửi cả loạt tên file → chỉ hiện file đầu + số còn lại
+  if(nm.length>70) nm=nm.slice(0,67)+"…";
+  el.innerHTML = `<div class="prow"><span class="pname" title="${esc(String(p.name==null?"":p.name))}">${esc(nm)} (${idx}/${tot})</span><span class="ppct">${pct}%</span></div><div class="sbar"><i style="width:${pct}%"></i></div>`;
+}
+function renderSync(){
+  const t=UI[S.lang];
+  const _oldList=document.querySelector("#syncRoot .syncList"), _oldBody=$("mbody");
+  const _keepList=_oldList?_oldList.scrollTop:0, _keepBody=_oldBody?_oldBody.scrollTop:0;
+  const rows = SYNC.files.map((f,i)=>{
+    if(!syncVisible(f)) return "";
+    const st = f.upToDate ? "✓ "+t.syncOk : f.installed ? "↻ "+t.syncUpd : "⬇ "+t.syncNew;
+    const on = SYNC.sel.has(f.path), chk = f.upToDate ? "" : (on ? "☑ " : "☐ ");
+    return `<button class="cand${on?" on":""}" data-synctog="${i}"${f.upToDate?" disabled":""}><b>${chk}${esc(syncLabel(f))}</b><small>${esc(st)}${f.size?" · "+mbSize(f.size):""}</small></button>`;
+  }).join("");
+  /* Kho collab chỉ có một thứ tiếng (Việt) và mỗi gói một vùng -> không có gì để lọc theo ngôn ngữ */
+  const langBar = SYNC.collab ? "" : `<div class="slang"><span class="mute">${t.syncLang}</span>${["all",...Object.keys(LANGS)].map(k=>`<button class="btn${SYNC.lang===k?" pri":""}" data-synclang="${k}">${k==="all"?t.syncAllLang:k.toUpperCase()}</button>`).join("")}</div>`;
+  const body = SYNC.loading ? `<p class="mute">${t.syncChecking}</p>`
+    : SYNC.err ? `<p class="mute">⚠ ${t.syncNoNet}<br><small>${esc(SYNC.err)}</small></p>`
+    : SYNC.files.length ? `${langBar}<div class="cands syncList">${rows}</div>` : `<p class="mute">${t.syncEmpty}</p>`;
+  const pend = SYNC.files.filter(f=>!f.upToDate && syncVisible(f)).length;
+  $("mbody").innerHTML = `<div id="syncRoot"><h2>☁ ${SYNC.collab?(t.syncTitleG||t.syncTitle):t.syncTitle}</h2><p class="mute">${SYNC.collab?(t.syncDescG||t.syncDesc):t.syncDesc}</p>${body}<div id="syncProg" class="mute"></div>
+    <div class="mact"><button class="btn" data-mclose="1">${t.close}</button>
+    <button class="btn" data-syncchk="1" ${SYNC.busy?"disabled":""}>${t.syncCheck}</button>
+    <button class="btn" data-syncnone="1" ${SYNC.busy||!SYNC.sel.size?"disabled":""}>${t.syncNone}</button>
+    <button class="btn" data-syncsel="1" ${SYNC.busy||!SYNC.sel.size?"disabled":""}>${t.syncSel} (${SYNC.sel.size})</button>
+    <button class="btn pri" data-syncall="1" ${SYNC.busy||!pend?"disabled":""}>${t.syncAll}</button></div></div>`;
+  updProg();
+  const _newList=document.querySelector("#syncRoot .syncList");
+  if(_newList) _newList.scrollTop=_keepList;
+  if(_oldBody) _oldBody.scrollTop=_keepBody;
+}
+function runSync(mode){
+  if(SYNC.busy) return;
+  SYNC.busy=true; renderSync();
+  API.syncCheck(mode, SYNC.collab).then(r=>{
+    SYNC.busy=false; SYNC.prog=null;
+    const t=UI[S.lang];
+    if(r && r.busy) toast(t.syncBusy,false,"info");
+    else if(r && r.error) toast(t.syncNoNet,false,"err");
+    else if(r && !(r.updated||[]).length && !(r.failed||[]).length) toast(t.syncUpToDate,false,"ok");
+    return syncRefresh(false);
+  }).catch(()=>{ SYNC.busy=false; SYNC.prog=null; }).then(()=>{ if($("syncRoot")) renderSync(); });
+}
+
+/* ===== cập nhật chính app: hộp thoại vẽ trong giao diện (thay cho hộp gốc của Windows) ===== */
+const AU = {v:"", state:"", dismissed:false};
+const auT = k => (UI[S.lang]&&UI[S.lang][k]) || UI.en[k] || "";
+function auPill(){
+  const el=$("aupill"), t=k=>auT(k);
+  if(AU.state==="dl"){ el.className="aupill"; el.disabled=true; el.innerHTML=`<i class="aud"></i><span>${esc(t("auDl"))}${AU.v?" "+esc(AU.v):""}${AU.pct!=null?" · "+AU.pct+"%":"…"}</span><span class="aub"><u style="width:${AU.pct||0}%"></u></span>`; el.hidden=false; }
+  else if(AU.state==="ready" && AU.dismissed){ el.className="aupill rdy"; el.disabled=false; el.innerHTML=`<i class="aud"></i><span>${esc(t("auPill").replace("{v}",AU.v))}</span>`; el.hidden=false; }
+  else el.hidden=true;
+}
+function auDialog(){
+  const d=$("upd"), b=$("ubody"), t=k=>auT(k);
+  b.innerHTML=`<div class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div><h2>${esc(t("auReadyT").replace("{v}",AU.v))}</h2><p class="mute">${esc(t("auReadyD"))}</p><div class="mact"><button class="btn" data-uno="1">${esc(t("auLater"))}</button><button class="btn pri" data-uyes="1">${esc(t("auNow"))}</button></div>`;
+  d.hidden=false;
+  const done=go=>{ window.removeEventListener("keydown",key,true); d.removeEventListener("click",clk); d.hidden=true;
+    if(go){ AU.state="busy"; auPill(); toast(t("auRestarting"),false,"info"); API.appUpdateInstall(); }
+    else { AU.dismissed=true; auPill(); toast(t("auLaterToast"),false,"info"); } };
+  const clk=e=>{ if(e.target===d||e.target.closest("[data-uno]")){ e.stopPropagation(); done(false); } else if(e.target.closest("[data-uyes]")){ e.stopPropagation(); done(true); } };
+  const key=e=>{ if(e.key==="Escape"){ e.stopImmediatePropagation(); e.preventDefault(); done(false); } else if(e.key==="Enter"){ e.stopImmediatePropagation(); e.preventDefault(); done(true); } };
+  d.addEventListener("click",clk); window.addEventListener("keydown",key,true);
+  setTimeout(()=>{ const y=b.querySelector("[data-uyes]"); if(y) y.focus(); },30);
+}
+function auEvent(ev){
+  if(!ev) return;
+  if(ev.version) AU.v=ev.version;
+  if(ev.phase==="available"||ev.phase==="progress"){ AU.state="dl"; AU.pct = ev.phase==="progress" ? ev.percent : null; AU.dismissed=false; auPill(); }
+  else if(ev.phase==="ready" && AU.state!=="ready"){ AU.state="ready"; AU.dismissed=false; auPill(); auDialog(); }
+}
+$("aupill").addEventListener("click",()=>{ if(AU.state==="ready"){ AU.dismissed=false; auPill(); auDialog(); } });
+/* ===== Bảng "Có gì mới": hiện 1 lần sau mỗi lần app lên phiên bản mới (bấm số phiên bản ở chân trang để xem lại) ===== */
+const APP_VERSION = (API && API.appVersion) || "1.0.0";   // PHẢI khớp "version" trong package.json (hoặc thêm API.appVersion ở preload để tự lấy)
+// Mỗi lần phát hành: thêm 1 mục LÊN ĐẦU danh sách. t: new = Mới · imp = Cải tiến · fix = Sửa lỗi · rm = Đã bỏ
+const CHANGELOG = [
+  {v:"1.1.3", date:"2026-12-11", items:[
+    {t:"imp", vi:"Chỉnh sửa lại giao diện, giới hạn tỉ lệ thu nhỏ app và sửa các lỗi gây khó chịu khi sử dụng hằng ngày.",
+          en:"Redesigned the UI, set a minimum window scale limit, and fixed annoying bugs from daily use.",
+          ru:"Обновил интерфейс, задал ограничение минимального масштаба окна и исправил раздражающие баги при ежедневном использовании.",
+          pt:"Interface reformulada, limite mínimo de escala do app definido e bugs chatos do uso diário corrigidos.",
+          zh:"调整了界面，限制了窗口最小缩放比例，并修复了日常使用中让人烦躁的 Bug。",
+          ja:"UIを刷新し、ウィンドウの最小拡大・縮小率を制限して、日常利用での煩わしい不具合を修正しました。"},
+    {t:"imp", vi:"Bổ sung logic đọc file được tải gộp hàng loạt từ web.",
+          en:"Added logic to read files downloaded in bulk from the web.",
+          ru:"Добавил логику чтения файлов, скачанных пакетом с сайта.",
+          pt:"Adicionada lógica para ler arquivos baixados em lote pela web.",
+          zh:"新增了读取网页批量下载文件的逻辑。",
+          ja:"Webから一括ダウンロードしたファイルを読み込むロジックを追加しました。"},
+    {t:"fix", vi:"Sửa lỗi file đặc sản địa phương bị ghi đè mất file cũ do trùng tên khi thả vào cùng một vùng.",
+          en:"Fixed an issue where dropping local specialty files into the same region overwrote old files due to duplicate names.",
+          ru:"Исправлена ошибка, из-за которой при добавлении файлов диковинок в тот же регион старые файлы перезаписывались из-за одинаковых имён.",
+          pt:"Corrigido o problema em que soltar arquivos de especialidades locais na mesma região sobrescrevia arquivos antigos por terem o mesmo nome.",
+          zh:"修复了将区域特产文件放入同一地区时，因文件名相同导致覆盖旧文件的问题。",
+          ja:"特産品ファイルを同じ地域にドロップした際、ファイル名の重複により古いファイルが上書きされてしまう不具合を修正しました。"},
+    {t:"rm", vi:"Đã bỏ tính năng đổi font chữ, giờ đây font chữ được cố định.",
+          en:"Removed the font switching feature; the font is now fixed.",
+          ru:"Убрал функцию смены шрифта, теперь шрифт фиксированный.",
+          pt:"Função de trocar fonte removida; agora a fonte é fixa.",
+          zh:"已移除切换字体功能，现在字体已固定。",
+          ja:"フォント切り替え機能を削除し、フォントを固定にしました。"}
+  ]},
+  {v:"1.1.2", date:"2026-12-06", items:[
+    {t:"new", vi:"Cập nhật thêm mục đặc sản địa phương ở trong tab của các vùng",
+          en:"Added a local specialties section inside the region tabs",
+          ru:"Добавлен раздел местных диковин во вкладках регионов",
+          pt:"Adicionada a seção de especialidades locais nas abas das regiões",
+          zh:"在各地区标签页中新增了特产分类",
+          ja:"各地域タブにローカル特産品セクションを追加"},
+    {t:"fix", vi:"Sửa lại các lỗi lẫn ngôn ngữ giữa các file và lỗi ngữ pháp ở 4 ngôn ngữ mới",
+          en:"Fixed language mix-ups across files and grammar issues in the 4 new languages",
+          ru:"Исправлены смешения языков между файлами и ошибки грамматики в 4 новых языках",
+          pt:"Corrigidas misturas de idiomas entre os arquivos e erros de gramática nos 4 novos idiomas",
+          zh:"修复了文件之间的语言混用问题以及 4 种新语言的语法错误",
+          ja:"ファイル間の言語混在と4つの新言語における文法エラーを修正"}
+  ]},
+  {v:"1.1.1", date:"2026-11-28", items:[
+    {t:"new", vi:"Sửa lỗi nút lọc ngôn ngữ trong mục tải / cập nhật dữ liệu không lọc đúng file theo từng ngôn ngữ.",
+          en:"Fixed the language filter buttons in the Download / update data window not filtering files properly by language.",
+          ru:"Исправлена ошибка, из-за которой кнопки фильтра по языку в окне загрузки / обновления данных некорректно фильтровали файлы.",
+          pt:"Corrigido o erro em que os botões de filtro de idioma na janela de baixar / atualizar dados não filtravam os arquivos corretamente por idioma.",
+          zh:"修复了“下载 / 更新数据”窗口中语言筛选按钮无法按语言正确筛选文件的问题。",
+          ja:"「データのダウンロード / 更新」画面の言語フィルターボタンで、言語ごとにファイルが正しく絞り込まれない不具合を修正しました。"},
+    {t:"fix", vi:"Sửa lỗi nhận diện sai 2 file Liyue tiếng Nhật (bị xếp nhầm sang tiếng Trung) trong bộ lọc và trình nhập dữ liệu.",
+          en:"Fixed misdetection of 2 Japanese Liyue files (previously misclassified as Chinese) in the filter and data importer.",
+          ru:"Исправлено ошибочное определение 2 японских файлов Ли Юэ (ранее определялись как китайские) в фильтре и импортёре данных.",
+          pt:"Corrigida a detecção incorreta de 2 arquivos japoneses de Liyue (antes classificados como chinês) no filtro e no importador de dados.",
+          zh:"修复了筛选器和数据导入器中将 2 个日语璃月文件误判为中文的问题。",
+          ja:"フィルターおよびデータインポーターで、日本語の璃月ファイル 2 件が中国語と誤認される不具合を修正しました。"}
+  ]},
+  {v:"1.1.0", date:"2026-11-28", items:[
+    {t:"new", vi:"Mở rộng thêm 4 ngôn ngữ: tiếng Trung, tiếng Hàn, tiếng Nhật và tiếng Hindi.",
+          en:"Added 4 new languages: Chinese, Korean, Japanese and Hindi.",
+          ru:"Добавлены 4 новых языка: китайский, корейский, японский и хинди.",
+          pt:"Adicionados 4 novos idiomas: chinês, coreano, japonês e hindi.",
+          zh:"新增 4 种语言：中文、韩语、日语和印地语。",
+          ja:"中国語・韓国語・日本語・ヒンディー語の 4 言語を追加しました。"},
+    {t:"new", vi:"Chia lẻ các file Điểm Dịch Chuyển, Thần Đồng và Mora vào từng vùng.",
+          en:"Teleport Waypoint, Oculus and Mora files are now split by region.",
+          ru:"Файлы точек телепортации, окулусов и сундуков с морой теперь разделены по регионам.",
+          pt:"Os arquivos de Pontos de Teletransporte, Oculus e Mora agora são separados por região.",
+          zh:"传送锚点、神瞳和摩拉文件现已按地区拆分。",
+          ja:"ワープポイント、神の瞳、モラのファイルを地域ごとに分割しました。"},
+    {t:"imp", vi:"Tối ưu app khi thu nhỏ xuống nền và khi mất focus.",
+          en:"Optimized the app while minimized to the background and when it loses focus.",
+          ru:"Оптимизирована работа приложения в свёрнутом виде и при потере фокуса.",
+          pt:"Otimização do app quando minimizado em segundo plano e quando perde o foco.",
+          zh:"优化应用最小化到后台和失去焦点时的表现。",
+          ja:"最小化してバックグラウンドにあるときや、フォーカスが外れたときの動作を最適化しました。"},
+    {t:"imp", vi:"Tối ưu CPU, GPU và RAM khi thao tác trên app, tránh tăng đột biến gây giật hoặc crash máy khi dùng chung với phần mềm khác.",
+          en:"Optimized CPU, GPU and RAM usage while using the app, preventing sudden spikes that could cause stutter or crashes when running alongside other software.",
+          ru:"Оптимизировано использование ЦП, видеокарты и ОЗУ при работе с приложением: больше никаких резких скачков нагрузки, вызывающих подтормаживания или сбои при работе вместе с другими программами.",
+          pt:"Otimização do uso de CPU, GPU e RAM durante o uso do app, evitando picos repentinos que causavam travamentos ou falhas ao usar junto com outros programas.",
+          zh:"优化使用应用时的 CPU、GPU 和内存占用，避免与其他软件同时运行时突然飙升导致卡顿或崩溃。",
+          ja:"アプリ操作時の CPU・GPU・RAM 使用量を最適化し、他のソフトと併用した際の急な負荷上昇によるカクつきやクラッシュを防ぎます。"},
+    {t:"fix", vi:"Chuẩn hoá, đồng nhất ngôn ngữ giữa các file; sửa lỗi dịch và lỗi trộn lẫn ngôn ngữ khác trong các file tiếng Bồ Đào Nha và tiếng Nga.",
+          en:"Standardized and unified the language used across all files; fixed translation errors and mixed-in other languages in the Portuguese and Russian files.",
+          ru:"Язык во всех файлах приведён к единому стандарту; исправлены ошибки перевода и вкрапления других языков в португальских и русских файлах.",
+          pt:"Padronização e unificação do idioma em todos os arquivos; corrigidos erros de tradução e trechos em outros idiomas nos arquivos em português e russo.",
+          zh:"统一规范所有文件的用语；修复葡萄牙语和俄语文件中的翻译错误及混入其他语言的问题。",
+          ja:"すべてのファイルで用語を統一し、ポルトガル語とロシア語のファイルにあった翻訳ミスや他言語の混入を修正しました。"},
+    {t:"rm", vi:"Ngừng hỗ trợ các file cũ và gỡ mục file cũ khỏi app. File cũ trên máy sẽ tự động bị xoá sau khi cập nhật.",
+          en:"Discontinued support for legacy files and removed the legacy files section from the app. Legacy files on your device will be deleted automatically after updating.",
+          ru:"Прекращена поддержка старых файлов, раздел старых файлов удалён из приложения. Старые файлы на устройстве будут автоматически удалены после обновления.",
+          pt:"Fim do suporte aos arquivos antigos e remoção da seção de arquivos antigos do app. Os arquivos antigos no seu dispositivo serão excluídos automaticamente após a atualização.",
+          zh:"停止支持旧文件，并从应用中移除旧文件分区。更新后，设备上的旧文件将被自动删除。",
+          ja:"旧ファイルのサポートを終了し、アプリから旧ファイルのセクションを削除しました。端末内の旧ファイルはアップデート後に自動で削除されます。"}
+  ]},
+  {v:"1.0.3", date:"2026-11-24", items:[
+    {t:"fix", vi:"Thêm một màn hình load để sửa lỗi khi mở app lên, giao diện chưa load kịp và thường xuất hiện một màn trắng sau đó giao diện dần hiện ra.",
+          en:"Added a loading screen to fix the issue where opening the app before the UI finished loading often showed a blank white screen before the interface gradually appeared.",
+          ru:"Добавлен экран загрузки, чтобы исправить проблему, когда при открытии приложения интерфейс не успевал загрузиться и сначала появлялся белый экран, а затем постепенно проявлялся интерфейс.",
+          pt:"Adicionada uma tela de carregamento pra corrigir o problema em que abrir o app antes da interface carregar costumava mostrar uma tela branca e depois a interface ia aparecendo aos poucos.",
+          zh:"新增加载界面，修复了打开应用时界面尚未加载完成、先出现白屏再逐渐显示界面的问题。",
+          ja:"アプリ起動時にUIの読み込みが間に合わず、一瞬白い画面が表示されてから徐々に画面が現れる不具合を修正するため、ローディング画面を追加しました。"},
+    {t:"imp", vi:"Cập nhật và tối ưu hoạt ảnh chuyển đổi giữa các tab (có thể bật/tắt trong mục giao diện).",
+          en:"Updated and optimized tab transition effects (can be toggled on/off in the Interface section).",
+          ru:"Обновлены и оптимизированы эффекты переключения вкладок (можно включать/отключать в разделе интерфейса).",
+          pt:"Atualizados e otimizados os efeitos de troca de abas (podem ser ativados/desativados na seção de interface).",
+          zh:"更新并优化了标签页切换动画（可在外观设置中开启/关闭）。",
+          ja:"タブ切り替えアニメーションを更新・最適化しました（外観設定でオン/オフ可能）。"}
+  ]},
+  {v:"1.0.2", date:"2026-11-20", items:[
+    {t:"new", vi:"Thêm chế độ Tối ưu cực hạn: bật lên là app chỉ còn một màu và tắt hết hiệu ứng, chạy nhẹ máy nhất có thể. Bật/tắt trong bảng Tùy chỉnh giao diện.",
+          en:"Added Extreme optimization mode: turn it on and the app switches to a single color with all effects off, so it runs as light as possible on your PC. Find it in the appearance panel.",
+          ru:"Добавлен режим «Экстремальная оптимизация»: включите, и приложение станет одноцветным, а все эффекты отключатся, чтобы нагрузка на компьютер была минимальной. Находится в настройках оформления.",
+          pt:"Novo modo Otimização extrema: ao ativar, o app passa a usar uma só cor e desliga todos os efeitos, ficando o mais leve possível no seu PC. Fica no painel de aparência.",
+          zh:"新增“极致优化”模式：开启后应用将切换为单色界面并关闭所有特效，最大程度减轻电脑负担。可在外观自定义面板中开关。",
+          ja:"「極限最適化」モードを追加：オンにするとアプリが単色表示になり全エフェクトがオフになって、PC負荷を最小限に抑えます。外観パネルから切り替えられます。"},
+    {t:"imp", vi:"Bớt các hiệu ứng làm mờ, và ánh sáng nhẹ ở nền giờ đứng yên. App nhẹ máy hơn mà nhìn gần như không khác.",
+          en:"Fewer blur effects, and the soft glow in the background no longer moves. The app is lighter on your PC and looks almost the same.",
+          ru:"Меньше эффектов размытия, а мягкое свечение на фоне больше не движется. Приложение меньше нагружает компьютер, а выглядит почти так же.",
+          pt:"Menos efeitos de desfoque, e o brilho suave do fundo agora fica parado. O app pesa menos no seu PC e o visual é quase o mesmo.",
+          zh:"减少了模糊特效，背景柔光改为静止显示。应用运行更轻快，视觉效果几乎不变。",
+          ja:"ぼかしエフェクトを減らし、背景の淡い光を静止させました。見た目はほぼそのままでPCへの負荷が軽くなります。"},
+    {t:"imp", vi:"Tối ưu lại để app dùng ít RAM, CPU và GPU hơn, nhất là khi bạn để app chạy nền hoặc mở lâu.",
+          en:"Optimized the app to use less RAM, CPU and GPU, especially when it is left running in the background or open for a long time.",
+          ru:"Приложение оптимизировано: оно потребляет меньше RAM, CPU и GPU, особенно когда работает в фоне или открыто долгое время.",
+          pt:"O app foi otimizado para usar menos RAM, CPU e GPU, principalmente quando fica em segundo plano ou aberto por muito tempo.",
+          zh:"优化了资源占用，降低内存、CPU 和 GPU 使用率，在后台运行或长时间打开时尤为明显。",
+          ja:"特にバックグラウンド実行時や長時間起動時のRAM・CPU・GPU使用量を抑えるよう最適化しました。"}
+  ]},
+  {v:"1.0.1", date:"2026-11-18", items:[
+    {t:"fix", vi:"Sửa lỗi khi thả file waypoint lạ vào mục File Không Chính Thức: file giờ được nhận đúng và hiện trong mục này.",
+          en:"Fixed an issue when dropping an unknown waypoint file into Unofficial Files: the file is now recognised correctly and shows up in that section.",
+          ru:"Исправлена ошибка при добавлении неизвестного файла маршрута в раздел «Неофициальные файлы»: теперь файл распознаётся и отображается в этом разделе.",
+          pt:"Corrigido um problema ao soltar um arquivo de waypoint desconhecido em Arquivos Não Oficiais: agora o arquivo é reconhecido e aparece nessa seção.",
+          zh:"修复了将未知路径点文件拖入“非官方文件”时的识别问题，现在可以正常识别并显示在该分类中。",
+          ja:"未知のウェイポイントファイルを「非公式ファイル」にドロップした際の問題を修正し、正しく認識・表示されるようになりました。"},
+    {t:"new", vi:"Thêm mục “Khác” để chứa các file linh tinh không thuộc vùng nào, tách riêng khỏi các file waypoint.",
+          en:"Added an “Other” section for miscellaneous files that don’t belong to any region, kept separate from your waypoint files.",
+          ru:"Добавлен раздел «Прочее» для файлов, не относящихся ни к одному региону, отдельно от файлов маршрутов.",
+          pt:"Adicionada a seção “Outros” para arquivos diversos que não pertencem a nenhuma região, separada dos arquivos de waypoint.",
+          zh:"新增“其他”分类，用于存放不属于任何地区的杂项文件，与路径点文件分开管理。",
+          ja:"どの地域にも属さない雑多なファイルをウェイポイントファイルと分けて管理できる「その他」セクションを追加しました。"},
+    {t:"imp", vi:"Mục File Không Chính Thức nay tự giải nén file .zip và .rar khi bạn thả vào, không cần giải nén thủ công.",
+          en:"Unofficial Files now extracts .zip and .rar archives automatically when you drop them in, no manual unpacking needed.",
+          ru:"Раздел «Неофициальные файлы» теперь автоматически распаковывает архивы .zip и .rar при перетаскивании, ручная распаковка не нужна.",
+          pt:"Arquivos Não Oficiais agora extrai automaticamente arquivos .zip e .rar ao soltá-los, sem precisar descompactar manualmente.",
+          zh:"“非官方文件”现在支持在拖入 .zip 和 .rar 压缩包时自动解压，无需手动操作。",
+          ja:"「非公式ファイル」に .zip や .rar をドロップすると自動解凍されるようになり、手動解凍が不要になりました。"}
+  ]},
+  {v:"1.0.0", date:"2026-11-09", items:[
+    {t:"new", vi:"Tự cập nhật chính app: app tự kiểm tra bản mới, tải ngầm rồi hỏi bạn khởi động lại khi đã sẵn sàng.",
+          en:"The app now updates itself: it checks for new versions, downloads them in the background and asks you to restart when ready.",
+          ru:"Приложение обновляется само: проверяет новые версии, скачивает их в фоне и предлагает перезапуск, когда всё готово.",
+          pt:"O app agora se atualiza sozinho: verifica novas versões, baixa em segundo plano e pede para reiniciar quando estiver pronto.",
+          zh:"支持应用自动更新：自动检查新版本、后台静默下载，并在就绪后提示重启。",
+          ja:"アプリ自身の自動アップデートに対応：新バージョンを確認してバックグラウンドでダウンロードし、準備完了時に再起動を案内します。"},
+    {t:"new", vi:"Tải / cập nhật dữ liệu online: file được tải từ kho dữ liệu, tự giải nén và xếp đúng vùng / ngôn ngữ / loại; mỗi file đều được kiểm tra mã SHA-256 để tránh lỗi.",
+          en:"Online data download / update: files come from the data repository, are unpacked and sorted by region / language / type automatically, and each one is verified with SHA-256.",
+          ru:"Загрузка и обновление данных онлайн: файлы берутся из репозитория, распаковываются и раскладываются по региону / языку / типу, каждый проверяется по SHA-256.",
+          pt:"Download e atualização de dados online: os arquivos vêm do repositório, são extraídos e organizados por região / idioma / tipo, e cada um é verificado com SHA-256.",
+          zh:"支持在线下载/更新数据：从仓库获取文件并自动解压，按地区/语言/类型归类，且每个文件都会进行 SHA-256 校验以防损坏。",
+          ja:"オンラインデータ取得・更新：リポジトリから自動取得・解凍して地域・言語・種類別に整理し、全ファイルをSHA-256で検証します。"},
+    {t:"imp", vi:"Thông báo được làm lại gọn đẹp hơn: có biểu tượng trạng thái, danh sách file và thanh đếm ngược; bấm vào là tắt.",
+          en:"Redesigned notifications: status icon, file list and a countdown bar; click to dismiss.",
+          ru:"Обновлённые уведомления: значок статуса, список файлов и полоса обратного отсчёта; нажмите, чтобы закрыть.",
+          pt:"Notificações redesenhadas: ícone de status, lista de arquivos e barra de contagem regressiva; clique para fechar.",
+          zh:"重制了通知样式：包含状态图标、文件列表与倒计时进度条，点击即可关闭。",
+          ja:"通知デザインを刷新：ステータスアイコン、ファイル一覧、カウントダウンバーを表示し、クリックで閉じられます。"},
+    {t:"imp", vi:"Nút “Kiểm tra cập nhật” tải lại được dữ liệu bạn lỡ xóa khỏi máy.",
+          en:"“Check for updates” now re-downloads data you have deleted from your computer.",
+          ru:"«Проверить обновления» теперь заново скачивает данные, которые вы удалили с компьютера.",
+          pt:"“Verificar atualizações” agora baixa novamente os dados que você apagou do computador.",
+          zh:"“检查更新”现在可以重新下载您误删的本地数据文件。",
+          ja:"「更新を確認」から、誤って削除したデータを再ダウンロードできるようになりました。"},
+    {t:"imp", vi:"Dữ liệu được lưu trong thư mục AppData của người dùng nên không bị mất khi app cập nhật.",
+          en:"Data is now stored in your user AppData folder, so it is no longer lost when the app updates.",
+          ru:"Данные теперь хранятся в папке AppData пользователя и не теряются при обновлении приложения.",
+          pt:"Os dados agora ficam na pasta AppData do usuário, então não se perdem quando o app é atualizado.",
+          zh:"数据现已保存在用户的 AppData 目录中，更新应用时不会丢失。",
+          ja:"データがユーザーのAppDataフォルダに保存されるようになり、アプリ更新時に失われなくなりました。"},
+    {t:"rm",  vi:"Đã gỡ tính năng chạy script (.ahk / .py) khỏi app.",
+          en:"Removed the built-in script runner (.ahk / .py).",
+          ru:"Удалён встроенный запуск скриптов (.ahk / .py).",
+          pt:"Removido o executor de scripts (.ahk / .py) do app.",
+          zh:"移除了内置脚本运行功能（.ahk / .py）。",
+          ja:"内蔵スクリプト実行機能（.ahk / .py）を削除しました。"}
+  ]}
+];
+const EXTRAN = {
+  vi:{newsTitle:"Có gì mới",newsSub:"Phiên bản {v}",newsOk:"Đã hiểu",tagNew:"Mới",tagImp:"Cải tiến",tagFix:"Sửa lỗi",tagRm:"Đã bỏ",newsNone:"Chưa có ghi chú cập nhật nào."},
+  en:{newsTitle:"What’s new",newsSub:"Version {v}",newsOk:"Got it",tagNew:"New",tagImp:"Improved",tagFix:"Fixed",tagRm:"Removed",newsNone:"No release notes yet."},
+  ru:{newsTitle:"Что нового",newsSub:"Версия {v}",newsOk:"Понятно",tagNew:"Новое",tagImp:"Улучшено",tagFix:"Исправлено",tagRm:"Удалено",newsNone:"Заметок об обновлении пока нет."},
+  pt:{newsTitle:"Novidades",newsSub:"Versão {v}",newsOk:"Entendi",tagNew:"Novo",tagImp:"Melhorado",tagFix:"Corrigido",tagRm:"Removido",newsNone:"Ainda não há notas de versão."},
+  zh:{newsTitle:"更新内容",newsSub:"版本 {v}",newsOk:"知道了",tagNew:"新增",tagImp:"改进",tagFix:"修复",tagRm:"移除",newsNone:"暂无更新日志。"},
+  ja:{newsTitle:"新機能",newsSub:"バージョン {v}",newsOk:"了解",tagNew:"新規",tagImp:"改善",tagFix:"修正",tagRm:"削除",newsNone:"リリースノートはまだありません。"},
+};
+for(const k in EXTRAN) Object.assign(UI[k],EXTRAN[k]);
+const vCmp=(a,b)=>{ const A=String(a).split(".").map(Number), B=String(b).split(".").map(Number); for(let i=0;i<3;i++){ const d=(A[i]||0)-(B[i]||0); if(d) return d; } return 0; };
+// all=true (bấm xem lại): các bản gần nhất. Tự hiện: các bản mới hơn bản đã xem (tối đa 3); máy mới cài chỉ hiện bản mới nhất
+function newsList(all){
+  const seen=lsGet("ecSeenVer",null);
+  const upto=CHANGELOG.filter(r=>vCmp(r.v,APP_VERSION)<=0).sort((a,b)=>vCmp(b.v,a.v));
+  if(all) return upto.slice(0,6);
+  if(!seen) return upto.slice(0,1);
+  return upto.filter(r=>vCmp(r.v,seen)>0).slice(0,3);
+}
+function openNews(manual){
+  const d=$("news"), b=$("nbody"), L=S.lang, t=auT, list=newsList(!!manual);
+  if(!list.length){ if(manual) toast(t("newsNone"),false,"info"); return; }
+  const tags={new:t("tagNew"),imp:t("tagImp"),fix:t("tagFix"),rm:t("tagRm")};
+  const fmt=x=>{ try{ return new Date(x).toLocaleDateString({vi:"vi-VN",en:"en-US",ru:"ru-RU",pt:"pt-BR",zh:"zh-CN",ja:"ja-JP"}[L]||"en-US",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"}); }catch{ return x; } };
+  const curTag=({vi:"Hiện tại",en:"Current",ru:"Текущая",pt:"Atual",zh:"当前",ja:"現在"})[L]||"Current";
+  b.innerHTML=`<div class="nhead"><div class="nic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3l1.9 5.6L18.5 10.5 12.9 12.4 11 18l-1.9-5.6L3.5 10.5 9.1 8.6z"/><path d="M19 16l.8 2.2 2.2.8-2.2.8L19 22l-.8-2.2-2.2-.8 2.2-.8z"/></svg></div><div class="nt"><div class="ntrow"><h2>${esc(t("newsTitle"))}</h2><span class="nver">v${esc(APP_VERSION)}</span></div><div class="nsub">${esc(t("newsSub").replace("{v}",APP_VERSION))}</div></div><button type="button" class="nx" data-nok="1" aria-label="×"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>`
+    +`<div class="nscroll">${list.map((r,idx)=>`<section class="nrel${idx===0?" latest":""}"><div class="nrh"><div class="nrh-l"><b>v${esc(r.v)}</b>${r.v===APP_VERSION?`<span class="ncur">${esc(curTag)}</span>`:""}</div><span class="ndate">${esc(fmt(r.date))}</span></div><div class="nitems">${r.items.map(it=>`<div class="nli"><span class="ntag ${esc(it.t)}">${esc(tags[it.t]||"")}</span><span class="ntx">${esc(it[L]||it.en||it.vi||"")}</span></div>`).join("")}</div></section>`).join("")}</div>`
+    +`<div class="mact"><button class="btn pri" data-nok="1">${esc(t("newsOk"))}</button></div>`;
+  d.hidden=false;
+  const done=()=>{ d.hidden=true; window.removeEventListener("keydown",key,true); d.removeEventListener("click",clk); lsSet("ecSeenVer",APP_VERSION); };
+  const clk=e=>{ if(e.target===d||e.target.closest("[data-nok]")){ e.stopPropagation(); done(); } };
+  const key=e=>{ if(e.key==="Escape"||e.key==="Enter"){ e.stopImmediatePropagation(); e.preventDefault(); done(); } };
+  d.addEventListener("click",clk); window.addEventListener("keydown",key,true);
+  setTimeout(()=>{ const y=b.querySelector("[data-nok]"); if(y) y.focus(); },30);
+}
+(()=>{ const vb=$("verBtn"); if(vb){ vb.textContent="v"+APP_VERSION; vb.title=auT("newsTitle"); }
+  // đợi các hộp thoại khác (chọn thư mục Uni, cập nhật…) đóng rồi mới hiện
+  const tryShow=n=>{ if(document.querySelector(".modal:not([hidden])")){ setTimeout(()=>tryShow(n),1500); return; } if(newsList(false).length) openNews(false); };
+  if(lsGet("ecSeenVer",null)!==APP_VERSION) setTimeout(()=>tryShow(20),900);
+})();
+function uiClick(b){
+  if(b.dataset && b.dataset.tclose){ hideToast(); return true; }
+  const d=b.dataset, t=UI[S.lang];
+  if(b.id==="verBtn"){ openNews(true); return true; }
+  if(b.id==="syncBtn" || d.sync){ openSync(); return true; }
+  if(d.synctog!==undefined){ const f=SYNC.files[+d.synctog]; if(f && !f.upToDate){ if(SYNC.sel.has(f.path)) SYNC.sel.delete(f.path); else SYNC.sel.add(f.path); renderSync(); } return true; }
+  if(d.synclang){ SYNC.lang=d.synclang; lsSet("ecSyncLang",SYNC.lang); SYNC.sel=new Set(SYNC.files.filter(f=>!f.upToDate && syncVisible(f)).map(f=>f.path)); renderSync(); return true; }
+  if(d.syncnone){ if(!SYNC.busy){ SYNC.sel=new Set(); renderSync(); } return true; }
+  if(d.syncchk){ runSync("update"); return true; }
+  if(d.syncsel){ runSync([...SYNC.sel]); return true; }
+  if(d.syncall){ runSync(SYNC.lang==="all" ? "all" : SYNC.files.filter(f=>!f.upToDate && syncVisible(f)).map(f=>f.path)); return true; }
+  if(d.fav!==undefined){ const f=CUR[+d.fav]; if(f&&f.key){ if(FAV.has(f.key)) FAV.delete(f.key); else FAV.add(f.key); lsSet("ecFav",[...FAV]); render(); } return true; }
+  if(d.ren!==undefined){ const f=CUR[+d.ren]; if(f) openRename(f.key,f.orig); return true; }
+  if(d.rd!==undefined){ const f=CUR[+d.rd], nm = f && rdOf(f); if(!f||!nm) return true;
+    API.readText(S.region,DKEY(),f.kind||S.kind,nm).then(r=>{ if(r.error){ toastErr(r.error); return; } openReader(r.name,r.text,f.name); }); return true; }
+  if(d.pk!==undefined){ S.pickOpen=!S.pickOpen; render(); return true; }
+  if(d.pf!==undefined){ S.pickOnly=!S.pickOnly; render(); return true; }
+  if(d.mv!==undefined){ const f=CUR[+d.mv]; if(f) openMove(f); return true; }
+  if(d.mvto!==undefined){ doMove(d.mvto); return true; }
+  if(d.rnsave){ const v=($("renameInput").value||"").trim(); saveRename(v===RN.orig?"":v); return true; }
+  if(d.rnreset){ saveRename(""); return true; }
+  if(d.del!==undefined){ const f=CUR[+d.del]; if(f) doDelete(S.kind,[f.file],t.confirmOne.replace("{n}",f.name)); return true; }
+  if(d.delall){ const fs_=(CURALL.length?CURALL:CUR).map(f=>f.file); doDelete(S.kind,fs_,t.confirmAll.replace("{c}",fs_.length)); return true; }
+  if(d.use!==undefined){ useFile(+d.use); return true; }
+  if(b.id==="gear"){ openSetup(); return true; }
+  if(b.id==="openData"){ API.openData(ISG()); return true; }   // đang ở nguồn nào thì mở đúng gốc thư mục của nguồn ấy
+  if(d.pick!==undefined){ SETUP.chosen=SETUP.cands.find(x=>x.dir===d.pick); renderModal(); return true; }
+  if(d.browse){ API.uniBrowse().then(i=>{ if(!i) return; if(!SETUP.cands.some(x=>x.dir===i.dir)) SETUP.cands.push(i); SETUP.chosen=i; renderModal(); }); return true; }
+  if(d.msave){ API.uniSet(SETUP.chosen.dir).then(r=>{ if(r.error){ toastErr(r.error); return; } UNI=r; $("modal").hidden=true; toast(UI[S.lang].saved+": "+r.dir); }); return true; }
+  if(d.mclose){ $("modal").hidden=true; return true; }
+  if(d.undo){ API.uniUndo().then(r=>{ if(!r.error){ USEDS.pop(); lsSet("ecUsed",USEDS); render(); } toast(r.error||UI[S.lang].undone); }); return true; }
+  return false;
+}
+document.addEventListener("click",e=>{
+  if(S.pickOpen && !e.target.closest(".picker")){ S.pickOpen=false; render(); }   // bấm ra ngoài thì đóng bảng chọn
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.xgo){ const [xr,xk]=b.dataset.xgo.split("|");
+    /* GachaTool: một "loại" nằm dưới một "bản" cụ thể -> phải kiểm theo đúng bản sẽ mở (gEdOf),
+       không phải bản đang xem: vùng khác có thể không có bản đó, loại vẫn nhảy được. */
+    const ed = ISG() ? gEdOf(xr) : ""; if(!(ISG() ? gKinds(xr, ed) : kindsOf(xr)).includes(xk)) return;
+    S.region=xr; if(ISG()) S.ed=ed; S.kind=xk; S.area=""; S.pickOpen=false; swapRender(true); return; }
+  if(b.dataset.w){ useWorld(b.dataset.w); return; }   // chuyển nguồn dữ liệu GachaTool | ElectroCat
+  /* Bộ lọc của thế giới GachaTool: khu (chip) và "bản" (tab) - data-k của hàng loại đã có handler bên dưới */
+  if(b.dataset.area!==undefined){ S.area=b.dataset.area||S.area; S.pickOpen=false; render(); return; }
+  if(b.dataset.e){
+    S.ed=b.dataset.e; S.area=""; S.pickOpen=false;
+    const ks=gKinds(S.region); if(!ks.includes(S.kind)) S.kind = ks.includes("quest") ? "quest" : (ks[0]||S.kind);
+    const lw=$("langs"); if(lw) lw.classList.remove("open"); const lp=$("langPop"); if(lp) lp.hidden=true;
+    render(); return;
+  }
+if(b.id==="verBtn"){ openNews(true); return; }
+if(API && uiClick(b)) return;
+  if(b.dataset.sc){   // thu gọn / mở rộng danh sách vùng đất: các vùng trượt, chiều cao co giãn mượt nên nút File Không Chính Thức bị kéo theo
+    if(S.regsBusy) return;
+    const nav=$("regs"), anim=document.documentElement.dataset.motion!=="off" && document.documentElement.dataset.sfx!=="off" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const clr=()=>{ clearTimeout(nav._ht); nav.style.height=nav.style.transition=nav.style.overflow=""; };
+    const animH=(from,to)=>{ clr(); nav.style.overflow="hidden"; nav.style.height=from+"px"; void nav.offsetHeight; nav.style.transition="height .44s cubic-bezier(.2,.8,.2,1)"; nav.style.height=to+"px"; nav._ht=setTimeout(clr,500); };
+    const flip=(grow)=>{ const h0=nav.offsetHeight; S.regsCollapsed=!S.regsCollapsed; try{ localStorage.setItem("regsCollapsed", S.regsCollapsed?"1":"0"); }catch{} S.regsFresh=true; renderSide(); S.regsFresh=false; if(grow&&anim) animH(h0,nav.offsetHeight); };
+    if(!S.regsCollapsed && anim){
+      const on=nav.querySelector(".reg.on"); let h1=nav.offsetHeight;
+      if(on){ const c=nav.cloneNode(false); c.removeAttribute("id"); c.className=""; c.style.cssText="position:absolute;visibility:hidden;pointer-events:none;width:"+nav.offsetWidth+"px"; c.innerHTML=on.outerHTML; nav.parentNode.appendChild(c); h1=c.offsetHeight; c.remove(); }
+      S.regsBusy=true; nav.classList.add("closing"); animH(nav.offsetHeight,h1);
+      setTimeout(()=>{ S.regsBusy=false; clr(); flip(false); },450); return;
+    }
+    flip(true); return;
+  }
+  const nav0 = S.region+"|"+S.kind;   // ghi TRƯỚC khi đổi: để nhận ra người dùng bấm trúng đúng vùng/loại đang xem
+  if(b.dataset.l){ if(S.collab) return;   // đang ở collab: tiếng Việt đã khóa cứng (nút đổi không được vẽ) - chốt an toàn
+    S.lang=b.dataset.l; lsSet("ecLang",S.lang); if(lsGet("ecLang",null)!==S.lang){ setTimeout(()=>toast("⚠ Không lưu được ngôn ngữ / Could not save language (localStorage)",false,"err"),0); } }
+  if(b.dataset.r){ S.region=b.dataset.r; S.pickOpen=false; syncEd(); if(!kindsOf(S.region).includes(S.kind)) S.kind=defaultKind(S.region); }
+  if(b.dataset.k){ S.kind=b.dataset.k; S.pickOpen=false; }
+  if((b.dataset.r||b.dataset.k)&&!b.dataset.l){
+    // không đổi vùng/loại nào cả: chỉ vẽ lại (đóng bảng chọn nếu có), KHÔNG chạy fade -> khỏi "nhảy" lần hai vô nghĩa
+    if(nav0===S.region+"|"+S.kind) render(); else swapRender(!!b.dataset.r);
+  } else render();
+});
+
+/* ===== Trứng phục sinh · Electro Cat × Gachatool.com =====
+   Bấm nhanh 10 lần liên tiếp vào "Snezhnaya" (các lần cách nhau dưới 4s) để BẬT, bấm đủ 10 lần nữa để TẮT.
+   9 lần đầu ứng xử hệt như bấm vùng bình thường; chỉ lần thứ 10 chặn sự kiện (stopPropagation ở giai đoạn
+   capture) để handler bên trên không vẽ lại thêm một lần vô nghĩa rồi setCollab() đã vẽ sẵn. */
+const SEC = {n:0, t:0}, SEC_NEED = 10, SEC_GAP = 4000;
+function setCollab(on){
+  const R = document.documentElement;
+  const apply = (quiet) => {
+    S.collab = !!on; lsSet("ecCollab", S.collab);
+    if(S.collab) R.setAttribute("data-collab","on"); else R.removeAttribute("data-collab");
+    /* Bật/tắt thế giới là đổi NGUỒN DỮ LIỆU: phải trỏ SCAN lại + chọn lại vùng/bản/loại khớp cây mới,
+       nếu không giao diện mang nhãn GachaTool nhưng vẫn đọc cây của Electro Cat (các khoá cấp 2 là mã ngôn ngữ). */
+    if(!S.collab) S.ed = "";
+    S.area = ""; pickWorld(); ensureSel();
+    render();
+    if(!quiet) toast(S.collab ? UI[S.lang].collabOn : UI[S.lang].collabOff, false, S.collab ? "ok" : "info");
+  };
+  /* BẬT: màn "kết đôi". TẮT: màn "quay về" (avata Gachatool tách ra, Electro Cat về giữa + dòng chú thích).
+     Cả hai đều đổi nguồn NGAY DƯỚI lớp phủ -> lúc màn hình tan đi, giao diện mới đã vẽ xong,
+     và lời báo nằm luôn trong màn hình nên khỏi toast. */
+  if(ciOk()){ ciPlay(()=>apply(true), !on); return; }
+  apply();
+}
+/* ===== Màn dạo đầu collab: join = lúc BẬT (avata EC hiện giữa -> lùi trái -> dấu × được vẽ ->
+   avata Gachatool hiện -> cả cặp nâng lên -> chữ "Electro Cat | Gachatool" hội tụ),
+   back = lúc TẮT (Gachatool + dấu × tách biến sang phải -> avata EC về giữa -> tên + dòng "đang trở về bản thường").
+   Toàn bộ chuyển động nằm trong main.css (khối 5); ở đây chỉ dựng/xoá overlay và canh nhịp. ===== */
+const CI = { join:{swap:640, out:2200, gone:2800}, back:{swap:520, out:2100, gone:2700} };   // swap: lúc đổi nguồn dưới lớp phủ · out: bắt đầu tan · gone: gỡ node
+function ciOk(){
+  const R = document.documentElement;
+  return R.dataset.motion !== "off" && R.dataset.sfx !== "off" && R.dataset.xo !== "on"
+    && !document.getElementById("splash") && !document.getElementById("cintro")
+    && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function ciPlay(apply, back){
+  const R = document.documentElement, ec = R.querySelector(".brand .logo"), T = CI[back ? "back" : "join"];
+  const el = document.createElement("div");
+  el.id = "cintro"; if(back) el.className = "back"; el.setAttribute("aria-hidden","true");
+  /* lấy đúng ảnh logo đang dùng ở header (data URI) thay vì hard-code, đổi logo là màn này theo luôn.
+     .fl = chớp sáng toàn màn hình · .rg = vòng xung · .sp = bụi lánh (chấm vẽ bằng box-shadow) */
+  el.innerHTML = '<span class="fl"></span><div class="ci"><div class="stg">'
+    + '<span class="rg"></span><span class="sp"></span>'
+    + '<span class="a">' + (ec ? '<img src="' + ec.getAttribute("src") + '" alt="">' : '') + '</span>'
+    + '<span class="x"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>'
+    + '<span class="b"><img src="img/ava-gt.jpg" alt=""></span>'
+    + '</div><b>' + (back ? 'Electro Cat' : 'Electro Cat <i>|</i> Gachatool') + '</b>'
+    + (back ? '<span class="cap"></span>' : '') + '</div>';
+  document.body.appendChild(el);
+  /* data-cin: màn dạo đầu đang chạy -> khối thương hiệu trên header phải nép đi (in) hoặc ở lại thêm
+     một nhịp (out) để hiệu ứng giao quyền dưới đây được xem trọn vẹn, không bị lớp phủ che mất. */
+  R.dataset.cin = back ? "out" : "in";
+  /* apply() chạy dưới lớp phủ. Riêng màn "quay về" phải chờ apply xong mới ghi dòng chú thích:
+     bản collab khoá giao diện Tiếng Việt, apply() mới trả lại ngôn ngữ cũ của người dùng. */
+  requestAnimationFrame(() => { el.classList.add("go"); setTimeout(() => { apply();
+    const c = el.querySelector(".cap"); if(c) c.textContent = UI[S.lang].ciBack || ""; }, T.swap); });
+  setTimeout(() => el.classList.add("out"), T.out);
+  setTimeout(() => ciHandoff(back), T.out + 360);   // giao quyền lúc tấm màn mới tan ~2/3 -> hai chuyển động nối nhau
+  setTimeout(() => el.remove(), T.gone);
+}
+/* Hiệu ứng nối tiếp cho khối Electro Cat × Gachatool ở header (main.css, mục COLLAB):
+   BẬT -> vạch ngăn mọc lên, dấu × mở ra, avata Gachatool đáp vào, rồi hai dòng chữ trượt theo;
+   TẮT -> cả khối trượt mất sang phải đúng hướng Gachatool vừa tách ra trong màn dạo đầu. */
+function ciHandoff(back){
+  const R = document.documentElement, pill = R.querySelector(".collab");
+  const off = () => { if(pill){ if(back) pill.classList.remove("leave","revealed"); else{ pill.classList.add("revealed"); pill.classList.remove("reveal"); } } R.removeAttribute("data-cin"); if(back){ const h = document.querySelector(".hello"); if(h){ h.classList.remove("hin"); void h.offsetWidth; h.classList.add("hin"); setTimeout(()=>h.classList.remove("hin"), 600); } } };
+  if(!pill) return off();
+  pill.classList.add(back ? "leave" : "reveal");
+  setTimeout(off, back ? 1050 : 1320);   // dọn bằng timer thay vì animationend: an toàn cả khi animation không chạy
+}
+document.addEventListener("click",e=>{
+  const b = e.target.closest && e.target.closest('#regs .reg[data-r="Snezhnaya"]'); if(!b) return;
+  const now = Date.now();
+  SEC.n = (now - SEC.t > SEC_GAP) ? 1 : SEC.n + 1; SEC.t = now;
+  if(SEC.n < SEC_NEED) return;
+  SEC.n = 0; e.stopPropagation();
+  setCollab(!S.collab);
+}, true);
+if(S.collab){ document.documentElement.setAttribute("data-collab","on"); lockLang(); }   // mở app lên là giao diện collab đã sẵn như lần trước (và khóa luôn giao diện Tiếng Việt)
+/* đổi vùng / loại file: sidebar chạy trước 1 khung hình, rồi nội dung bên phải đổi ngay và chỉ nhích nhẹ vào chỗ (không mờ hẳn rồi hiện lại) */
+function swapRender(side){
+  const R=document.documentElement, m=document.querySelector("main");
+  if(!m||R.dataset.motion==="off"||R.dataset.sfx==="off"||R.dataset.xo==="on"){ render(); return; }
+  if(side) renderSide();
+  cancelAnimationFrame(swapRender.r); clearTimeout(swapRender.u);
+  if(!side){   // đổi tab: tức thì, không chạy lại sidebar, không animate toàn trang
+    render(true);
+    return;
+  }
+  swapRender.r=requestAnimationFrame(()=>{
+    try{ render(); } finally {
+      /* chạy lại mIn ngay trong cùng task (gỡ class -> ép tính lại style -> gắn lại) để khung hình đầu tiên
+         của nội dung mới đã là khung hình đang fade, không còn frame 'lộ nguyên văn' ở giữa */
+      m.classList.remove("mi"); void m.offsetWidth; m.classList.add("mi");
+      swapRender.u=setTimeout(()=>{ m.classList.remove("mi"); const L=document.getElementById("list"); if(L) L.classList.remove("go"); },520);
+    }
+  });
+}
+/* Ném pack THÔ của gachatool.com (zip / rar / thư mục) vào thế giới GachaTool: main.js chuẩn hoá
+   thành Data-Collab/<Vùng>/<Bản>/<loại>, ở đây chỉ báo cáo lại từng gói + nhảy tới gói nhiều file nhất.
+   Tách thành hàm riêng để handler drag-drop gọn và nghiệm thu gọi đúng đường đi thật của giao diện. */
+function gachaIngest(paths){
+  return API.importGacha(S.region, paths).then(r=>{
+    if(r.error){ toastErr(r.error); return r; }
+    const t=UI[S.lang], cut=(arr,n)=>arr.slice(0,n).join(", ")+(arr.length>n?` +${arr.length-n}`:"");
+    const rows=(r.packs||[]).map(p=>({ t:String(p.zip||"").replace(/\.(zip|rar)$/i,""),
+      s:[regionName(p.region), cut(p.editions||[],2), cut((p.kinds||[]).map(k=>kindText("",k)),2)].filter(Boolean).join(" › "),
+      n:[p.added?"+"+p.added:"", p.updated?"↻"+p.updated:""].filter(Boolean).join(" ") }));
+    const fails=(r.failed||[]).map(f=>`⚠ ${f.name}: ${(t.gErr||{})[f.code]||f.code}`);
+    const m=[];
+    fails.slice(0,3).forEach(x=>m.push(x)); if(fails.length>3) m.push(`⚠ +${fails.length-3}`);
+    if(r.skipped) m.push(`${t.gachaSkip}: ${r.skipped}`);
+    // nhảy tới gói ghi được nhiều file nhất để người dùng thấy ngay kết quả
+    const top=(r.packs||[]).slice().sort((a,b)=>(b.added+b.updated)-(a.added+a.updated))[0];
+    toast({title:`${t.gachaImp}: ${r.added+r.updated}`, rows, detail:m.join("\n"), compact:true}, false, rows.length?"ok":undefined);
+    reload().then(()=>{
+      if(top && top.region && gRegions().includes(top.region)){
+        S.region=top.region; syncEd();
+        const eds=gEditions(top.region);
+        const ed=(top.editions||[]).find(e=>eds.includes(e)); if(ed) S.ed=ed;
+        const ks=gKinds(top.region);   // tinh SAU khi đã chọn xong "bản": mỗi bản có bộ loại riêng
+        const kd=(top.kinds||[]).find(k=>ks.includes(k)); if(kd) S.kind=kd;
+        S.area="";
+      }
+      render();
+    });
+    return r;
+  });
+}
+if(API){
+  const dz=$("dz"); let dc=0;
+  const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes("Files");
+  const dropKind = () => isSpecial(S.region) ? (SPECIAL_KINDS.includes(S.kind) ? S.kind : "tele") : isOther(S.region) ? S.kind : isUnofficial(S.region) ? S.kind : S.kind;
+  const dropDest = () => isFlat(S.region) ? `${rname()} / ${kindText(S.region,dropKind())}` : ISG() ? `${rname()} / ${S.ed||"Toàn vùng"}` : `${rname()} / ${LANGS[S.lang]} / ${kindText(S.region,dropKind())}`;
+  window.addEventListener("dragenter",e=>{ if(!hasFiles(e)) return; e.preventDefault(); dc++; const t=UI[S.lang];
+    dz.innerHTML = isUnofficial(S.region) ? `${t.dropManual}<small>${esc(dropDest())}</small><small>${t.unoffHint}</small>` : ISG() ? `${t.dropAuto}<small>${esc(t.gachaDropTo)}: ${esc(dropDest())}</small><small>${t.gachaHint}</small>` : `${t.dropAuto}<small>${t.dropLoose}: ${esc(dropDest())}</small><small>${t.dropHint}</small>`; dz.hidden=false; });
+  window.addEventListener("dragover",e=>{ if(hasFiles(e)) e.preventDefault(); });
+  window.addEventListener("dragleave",e=>{ if(!hasFiles(e)) return; dc=Math.max(0,dc-1); if(!dc) dz.hidden=true; });
+  window.addEventListener("drop",e=>{
+    e.preventDefault(); dc=0; dz.hidden=true; if(!hasFiles(e)) return;
+    const paths=[...e.dataTransfer.files].map(f=>API.pathOf(f)).filter(Boolean); if(!paths.length) return;
+    /* Thế giới GachaTool: pack THÔ của gachatool.com được chuẩn hoá vào Data-Collab theo cấu trúc thư mục,
+       KHÔNG soi tên zip, KHÔNG đòi chữ ký, và vì cây ấy nằm ngoài data/ nên không thể đụng dữ liệu chính thức. */
+    if(ISG()){ gachaIngest(paths); return; }
+    API.importFiles(S.region,S.lang,dropKind(),paths).then(r=>{
+      if(r.error){ toastErr(r.error); return; }
+      const t=UI[S.lang], all=REGIONS.concat([SPECIAL,OTHER,UNOFFICIAL]);
+      const cut=(arr,n)=>arr.slice(0,n).join(", ")+(arr.length>n?` +${arr.length-n}`:"");
+      // Mỗi gói 1 dòng: tên file zip (để nhận ra file nào) + nơi nó được xếp vào (vùng › ngôn ngữ › loại) + số file thêm / cập nhật
+      const rows=(r.zips||[]).map(z=>{
+        const rn=(all.find(x=>x.id===z.region)||{n:{[S.lang]:z.region}}).n[S.lang];
+        return { t:String(z.zip||"").replace(/\.(zip|rar)$/i,""), s:[rn, z.lang?LANGS[z.lang]:null, kindText(z.region,z.kind)].filter(Boolean).join(" › "), n:[z.added?`+${z.added}`:"", z.updated?`↻${z.updated}`:""].filter(Boolean).join(" ") };
+      });
+      const redir=(r.zips||[]).filter(z=>z.redirected).map(z=>z.zip);
+      // Bundle web (zip chứa zip): nói rõ file nào được bóc thành bao nhiêu gói con, kẻo tưởng app bỏ qua file đó
+      const bund=(r.bundled||[]).map(b=>`📦 ${String(b.zip).replace(/\.zip$/i,"")} → ${b.inner} ${t.bundleInner}`);
+      const fails=(r.zipFailed||[]).map(z=>`⚠ ${z.zip}: ${t.zipErr[z.code]||z.code}`);
+      const m=[];
+      if(redir.length) m.push(`↗ ${cut(redir,2)} ${t.redirected}`);
+      bund.slice(0,2).forEach(x=>m.push(x)); if(bund.length>2) m.push(`📦 +${bund.length-2}`);
+      fails.slice(0,3).forEach(x=>m.push(x)); if(fails.length>3) m.push(`⚠ +${fails.length-3}`);
+      if(r.added.length) m.push(`${t.added}: ${cut(r.added,3)}`);
+      if(r.updated.length) m.push(`${t.updated}: ${cut(r.updated,3)}`);
+      if(r.failed.length) m.push(`${t.failed}: ${cut(r.failed,3)}`);
+      // Nhảy tới nơi vừa nhập (chỉ khi cùng ngôn ngữ đang xem, vì ngôn ngữ cũng là ngôn ngữ giao diện)
+      const hit = [...(r.zips||[])].reverse().find(z=>!z.lang || z.lang===S.lang);
+      if(hit){ S.region=hit.region; S.kind=hit.kind; }
+      // Tiêu đề = hành động ("Đã nhập gói dữ liệu: 11"); không có gói zip nào thành công thì dòng đầu (lỗi / file lẻ) làm tiêu đề
+      const title = rows.length ? `${t.imp}: ${rows.length}` : (m.shift()||"");
+      toast({title, rows, detail:m.join("\n"), compact:true}, false, rows.length ? "ok" : undefined); reload();
+    });
+  });
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape" && S.pickOpen){ S.pickOpen=false; render(); return; }
+    if($("modal").hidden) return;
+    if(e.key==="Escape"){ $("modal").hidden=true; }
+    else if(e.key==="Enter" && e.target.id==="renameInput"){ e.preventDefault(); const v=e.target.value.trim(); saveRename(v===RN.orig?"":v); }
+  });
+  API.namesGet().then(n=>{ NAMES=n||{}; render(); window.splashLog&&splashLog("load display names"); });
+  $("openData").hidden=false; window.splashLog&&splashLog("connect launcher api");
+  /* khởi động nhanh: vẽ ngay từ danh sách file đã lưu lần trước, quét thật chạy nền rồi chỉ vẽ lại nếu có thay đổi */
+  let cached = false;
+  try{ const c=localStorage.getItem("ecScan"); if(c){ const csh=normScan(JSON.parse(c)); _scanKey=c; setWorlds(csh); ensureSel(); render(); cached=true; window.splashLog&&splashLog("restore cached index"); } }catch(e){}
+  // Có index lưu sẵn -> tắt màn khởi động NGAY, không bắt người dùng chờ quét lại (quét nặng dần theo số file: 789 file ≈ 0.7-2.5s)
+  if(cached) window.splashHide&&splashHide();
+  reload().then(()=>{ window.splashLog&&splashLog("scan data files"); try{ if(_scanKey) localStorage.setItem("ecScan",_scanKey); }catch(e){} }).finally(()=>{ if(!cached) window.splashHide&&splashHide(); });
+  /* Quét lại khi quay lại app, nhưng ĐỢI cửa sổ vẽ xong đã: data:scan chạy đồng bộ trong tiến trình chính, nếu chạy ngay lúc focus (vd. mở lại từ thu nhỏ) thì cửa sổ bị đơ và hiện khung TRẮNG */
+  { let _ft=0; window.addEventListener("focus",()=>{ clearTimeout(_ft); _ft=setTimeout(()=>{ if(!document.hidden && Date.now()-_lastScanAt>=15000) reload(); },1200); }); }
+  if(API.syncList) $("syncBtn").hidden=false;
+  if(API.onSync) API.onSync(ev=>{
+    const t=UI[S.lang];
+    if(ev.phase==="checking" || ev.phase==="downloading"){ if(!!ev.collab!==!!SYNC.collab) return; SYNC.prog=ev; updProg(); return; }
+    if(ev.phase==="done"){
+      SYNC.prog=null; updProg();
+      const up=ev.updated||[], fl=ev.failed||[];
+      if(up.length || fl.length){
+        // Chỉ hiện số lượng + vài tên đầu (dạng chip, thừa thì "+N"); lỗi thì liệt kê tối đa 5 dòng
+        const fm=fl.map(f=>`⚠ ${f.name}: ${f.error}`), fshow=fm.slice(0,5); if(fm.length>5) fshow.push(`… +${fm.length-5}`);
+        if(up.length) toast({title:`${t.syncDone}: ${up.length}`, items:up, detail:fshow.join("\n")}, false, fl.length?"err":undefined);
+        else toast({title:fshow[0], detail:fshow.slice(1).join("\n")}, false, "err");
+        reload();
+      }
+    }
+  });
+  if(API.onAppUpdate){ API.onAppUpdate(auEvent); API.appUpdateState().then(auEvent); }
+  $("gear").hidden=false; API.uniGet().then(u=>{ UNI=u; if(!u.exists) openSetup(); }); }
+render();
+if(window.splashLog){ if(!API) splashLog("launcher api","n/a"); splashLog("build ui"); }
+if(!API && window.splashHide) splashHide();
+
+/* Phím ↑ / ↓: chuyển mục ở thanh bên (các vùng đất, Mục Khác, File Không Chính Thức) */
+document.addEventListener("keydown",e=>{
+  if(e.defaultPrevented || (e.key!=="ArrowUp" && e.key!=="ArrowDown") || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  const t=e.target;
+  if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||""))) return;   // đang gõ / kéo thanh trượt / chọn trong danh sách
+  if(document.querySelector(".modal:not([hidden]),#themePanel:not([hidden]),#langPop:not([hidden]),.ddp") || document.getElementById("splash") || S.pickOpen || S.regsBusy) return;
+  const list=[...document.querySelectorAll("#regs .reg"), $("unoff")].filter(b=>b && !b.hidden && b.offsetParent);
+  if(list.length<2 || (S.regsCollapsed && !window.matchMedia("(max-width:760px)").matches)) return;   // danh sách đang thu gọn thì để phím cuộn trang như cũ
+  e.preventDefault();
+  const cur=list.findIndex(b=>b.dataset.r===S.region), step=e.key==="ArrowDown"?1:-1;
+  const next=list[cur<0?0:Math.max(0,Math.min(list.length-1,cur+step))];
+  // mục đầu / cuối: kéo thanh bên kịch lên trên / xuống dưới (kể cả khi bấm tiếp lúc đã ở đầu / cuối)
+  const side=document.querySelector("aside"), edge=next===list[0]?"top":next===list[list.length-1]?"bottom":null;
+  const snap=()=>{ if(edge) side.scrollTo({top:edge==="top"?0:side.scrollHeight, behavior:document.documentElement.dataset.motion==="off"?"auto":"smooth"}); };
+  if(next.dataset.r===S.region){ snap(); return; }   // đã ở đầu / cuối danh sách
+  const hadFocus=t && t.closest && t.closest("aside"), id=next.dataset.r;
+  next.click();
+  const now=document.querySelector(`aside button[data-r="${id}"]`);
+  if(now){ if(hadFocus) now.focus({preventScroll:true}); if(edge) snap(); else now.scrollIntoView({block:"nearest"}); }
+});
+
+/* Phím ← / →: chuyển tab loại file (File tổng, File chia lẻ, Điểm tele, ...) */
+document.addEventListener("keydown",e=>{
+  if(e.defaultPrevented || (e.key!=="ArrowLeft" && e.key!=="ArrowRight") || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  const t=e.target;
+  if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||""))) return;
+  if(document.querySelector(".modal:not([hidden]),#themePanel:not([hidden]),#langPop:not([hidden]),.ddp") || document.getElementById("splash") || S.pickOpen) return;
+  const list=[...document.querySelectorAll(ISG() ? "#kfilter > button[data-k]" : "#tabs > button[data-k]")];
+  if(list.length<2) return;
+  e.preventDefault();
+  const cur=list.findIndex(b=>b.dataset.k===S.kind), step=e.key==="ArrowRight"?1:-1;
+  const next=list[cur<0?0:Math.max(0,Math.min(list.length-1,cur+step))];
+  if(next.dataset.k===S.kind) return;   // đã ở tab đầu / cuối
+  const hadFocus=t && t.closest && t.closest(ISG()?"#kfilter":"#tabs"), id=next.dataset.k;
+  next.click();
+  if(hadFocus){ const now=document.querySelector(`${ISG()?"#kfilter":"#tabs"} > button[data-k="${id}"]`); if(now) now.focus({preventScroll:true}); }
+});
