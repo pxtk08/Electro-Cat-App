@@ -36,7 +36,6 @@ if(img&&!(window.api&&api.bgData)) bgPut(img);   // chuyển ảnh cũ từ loca
 if(String(st.xc).toLowerCase()==="#ff2d3d") st.xc=D.xc; /* bỏ đỏ chói cũ -> cyan mặc định */
 if(st.fm||st.f){ delete st.fm; delete st.f; }   /* bản cũ lưu font tự chọn theo từng ngôn ngữ; giờ font cố định */
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch{} };
-const AK="ecThemeAva"; let ava=""; try{ ava=localStorage.getItem(AK)||""; }catch{}
 /* ⚡ hiệu ứng "power-up" cho avatar khi BẬT tối ưu cực hạn (Web Animations API nên không bị luật animation:none của chế độ này chặn) */
 window.avBoot=function(){
  const w=document.getElementById("avfx");
@@ -67,8 +66,6 @@ window.avBoot=function(){
  ],{duration:900,easing:"ease-out"});
  setTimeout(()=>box.remove(),1500);
 };
-const logo=document.querySelector(".logo"), bn=document.querySelector(".bt span"), defAva=logo.src, defName=bn.textContent;
-const ea=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const lang=()=>{ try{ return (typeof S!=="undefined"&&S.lang)||"vi"; }catch{ return "vi"; } };
 const mq=matchMedia("(prefers-color-scheme: light)"), tmLight=()=>{ const h=new Date().getHours(); return st.lh<st.dh ? (h>=st.lh&&h<st.dh) : (h>=st.lh||h<st.dh); }, eff=()=>st.mode==="auto"?(mq.matches?"light":"dark"):st.mode==="time"?(tmLight()?"light":"dark"):st.mode;
 function hsl(hex){ const n=parseInt(hex.slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;
@@ -82,7 +79,7 @@ function updGreet(){ const g=document.getElementById("greet"), q=document.getEle
 function apply(){
  const R=document.documentElement, hx=v=>/^#[0-9a-f]{6}$/i.test(v), pal=(!st.xo&&st.rc&&typeof S!=="undefined")?RP[S.region]:null, rcOn=!st.xo&&st.rc&&typeof S!=="undefined"&&RC[S.region], c=st.xo?(hx(st.xc)?st.xc:D.xc):pal?pal.c:rcOn?RC[S.region]:(hx(st.c)?st.c:D.c), o=hsl(c), e=st.xo?"dark":eff(), b=st.xo?[3.5,6,8.5,17].map(p=>`color-mix(in srgb,${c} ${p}%,#060606)`):pal?(e==="light"?pal.l:pal.d):e==="light"?(LTS[st.lt]||LTS.lav):(BGS[st.bg]||BGS.tim), s=R.style;
  s.setProperty("--pink",c); s.setProperty("--pink2",st.xo?c:pal?pal.c2:`hsl(${(o.h+315)%360} ${Math.min(o.s,90)}% ${Math.max(o.l,62)}%)`);
- { let lum=o.lum; if(false){ const ga=hx(st.g1)?st.g1:D.g1, gz=hx(st.g2)?st.g2:D.g2; s.setProperty("--grad",`linear-gradient(135deg,${ga},${gz})`); lum=(hsl(ga).lum+hsl(gz).lum)/2; } else s.removeProperty("--grad"); { const oc=lum>.45?"#2a1633":"#fff"; s.setProperty("--on",oc); s.setProperty("--xon",oc); } }
+ s.removeProperty("--grad"); { const oc=o.lum>.45?"#2a1633":"#fff"; s.setProperty("--on",oc); s.setProperty("--xon",oc); }
  ["--bg","--panel","--card","--line"].forEach((k,i)=>s.setProperty(k,b[i])); if(e==="light"||pal){ s.setProperty("--text",b[4]); s.setProperty("--mute",b[5]); } else { s.removeProperty("--text"); s.removeProperty("--mute"); }
  if(pal) s.setProperty("--chip",`color-mix(in srgb,${c} 18%,${b[1]})`); else s.removeProperty("--chip");
  s.setProperty("--r",st.r+"px"); s.setProperty("--rb",Math.round(st.r*.7)+"px"); s.setProperty("--dim",st.dim+"%"); s.setProperty("--ca",caEff(st.ca2)+"%"); { const u=(1-caEff(st.ca2)/100)*.5; s.setProperty("--cg",Math.round(Math.min(.75,Math.max(0,(.5-u)/(1-u)))*100)); } if(st.z!==100) s.zoom=st.z/100; else s.removeProperty("zoom");
@@ -115,13 +112,9 @@ const fi=document.createElement("input"); fi.type="file"; fi.accept="image/*"; f
 fi.onchange=()=>{ const f=fi.files[0]; if(!f) return; const u=URL.createObjectURL(f), im=new Image();
  im.onload=()=>{ const k=Math.min(1,1280/im.width), c=document.createElement("canvas"); c.width=im.width*k; c.height=im.height*k; c.getContext("2d").drawImage(im,0,0,c.width,c.height);
   img=c.toDataURL("image/jpeg",.75); URL.revokeObjectURL(u); bgPut(img); apply(); draw(); }; im.src=u; fi.value=""; };
-const fa=document.createElement("input"); fa.type="file"; fa.accept="image/*"; fa.hidden=true; document.body.appendChild(fa);
-fa.onchange=()=>{ const f=fa.files[0]; if(!f) return; const u=URL.createObjectURL(f), im=new Image();
- im.onload=()=>{ const n=Math.min(im.width,im.height), c=document.createElement("canvas"); c.width=c.height=160; c.getContext("2d").drawImage(im,(im.width-n)/2,(im.height-n)/2,n,n,0,0,160,160);
-  ava=c.toDataURL("image/jpeg",.9); URL.revokeObjectURL(u); try{ localStorage.setItem(AK,ava); }catch{} apply(); draw(); }; im.onerror=()=>URL.revokeObjectURL(u); im.src=u; fa.value=""; };
 const fj=document.createElement("input"); fj.type="file"; fj.accept=".json,application/json"; fj.hidden=true; document.body.appendChild(fj);
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), okImg=x=>typeof x==="string"&&x.length<4e6&&/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(x);
-[fi,fa,fj].forEach(x=>x.addEventListener("click",e=>e.stopPropagation()));
+[fi,fj].forEach(x=>x.addEventListener("click",e=>e.stopPropagation()));
 function doExport(){ const t=T[lang()]||T.vi, d={app:"electrocat-theme",v:1,st}; if(img) d.img=img;
  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"})); a.download="electrocat-theme.json"; a.addEventListener("click",e=>e.stopPropagation()); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast(t.xok); }
 fj.onchange=async()=>{ const f=fj.files[0]; fj.value=""; if(!f) return; const t=T[lang()]||T.vi;
@@ -143,8 +136,6 @@ function draw(){ const sy=pan.scrollTop; const t=T[lang()]||T.vi; btn.title=t.t;
  const gOK=v=>/^#[0-9a-f]{6}$/i.test(v);
  const hrs=k=>`<label>${k==="lh"?t.tl1:t.tl2}<select data-h="${k}">${Array.from({length:24},(_,h)=>`<option value="${h}"${st[k]===h?" selected":""}>${String(h).padStart(2,"0")}:00</option>`).join("")}</select></label>`;
  const tmH=st.mode==="time"?`<div class="tm">${hrs("lh")}${hrs("dh")}</div>`:"";
- const g1=gOK(st.g1)?st.g1:D.g1, g2=gOK(st.g2)?st.g2:D.g2;
- const gcH=`<div class="${st.rc?"lockbox":""}">`+tg("gc",t.gc)+(st.gc?`<div class="gcs"><label>${t.g1}<input type="color" id="thg1" value="${g1}"${st.rc?" disabled":""}></label><i class="gpv" style="background:linear-gradient(135deg,${g1},${g2})"></i><label>${t.g2}<input type="color" id="thg2" value="${g2}"${st.rc?" disabled":""}></label></div>`:"")+"</div>";
  const ucH=(dk&&(()=>{ try{ return !!isUnofficial(S.region); }catch{ return false; } })())?`<h6>${t.uc}</h6><div class="sws">${CU.map(c=>`<button class="sw${c.toLowerCase()===String(st.uc).toLowerCase()?" on":""}" data-u="${c}" style="background:${c}"></button>`).join("")}<input type="color" id="thuc" value="${gOK(st.uc)?st.uc:D.uc}"></div>`:"";
  const dsH=`<h6>${t.vw}</h6><div class="seg">${["list","grid"].map((k,i)=>`<button class="${st.vw===k?"on":""}" data-v="${k}">${t.vws[i]}</button>`).join("")}</div><h6>${t.hd}</h6>${tg("hp",t.hp)}${tg("hf",t.hf)}${rg("sw",t.sw,200,320,8,"px")}<h6>${t.sp}</h6><div class="seg">${["l","r"].map((k,i)=>`<button class="${st.sp===k?"on":""}" data-sp="${k}">${t.sps[i]}</button>`).join("")}</div>`;
  const UN=(()=>{ try{ return !!isUnofficial(S.region); }catch{ return false; } })();
@@ -162,8 +153,8 @@ function draw(){ const sy=pan.scrollTop; const t=T[lang()]||T.vi; btn.title=t.t;
 btn.onclick=e=>{ e.stopPropagation(); pan.hidden=!pan.hidden; if(!pan.hidden) draw(); };
 let pick=false;
 document.addEventListener("click",e=>{ if(pan.hidden || e.composedPath().includes(pan) || e.target===btn) return; if(pick){ pick=false; return; } pan.hidden=true; });
-pan.addEventListener("click",e=>{ if(["thc","thxc","thuc","thg1","thg2"].includes(e.target.id)) pick=true; });
-pan.addEventListener("change",e=>{ if(["thc","thxc","thuc","thg1","thg2"].includes(e.target.id)) setTimeout(()=>{ pick=false; },400); });
+pan.addEventListener("click",e=>{ if(["thc","thxc","thuc"].includes(e.target.id)) pick=true; });
+pan.addEventListener("change",e=>{ if(["thc","thxc","thuc"].includes(e.target.id)) setTimeout(()=>{ pick=false; },400); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") pan.hidden=true; });
 /* bật/tắt ⚡ Tối ưu cực hạn: chụp ảnh trang cũ rồi cross-fade sang trang mới thay vì đổi cái bụp (màu, gradient, bóng, blur đổi cùng lúc) */
 function xoSwitch(){
@@ -187,14 +178,13 @@ function xoSwitch(){
 pan.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
  if(b.dataset.c) st.c=b.dataset.c; else if(b.dataset.x) st.xc=b.dataset.x; else if(b.dataset.u) st.uc=b.dataset.u; else if(b.dataset.v) st.vw=b.dataset.v; else if(b.dataset.sp) st.sp=b.dataset.sp; else if(b.dataset.bg) st.bg=b.dataset.bg; else if(b.dataset.m) st.mode=b.dataset.m;
  else if(b.dataset.p) Object.assign(st,PS[+b.dataset.p][1]); else if(b.dataset.d) st.dn=b.dataset.d;
- else if(b.id==="thimg"){ fi.click(); return; } else if(b.id==="thav"){ fa.click(); return; } else if(b.id==="thavr"){ ava=""; try{ localStorage.removeItem(AK); }catch{} } else if(b.id==="thex"){ doExport(); return; } else if(b.id==="thin"){ fj.click(); return; } else if(b.id==="thrm"){ img=""; try{ localStorage.removeItem(IK); }catch{} }
+ else if(b.id==="thimg"){ fi.click(); return; } else if(b.id==="thex"){ doExport(); return; } else if(b.id==="thin"){ fj.click(); return; } else if(b.id==="thrm"){ img=""; bgDel(); }
  else if(b.id==="thxo"){ xoSwitch(); return; } else if(b.id==="thr"){ st={...D,name:st.name,ca2:0}; } else return;
  apply(); save(); draw(); });
 pan.addEventListener("input",e=>{ const x=e.target;
  if(x.id==="thc"){ st.c=x.value; apply(); save(); pan.querySelectorAll(".sw").forEach(s=>s.classList.remove("on")); }
  else if(x.id==="thxc"){ st.xc=x.value; apply(); save(); pan.querySelectorAll(".sw[data-x]").forEach(q=>q.classList.remove("on")); }
   else if(x.id==="thuc"){ st.uc=x.value; apply(); save(); pan.querySelectorAll(".sw[data-u]").forEach(q=>q.classList.remove("on")); }
- else if(x.id==="thg1"||x.id==="thg2"){ st[x.id==="thg1"?"g1":"g2"]=x.value; apply(); save(); const pv=pan.querySelector(".gpv"); if(pv) pv.style.background=`linear-gradient(135deg,${st.g1},${st.g2})`; }
  else if(x.id==="thnm"){ st.name=x.value.slice(0,40); apply(); save(); }
  else if(x.dataset.s){ const k=x.dataset.s; st[k]=+x.value; apply(); save(); x.style.setProperty("--p",((x.value-x.min)/(x.max-x.min)*100)+"%"); x.previousElementSibling.querySelector("b").textContent=x.value+(["r","blur","sw"].includes(k)?"px":"%"); }
  else if(x.dataset.t){ if(x.dataset.t==="gr"&&colOn()){ x.checked=false; return; } st[x.dataset.t]=x.checked?1:0; if(x.dataset.t==="bgrun"){ if(x.checked){ st.tpv=st.tstp; st.tstp=0; } else if(st.tpv!=null){ st.tstp=st.tpv; delete st.tpv; } } apply(); save(); if(x.dataset.t==="rc"||x.dataset.t==="gc"||x.dataset.t==="bgrun") draw(); if(x.dataset.t==="sfx"){ try{ renderSide(); }catch{} } } });

@@ -235,7 +235,9 @@ const on=()=>root.dataset.motion!=="off"&&!rm.matches;
 
 /* ===== Đồng hồ DỪNG THỜI GIAN ===== */
 const clk={m:"off",t:0,u:0,k:0,k0:0,M:0,H:0}, DIN=2.4, DOUT=.7, sm=x=>x*x*(3-2*x), eo=u=>1-Math.pow(1-u,3);
-const canClock=()=>on()&&root.dataset.xo!=="on"&&root.dataset.bgrun!=="on"&&root.dataset.tstp!=="off"&&!document.getElementById("splash")&&!document.getElementById("cintro");
+/* Đang mở màn tải (syncView hiện) -> KHÔNG chạy đồng hồ dừng thời gian: người dùng đang xem danh sách tải, không cần hiệu ứng băng hình lúc mất focus. */
+const syOpen=()=>{ const v=document.getElementById("syncView"); return !!v && !v.hidden; };
+const canClock=()=>on()&&root.dataset.xo!=="on"&&root.dataset.bgrun!=="on"&&root.dataset.tstp!=="off"&&!document.getElementById("splash")&&!document.getElementById("cintro")&&!syOpen();
 let dimEl=null, clkPend=0;
 function dimBuild(){
  const w=innerWidth, h=innerHeight, r=(wrap||cv).getBoundingClientRect(), ax=Math.round(r.left+r.width/2), ay=Math.round(r.top+r.height/2), hx=w*.56, hy=h*.52;

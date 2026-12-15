@@ -270,8 +270,11 @@ async function ingestGacha(opts = {}) {
       if (!packRegion) { res.failed.push({ name, code: 'region' }); continue; }
       if (!entries.length) { res.failed.push({ name, code: 'empty' }); continue; }
 
-      // bỏ đúng một lớp thư mục gốc chung: zip/rar thì tên gói luôn là lớp cha; thư mục thả vào thì phải xét thêm
-      const root = st.isDirectory() ? dirRootCut(name, entries, regionIds) : stripRoot(entries);
+      // bỏ đúng một lớp thư mục gốc chung (chỉ bỏ khi là thư mục bọc pack, không cắt thư mục phiên bản '5.0' hay loại 'Rương')
+      const rawRoot = stripRoot(entries);
+      const root = st.isDirectory()
+        ? dirRootCut(name, entries, regionIds)
+        : (rawRoot && !VER.test(stripNo(rawRoot)) && !matchKind(rawRoot) ? rawRoot : '');
       // Một dòng thông báo cho mỗi gói: gói này được xếp vào những "bản"/loại nào, ghi bao nhiêu file
       const pack = { zip: name, region: packRegion, files: entries.length, editions: [], kinds: [], added: 0, updated: 0, skipped: 0 };
       res.packs.push(pack);
@@ -391,7 +394,7 @@ async function restoreRegions(opts = {}) {
 
         const full = path.join(dir, file);
         let was = false, same = false;
-        try { was = true; same = fs.readFileSync(full).equals(e.data); } catch {}
+        try { const old = fs.readFileSync(full); was = true; same = old.equals(e.data); } catch {}
         if (same) { sameAs(); continue; }
         const tmp = path.join(dir, file + '.' + process.pid + '.tmp');
         try { fs.writeFileSync(tmp, e.data); fs.renameSync(tmp, full); }

@@ -21,3 +21,5 @@ keys/
 /release-tool.bat
 /pack-collab.js
 /test-local-subdir.js
+/test-refactor.js
+/_tourtmp/

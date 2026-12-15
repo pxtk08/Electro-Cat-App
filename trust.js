@@ -120,7 +120,9 @@ function resolveZip(zipPath, readZipFn, extractZipFn, isMigration = false) {
   try {
     const entries = readZipFn(zipPath);
     const out = extractZipFn(zipPath, [], {});
-    return resolveDestination(entries, out, isMigration);
+    const dest = resolveDestination(entries, out, isMigration);
+    if (dest && dest.official) dest.out = out; // tái dùng kết quả giải nén ở main.js, tránh đọc zip hai lần
+    return dest;
   } catch (err) {
     return { error: err.message || String(err) };
   }

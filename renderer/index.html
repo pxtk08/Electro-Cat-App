@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="vi" style="background:#18121f">
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Electro Cat - By pxtk.08</title>
@@ -40,46 +41,7 @@ html{--sp-vg:radial-gradient(56% 42% at 50% 38%,color-mix(in srgb,#7b4dff 28%,tr
 #splash .sp{position:relative;z-index:1}
 </style>
 <div id="splash"><div class="sp"><div class="ring"><img class="ava" src="img/ava-ec.jpg" alt=""></div><b>Electro Cat</b><i></i><div class="lg" id="splashLog"><div><span class="cur"></span></div></div></div></div>
-<script>
-/* màn khởi động: lấy theme đã lưu + log kiểu terminal bám theo các bước khởi động thật */
-(()=>{ const t0=performance.now(); let done=0, tm="dark", ac="#ff8fbf", bgWait=0, bgSrc="";
-  const rm=matchMedia("(prefers-reduced-motion: reduce)").matches, LINE=rm?0:100, MIN=rm?0:800, START=0;   // LINE: ms giữa 2 dòng log · MIN: thời gian hiện tối thiểu (ms)
-  try{ const s=JSON.parse(localStorage.getItem("ecTheme")||"{}"), B={tim:"#18121f",den:"#09090c",xanh:"#0d1420"}, r=document.documentElement.style;
-    if(s.mode==="light"){ r.setProperty("--sp-bg","#f7f2fb"); r.setProperty("--sp-t","#2a1633"); r.setProperty("--k2","#5b21b6"); r.setProperty("--k1","#8b5cf6"); r.setProperty("--k3","#a78bfa"); r.setProperty("--k4","#c4b5fd"); r.setProperty("--vg","none"); } else if(B[s.bg]) r.setProperty("--sp-bg",B[s.bg]);
-    if(/^#[0-9a-f]{6}$/i.test(s.c)){ r.setProperty("--sp-c",s.c); ac=s.c; }
-    if(["light","auto","time"].includes(s.mode)) tm=s.mode;
-    { const im=(window.api&&api.bgData)||localStorage.getItem("ecThemeImg"); if(im&&!s.xo){ bgSrc=im; bgWait=1; } }   // có ảnh nền tùy chọn → chờ giải mã xong mới tắt màn khởi động
-    r.background=r.getPropertyValue("--sp-bg")||"#18121f"; }catch(e){}   // nền html tối ngay từ khung đầu, không để Chromium vẽ nền trắng
-  const Q=[]; let busy=0, shown=0, loaded=document.readyState==="complete", want=0, started=0;
-  const mk=(c,x)=>{ const e=document.createElement("span"); e.className=c; e.textContent=x; return e; };
-  const pump=()=>{ const b=document.getElementById("splashLog"); if(busy||!Q.length||!b) return; const w=START-(performance.now()-t0); if(w>0){ if(!pump.t) pump.t=setTimeout(()=>{ pump.t=0; pump(); },w); return; } busy=1; const [t,st,ms]=Q.shift(), d=document.createElement("div");
-    d.append(mk("p",">"),mk("t",t),mk("d",""),mk("s",st+" "+ms+"ms")); b.insertBefore(d,b.lastChild); while(b.children.length>6) b.firstChild.remove(); shown++;
-    setTimeout(()=>{ busy=0; pump(); },LINE); };
-  window.splashLog=(t,st)=>{ const ms=Math.round(performance.now()-t0); Q.push([t,st||"ok",ms]); pump(); };
-  const fin=()=>{ if(done) return; done=1; window._bgPre=null; const e=document.getElementById("splash"), ok=()=>document.documentElement.classList.add("bgok"), un=()=>document.documentElement.style.removeProperty("background"); if(!e){ ok(); un(); return; } const go2=()=>{ ok(); e.classList.add("out"); setTimeout(()=>{ e.remove(); un(); },600); };
-    go2(); };   // ảnh nền mờ dần lên cùng lúc splash mờ đi · gỡ nền html tạm để theme tự quản lý nền như cũ
-  const go=()=>{ if(started||!want||!loaded||bgWait) return; started=1; splashLog("ready","✓"); splashLog("arm lightning","⚡"); splashLog("electro-cat online","✓");
-    /* hiện ĐỦ các dòng log đã có (không cắt ngang), rồi giữ thêm một nhịp ngắn để đọc dòng cuối.
-       Chỉ đếm số dòng có sẵn lúc app báo xong -> dòng đến sau (vd. "scan data files") không làm splash chờ thêm. */
-    const need=Q.length;
-    const chk=()=>{ if(shown<need||busy) return setTimeout(chk,50); setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(fin)),Math.max(350,MIN-(performance.now()-t0))); }; chk(); };
-  window.addEventListener("load",()=>{ splashLog("load assets"); loaded=true; go(); });
-  window.splashHide=()=>{ want=1; go(); };
-  setTimeout(()=>document.documentElement.classList.add("bgok"),6000);   // phòng hờ: luôn hiện ảnh nền
-  splashLog("boot electro-cat"); splashLog("read theme · "+tm+" · "+ac);
-  try{ const n=navigator, cr=(n.userAgent.match(/Chrome\/(\d+)/)||[])[1], mem=n.deviceMemory;   // các dòng log thêm cho ngầu: số liệu lấy từ máy thật
-    splashLog("spawn renderer · chromium "+(cr||"?"));
-    splashLog("probe cpu · "+(n.hardwareConcurrency||"?")+" threads"+(mem?" · "+mem+"GB":""));
-    splashLog("viewport "+innerWidth+"×"+innerHeight+" @"+(devicePixelRatio||1)+"x");
-    splashLog("locale · "+(n.language||"vi"));
-    splashLog("mount local storage");
-    splashLog("charge capacitors","▰▰▰▰▰");
-    splashLog("tune accent · "+ac); }catch(e){}
-  if(bgWait){ const I=window._bgPre=new Image(), ok=()=>{ if(!bgWait) return; bgWait=0; splashLog("decode background image"); document.documentElement.classList.add("bgok"); requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.style.removeProperty("background"))); go(); };   // splash đục hẳn · gỡ nền html tạm sau khung hình đầu (nền này đang che #bgImg)   // nạp trước + giải mã ảnh nền để lúc hiện không bị trễ
-    I.src=bgSrc; (I.decode?I.decode():Promise.resolve()).catch(()=>{}).then(ok); setTimeout(ok,4000); }
-  setTimeout(fin,9000);   // chốt an toàn: lỗi gì cũng không kẹt ở màn khởi động
-})();
-</script>
+<script src="js/splash.js"></script>
 <link rel="stylesheet" href="styles/icons.css">
 <link rel="stylesheet" href="styles/main.css">
 <header>
@@ -101,6 +63,8 @@ html{--sp-vg:radial-gradient(56% 42% at 50% 38%,color-mix(in srgb,#7b4dff 28%,tr
 </div>
 <footer><span class="fleft"><span id="path"></span></span><a class="gcredit" href="https://gachatool.com" target="_blank" rel="noopener" data-gc="1" title="Mở Gachatool.com"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349M3.75 21V9.349m0 0a3.001 3.001 0 0 0 3.75-.615A2.993 2.993 0 0 0 9.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 0 0 2.25 1.016c.896 0 1.7-.393 2.25-1.015a3.001 3.001 0 0 0 3.75.614m-16.5 0a3.004 3.004 0 0 1-.621-4.72l1.189-1.19A1.5 1.5 0 0 1 5.378 3h13.243a1.5 1.5 0 0 1 1.06.44l1.19 1.189a3 3 0 0 1-.621 4.72M6.75 18h3.75a.75.75 0 0 0 .75-.75V13.5a.75.75 0 0 0-.75-.75H6.75a.75.75 0 0 0-.75.75v3.75c0 .414.336.75.75.75Z"/></svg><span>Dữ liệu từ Gachatool.com</span></a><span class="fright"><button class="verbtn" id="verBtn" type="button"></button><span id="total"></span></span></footer>
 
+<!-- màn tải file: phủ kín cửa sổ, app.js tự vẽ hết vào đây (không còn dùng #modal cho việc tải nữa) -->
+<div class="syview" id="syncView" role="dialog" aria-modal="true" aria-labelledby="syTitle" hidden></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" hidden><div class="mcard" id="mbody"></div></div>
 <div class="toast" id="toast" hidden></div>
 <div class="modal" id="upd" role="dialog" aria-modal="true" hidden><div class="mcard dcard" id="ubody"></div></div>
@@ -113,15 +77,6 @@ html{--sp-vg:radial-gradient(56% 42% at 50% 38%,color-mix(in srgb,#7b4dff 28%,tr
 <script type="text/plain" data-d data-src="js/theme-dicts.js"></script>
 <script type="text/plain" data-d data-src="js/theme.js"></script>
 <script type="text/plain" data-d data-src="js/effects.js"></script>
-<script>
-/* chạy script ứng dụng SAU khung hình đầu tiên của màn khởi động, mỗi script một lượt riêng để hiệu ứng không bị khựng */
-(()=>{ const L=[...document.querySelectorAll("script[data-d]")]; let go=0;
-  const run=i=>{ if(i>=L.length) return; const n=document.createElement("script");
-    const next=()=>requestAnimationFrame(()=>setTimeout(()=>run(i+1),0));
-    if(L[i].dataset.src){ n.src=L[i].dataset.src; n.onload=next; n.onerror=e=>{ console.error(e); next(); }; L[i].replaceWith(n); }
-    else { n.textContent=L[i].textContent; try{ L[i].replaceWith(n); }catch(e){ console.error(e); } next(); }
-  };
-  const start=()=>{ if(go) return; go=1; run(0); };
-  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(start,0))); setTimeout(start,400);   // 400ms: phòng cửa sổ đang ẩn nên rAF không chạy
-})();
-</script>
+<!-- hướng dẫn lần đầu: nạp cuối cùng vì cần UI, S, lsGet của app.js -->
+<script type="text/plain" data-d data-src="js/tour.js"></script>
+<script src="js/loader.js"></script>

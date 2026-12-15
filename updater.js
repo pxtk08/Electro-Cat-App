@@ -18,20 +18,32 @@ const MAX_FILE = 300 * 1024 * 1024;  // khớp giới hạn zip trong importer.j
  * classify    : dò đích từ TÊN FILE. Mặc định classifyZipName (pack Electro Cat); luồng collab
  *               truyền hàm riêng vì tên zip của nó là tên vùng, không theo quy ước đặt tên pack.
  */
-function createUpdater({ manifestUrl, stateFile, tmpDir, importPaths, onEvent = () => {}, hasData = () => true, beforeCheck = () => {}, classify = classifyZipName }) {
+function createUpdater({ manifestUrl, stateFile, tmpDir, importPaths, onEvent = () => {}, hasData = () => true, beforeCheck = () => {}, classify = classifyZipName, stallTimeoutMs = 30000 }) {
   let busy = false;
 
   const loadState = () => { try { return JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { return {}; } };
   const saveState = (s) => { fs.mkdirSync(path.dirname(stateFile), { recursive: true }); fs.writeFileSync(stateFile, JSON.stringify(s, null, 2)); };
 
-  async function http(url) {
+  async function http(url, opts = {}) {
     if (!/^https:\/\//i.test(url)) throw new Error('Chỉ chấp nhận link https');
-    const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), TIMEOUT_MS);
+    const ctl = opts.ctl || new AbortController();
+    let onExtAbort = null;
+    if (!opts.ctl && opts.signal) {
+      if (opts.signal.aborted) ctl.abort(opts.signal.reason);
+      else {
+        onExtAbort = () => ctl.abort(opts.signal.reason);
+        opts.signal.addEventListener('abort', onExtAbort, { once: true });
+      }
+    }
+    const t = setTimeout(() => ctl.abort(new Error('Quá thời gian kết nối')), TIMEOUT_MS);
     try {
       const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r;
+    } catch (e) {
+      if (onExtAbort) opts.signal.removeEventListener('abort', onExtAbort);
+      if (ctl.signal.aborted && ctl.signal.reason instanceof Error) throw ctl.signal.reason;
+      throw e;
     } finally { clearTimeout(t); }
   }
 
@@ -52,35 +64,105 @@ function createUpdater({ manifestUrl, stateFile, tmpDir, importPaths, onEvent = 
 
   async function readManifest() {
     const sep = manifestUrl.includes('?') ? '&' : '?';
-    const m = await (await http(manifestUrl + sep + 't=' + Date.now())).json(); // t=... để tránh bị cache
+    const ctl = new AbortController();
+    const r = await http(manifestUrl + sep + 't=' + Date.now(), { ctl }); // t=... để tránh bị cache
+    let t = null;
+    let m;
+    try {
+      m = await Promise.race([
+        r.json(),
+        new Promise((_, rej) => {
+          t = setTimeout(() => {
+            const err = new Error('Kết nối bị treo (quá thời gian chờ dữ liệu)');
+            ctl.abort(err);
+            rej(err);
+          }, TIMEOUT_MS);
+        }),
+      ]);
+    } finally { clearTimeout(t); }
     if (!m || !Array.isArray(m.files)) throw new Error('manifest không hợp lệ');
     return m.files.filter((f) => f && typeof f.path === 'string' && !f.path.includes('..')
+      && !/^[/\\]/.test(f.path)
       && /^[0-9a-f]{64}$/i.test(f.sha256 || '') && /\.zip$/i.test(f.path)
       && !isRemovedLangName(f.path))   // bỏ file tiếng Hàn / Hindi (app đã gỡ 2 ngôn ngữ này)
       .map((f) => ({
         ...f,
         sha256: f.sha256.toLowerCase(),
-        replaces: Array.isArray(f.replaces) ? f.replaces.filter((p) => typeof p === 'string' && !p.includes('..')) : []
+        replaces: Array.isArray(f.replaces) ? f.replaces.filter((p) => typeof p === 'string' && !p.includes('..') && !/^[/\\]/.test(p)) : []
       }));
   }
 
   async function download(f, dest, onProgress) {
-    const r = await http(fileUrl(f.path));
+    const ctl = new AbortController();
+    const r = await http(fileUrl(f.path), { ctl });
     const total = Number(r.headers.get('content-length')) || f.size || 0;
-    if (total > MAX_FILE) throw new Error('File quá lớn');
+    if (total > MAX_FILE) { ctl.abort(); throw new Error('File quá lớn'); }
     const hash = crypto.createHash('sha256');
     const out = fs.createWriteStream(dest);
-    let got = 0;
+    let writeErr = null;
+    out.on('error', (err) => { writeErr = writeErr || err; });
+    let got = 0, stallTimer = null, stallErr = null;
+    // Bọc từng lần chờ (iter.next / drain) bằng timer riêng -> bộ nhớ O(1) dù file tải có hàng chục nghìn chunk
+    const withStall = (promise) => {
+      promise.catch(() => {}); // tránh unhandledRejection nếu timer nổ trước
+      return new Promise((res, rej) => {
+        stallTimer = setTimeout(() => {
+          stallErr = new Error('Kết nối bị treo (quá thời gian chờ dữ liệu)');
+          ctl.abort(stallErr);
+          rej(stallErr);
+        }, stallTimeoutMs);
+        promise.then(
+          (v) => { clearTimeout(stallTimer); stallTimer = null; res(v); },
+          (err) => { clearTimeout(stallTimer); stallTimer = null; rej(err); }
+        );
+      });
+    };
+    let iter = null;
     try {
-      for await (const chunk of r.body) {
+      const getIter = r.body && (r.body[Symbol.asyncIterator] || r.body[Symbol.iterator]);
+      if (typeof getIter !== 'function') throw new Error('Phản hồi không có dữ liệu');
+      iter = getIter.call(r.body);
+      while (true) {
+        const next = await withStall(Promise.resolve(iter.next()));
+        if (next.done) break;
+        const chunk = next.value;
         got += chunk.length;
         if (got > MAX_FILE) throw new Error('File quá lớn');
+        if (writeErr) throw writeErr;
         hash.update(chunk);
-        if (!out.write(chunk)) await new Promise((res) => out.once('drain', res));
+        if (!out.write(chunk)) {
+          await withStall(new Promise((res, rej) => {
+            const onDrain = () => { out.off('error', onErr); res(); };
+            const onErr = (err) => { out.off('drain', onDrain); rej(err); };
+            out.once('drain', onDrain);
+            out.once('error', onErr);
+          }));
+        }
         onProgress(got, total);
       }
-    } catch (e) { out.destroy(); throw e; }
-    await new Promise((res, rej) => out.end((err) => (err ? rej(err) : res())));
+      if (writeErr) throw writeErr;
+      await new Promise((res, rej) => {
+        const onErr = (err) => rej(err);
+        out.once('error', onErr);
+        out.end((err) => { out.off('error', onErr); err ? rej(err) : res(); });
+      });
+    } catch (e) {
+      // Giữ lý do abort TRƯỚC khi tự gọi ctl.abort(), tránh DOMException("This operation was aborted") đè mất lỗi gốc
+      const priorAbortErr = ctl.signal.aborted && ctl.signal.reason instanceof Error ? ctl.signal.reason : null;
+      if (!ctl.signal.aborted) ctl.abort();
+      if (iter && typeof iter.return === 'function') { try { Promise.resolve(iter.return()).catch(() => {}); } catch {} }
+      out.destroy();
+      if (!out.closed) {
+        await new Promise((res) => {
+          const done = () => { clearTimeout(tm); res(); };
+          const tm = setTimeout(done, 200);
+          out.once('close', done);
+        });
+      }
+      throw stallErr || priorAbortErr || e;
+    } finally {
+      clearTimeout(stallTimer);
+    }
     return hash.digest('hex');
   }
 
@@ -186,6 +268,10 @@ function createUpdater({ manifestUrl, stateFile, tmpDir, importPaths, onEvent = 
         out.push({
           path: f.path, name: path.basename(f.path), size: f.size || 0,
           lang: c.lang || null,
+          // vùng + loại + ngày: màn tải cần để chia khối và vẽ pill như trên web (pack collab chỉ có region)
+          region: c.region || (c.special ? 'TeleportOculi' : c.other ? 'Other' : null),
+          kind: c.kind || c.other || c.special || null,
+          updated: f.updated || null,
           installed: installedIn(st, f) && ok, upToDate: st[f.path] === f.sha256 && ok
         });
       }
