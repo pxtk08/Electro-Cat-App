@@ -1,6 +1,11 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 contextBridge.exposeInMainWorld('api', {
   dataBase: ipcRenderer.sendSync('get-data-base'),
+  collabInfo: ipcRenderer.sendSync('get-collab-info'), // { base, name }: gốc cây Data-Collab (nằm ngoài data/)
+  appVersion: ipcRenderer.sendSync('get-app-version'),
+  bgData: ipcRenderer.sendSync('bg:get'), // ảnh nền (data URL) hoặc ''
+  bgSet: (url) => ipcRenderer.invoke('bg:set', url),
+  bgClear: () => ipcRenderer.invoke('bg:clear'),
   uniGet: () => ipcRenderer.invoke('uni:get'),
   uniDetect: () => ipcRenderer.invoke('uni:detect'),
   uniBrowse: () => ipcRenderer.invoke('uni:browse'),
@@ -9,18 +14,26 @@ contextBridge.exposeInMainWorld('api', {
   uniUndo: () => ipcRenderer.invoke('uni:undo'),
   scan: () => ipcRenderer.invoke('data:scan'),
   importFiles: (region, lang, kind, paths) => ipcRenderer.invoke('data:import', region, lang, kind, paths),
-  openData: () => ipcRenderer.invoke('data:open'),
+  importGacha: (region, paths) => ipcRenderer.invoke('gacha:ingest', region, paths),
+  openData: (collab) => ipcRenderer.invoke('data:open', !!collab),
   namesGet: () => ipcRenderer.invoke('names:get'),
   namesSet: (key, name) => ipcRenderer.invoke('names:set', key, name),
   readText: (region, lang, kind, file) => ipcRenderer.invoke('data:read', region, lang, kind, file),
   move: (fromKind, toKind, files) => ipcRenderer.invoke('data:move', fromKind, toKind, files),
   remove: (region, lang, kind, files) => ipcRenderer.invoke('data:delete', region, lang, kind, files),
-  syncCheck: (mode) => ipcRenderer.invoke('sync:check', mode), // 'update' | 'all' | [paths]
-  syncList: () => ipcRenderer.invoke('sync:list'),
+  syncCheck: (mode, collab) => ipcRenderer.invoke('sync:check', mode, !!collab), // 'update' | 'all' | [paths]; collab = luồng Data-Collab
+  syncList: (collab) => ipcRenderer.invoke('sync:list', !!collab),
   onSync: (cb) => {
     const h = (_e, ev) => cb(ev);
     ipcRenderer.on('sync:event', h);
     return () => ipcRenderer.removeListener('sync:event', h);
   },
+  onAppUpdate: (cb) => {
+    const h = (_e, ev) => cb(ev);
+    ipcRenderer.on('appupdate:event', h);
+    return () => ipcRenderer.removeListener('appupdate:event', h);
+  },
+  appUpdateState: () => ipcRenderer.invoke('appupdate:state'),
+  appUpdateInstall: () => ipcRenderer.invoke('appupdate:install'),
   pathOf: (file) => { try { return webUtils.getPathForFile(file); } catch { return ''; } }
 });

@@ -1,11 +1,14 @@
 {
   "name": "electro-cat",
-  "version": "1.0.0",
+  "version": "1.1.3",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder",
-    "release": "electron-builder --publish always"
+    "release": "electron-builder --publish always",
+    "keygen": "node sign-pack.js keygen",
+    "sign": "node sign-pack.js sign",
+    "verify-pack": "node sign-pack.js verify"
   },
   "build": {
     "appId": "com.electrocat.app",
@@ -19,8 +22,17 @@
       "!dist/*",
       "!*.log",
       "!data/**",
+      "!Data-Collab/**",
       "!manifest.json",
-      "!make-manifest.js"
+      "!make-manifest.js",
+      "!pack-collab.js",
+      "!_data-push/**",
+      "!keys/**",
+      "!sign-pack.js",
+      "!release-tool.*",
+      "!test-*.js",
+      "!_*.js",
+      "!_*.png"
     ],
     "nsis": {
       "oneClick": true,
@@ -37,7 +49,8 @@
     ]
   },
   "dependencies": {
-    "electron-updater": "^6.3.0"
+    "electron-updater": "^6.3.0",
+    "node-unrar-js": "^2.0.0"
   },
   "devDependencies": {
     "electron": "^33.0.0",

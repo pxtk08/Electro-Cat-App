@@ -1,0 +1,762 @@
+{
+  "version": 1,
+  "source": "_standard/local-specialties.tsv",
+  "items": [
+    {
+      "id": "amakumo-fruit",
+      "region": "Inazuma",
+      "names": {
+        "en": "Amakumo Fruit",
+        "vi": "Quả Amakumo",
+        "pt": "Fruto Tenkumo",
+        "ru": "Плод облачной травы",
+        "zh": "天云草实",
+        "ja": "天雲草の実"
+      }
+    },
+    {
+      "id": "beryl-conch",
+      "region": "Fontaine",
+      "names": {
+        "en": "Beryl Conch",
+        "vi": "Ốc Beryl",
+        "pt": "Concha de Cristal Azul",
+        "ru": "Берилловая ракушка",
+        "zh": "苍晶螺",
+        "ja": "蒼晶螺"
+      }
+    },
+    {
+      "id": "brilliant-chrysanthemum",
+      "region": "Natlan",
+      "names": {
+        "en": "Brilliant Chrysanthemum",
+        "vi": "Cúc Rực Rỡ",
+        "pt": "Crisântemo Brilhante",
+        "ru": "Сверкающая хризантема",
+        "zh": "灼灼彩菊",
+        "ja": "シャクギク"
+      }
+    },
+    {
+      "id": "calla-lily",
+      "region": "Mondstadt",
+      "names": {
+        "en": "Calla Lily",
+        "vi": "Hoa Calla Lily",
+        "pt": "Lótus de Leite",
+        "ru": "Лилия калла",
+        "zh": "嘟嘟莲",
+        "ja": "ドドリアン"
+      }
+    },
+    {
+      "id": "cecilia",
+      "region": "Mondstadt",
+      "names": {
+        "en": "Cecilia",
+        "vi": "Hoa Cecilia",
+        "pt": "Cecília",
+        "ru": "Сесилия",
+        "zh": "塞西莉亚花",
+        "ja": "セシリアの花"
+      }
+    },
+    {
+      "id": "clearwater-jade",
+      "region": "ChenyuVale",
+      "names": {
+        "en": "Clearwater Jade",
+        "vi": "Ngọc Thanh Thủy",
+        "pt": "Jade Cristalino",
+        "ru": "Нефрит чистой воды",
+        "zh": "清水玉",
+        "ja": "清水玉"
+      }
+    },
+    {
+      "id": "cor-lapis",
+      "region": "Liyue",
+      "names": {
+        "en": "Cor Lapis",
+        "vi": "Thạch Phách",
+        "pt": "Cor Lapis",
+        "ru": "Кор ляпис",
+        "zh": "石珀",
+        "ja": "石珀"
+      }
+    },
+    {
+      "id": "crystal-marrow",
+      "region": "Inazuma",
+      "names": {
+        "en": "Crystal Marrow",
+        "vi": "Tủy Pha Lê",
+        "pt": "Medula de Cristal",
+        "ru": "Кристальный костный мозг",
+        "zh": "晶化骨髓",
+        "ja": "晶化骨髄"
+      }
+    },
+    {
+      "id": "dandelion-seed",
+      "region": "Mondstadt",
+      "names": {
+        "en": "Dandelion Seed",
+        "vi": "Hạt Bồ Công Anh",
+        "pt": "Sementes de Dandelion",
+        "ru": "Семена одуванчика",
+        "zh": "蒲公英籽",
+        "ja": "蒲公英の種"
+      }
+    },
+    {
+      "id": "dendrobium",
+      "region": "Inazuma",
+      "names": {
+        "en": "Dendrobium",
+        "vi": "Hoa Lan Máu",
+        "pt": "Dendróbio",
+        "ru": "Кровоцвет",
+        "zh": "血斛",
+        "ja": "血石華"
+      }
+    },
+    {
+      "id": "dracolite",
+      "region": "Natlan",
+      "names": {
+        "en": "Dracolite",
+        "vi": "Lưu Lân Thạch",
+        "pt": "Dracolita",
+        "ru": "Драколит",
+        "zh": "琉鳞石",
+        "ja": "琉鱗石"
+      }
+    },
+    {
+      "id": "etherwing-moth",
+      "region": "WindrestPeak",
+      "names": {
+        "en": "Etherwing Moth",
+        "vi": "Không Vũ Điệp",
+        "pt": "Mariposa Etérea",
+        "ru": "Эфирокрылый мотылёк",
+        "zh": "空羽蛾",
+        "ja": "フェザーモス"
+      }
+    },
+    {
+      "id": "fairy-wormwood",
+      "region": "Snezhnaya",
+      "names": {
+        "en": "Fairy Wormwood",
+        "vi": "Ngải Tiên Xanh",
+        "pt": "Absinto Feérico",
+        "ru": "Полынь альвов",
+        "zh": "妖精绿艾",
+        "ja": "フェイヨモギ"
+      }
+    },
+    {
+      "id": "flockingweed",
+      "region": "Snezhnaya",
+      "names": {
+        "en": "Flockingweed",
+        "vi": "Cỏ Nhung",
+        "pt": "Ervaglomerada",
+        "ru": "Флоковая трава",
+        "zh": "植绒草",
+        "ja": "フロック草"
+      }
+    },
+    {
+      "id": "fluorescent-fungus",
+      "region": "Inazuma",
+      "names": {
+        "en": "Fluorescent Fungus",
+        "vi": "Nấm U Ám",
+        "pt": "Fungos Fluorescentes",
+        "ru": "Светящийся гриб",
+        "zh": "幽灯蕈",
+        "ja": "ユウトウタケ"
+      }
+    },
+    {
+      "id": "frostfairy-flower",
+      "region": "Snezhnaya",
+      "names": {
+        "en": "Frostfairy Flower",
+        "vi": "Hoa Sương Tiên",
+        "pt": "Flor Imortal Gélida",
+        "ru": "Морозник",
+        "zh": "霜仙花",
+        "ja": "フロストフラワー"
+      }
+    },
+    {
+      "id": "frostlamp-flower",
+      "region": "NodKrai",
+      "names": {
+        "en": "Frostlamp Flower",
+        "vi": "Hoa Đèn Lạnh",
+        "pt": "Flor da Geada",
+        "ru": "Инеевый цветок",
+        "zh": "霜盏花",
+        "ja": "フロストランプ"
+      }
+    },
+    {
+      "id": "glaze-lily",
+      "region": "Liyue",
+      "names": {
+        "en": "Glaze Lily",
+        "vi": "Bách Hợp Lưu Ly",
+        "pt": "Lírio de Vidro",
+        "ru": "Глазурная лилия",
+        "zh": "琉璃百合",
+        "ja": "琉璃百合"
+      }
+    },
+    {
+      "id": "glowing-hornshroom",
+      "region": "Natlan",
+      "names": {
+        "en": "Glowing Hornshroom",
+        "vi": "Nấm Sừng Phát Sáng",
+        "pt": "Cogumelo Brilhante",
+        "ru": "Мерцающий рогатый гриб",
+        "zh": "微光角菌",
+        "ja": "蛍光ツノキノコ"
+      }
+    },
+    {
+      "id": "golden-fern",
+      "region": "Snezhnaya",
+      "names": {
+        "en": "Golden Fern",
+        "vi": "Dương Xỉ Vàng",
+        "pt": "Samambaia Dourada",
+        "ru": "Золотой папоротник",
+        "zh": "金蕨",
+        "ja": "ザラトイアリャーク"
+      }
+    },
+    {
+      "id": "henna-berry",
+      "region": "Sumeru",
+      "names": {
+        "en": "Henna Berry",
+        "vi": "Quả Xích Niệm",
+        "pt": "Bagas de Espinheiro",
+        "ru": "Красноплодник",
+        "zh": "赤念果",
+        "ja": "赤念の実"
+      }
+    },
+    {
+      "id": "jueyun-chili",
+      "region": "Liyue",
+      "names": {
+        "en": "Jueyun Chili",
+        "vi": "Ớt Tuyệt Vân",
+        "pt": "Pimenta de Jueyun",
+        "ru": "Заоблачный перчик",
+        "zh": "绝云椒椒",
+        "ja": "絶雲の唐辛子"
+      }
+    },
+    {
+      "id": "kalpalata-lotus",
+      "region": "Sumeru",
+      "names": {
+        "en": "Kalpalata Lotus",
+        "vi": "Sen Kalpalata",
+        "pt": "Lótus Kalpalata",
+        "ru": "Лотос кальпалата",
+        "zh": "劫波莲",
+        "ja": "カルパラタ蓮"
+      }
+    },
+    {
+      "id": "kristallfold",
+      "region": "Snezhnaya",
+      "names": {
+        "en": "Kristallfold",
+        "vi": "Nấm Dù Pha Lê",
+        "pt": "Cogumelo de Lamelas Cristalinas",
+        "ru": "Кристаллический гриб-зонтик",
+        "zh": "析晶褶伞",
+        "ja": "晶石カサキノコ"
+      }
+    },
+    {
+      "id": "lakelight-lily",
+      "region": "Fontaine",
+      "names": {
+        "en": "Lakelight Lily",
+        "vi": "Lily Ánh Sáng Hồ Nước",
+        "pt": "Flor da Luz do Lago",
+        "ru": "Лилия озёрного света",
+        "zh": "湖光铃兰",
+        "ja": "湖光の鈴蘭"
+      }
+    },
+    {
+      "id": "lumidouce-bell",
+      "region": "Fontaine",
+      "names": {
+        "en": "Lumidouce Bell",
+        "vi": "Hoa Lumidouce",
+        "pt": "Campânula Lumidouce",
+        "ru": "Ламповый колокольчик",
+        "zh": "柔灯铃",
+        "ja": "ルミドゥースベル"
+      }
+    },
+    {
+      "id": "lumitoile",
+      "region": "Fontaine",
+      "names": {
+        "en": "Lumitoile",
+        "vi": "Lumitoile",
+        "pt": "Lumitoile",
+        "ru": "Темнозвёздник",
+        "zh": "幽光星星",
+        "ja": "ルエトワール"
+      }
+    },
+    {
+      "id": "moonfall-silver",
+      "region": "NodKrai",
+      "names": {
+        "en": "Moonfall Silver",
+        "vi": "Bạc Ánh Trăng",
+        "pt": "Prata Lunar",
+        "ru": "Серебро захода луны",
+        "zh": "月落银",
+        "ja": "月落銀"
+      }
+    },
+    {
+      "id": "mourning-flower",
+      "region": "Sumeru",
+      "names": {
+        "en": "Mourning Flower",
+        "vi": "Hoa Tang Thương",
+        "pt": "Flor do Luto",
+        "ru": "Цветы скорби",
+        "zh": "悼灵花",
+        "ja": "悼霊花"
+      }
+    },
+    {
+      "id": "naku-weed",
+      "region": "Inazuma",
+      "names": {
+        "en": "Naku Weed",
+        "vi": "Cỏ Naku",
+        "pt": "Erva Naku",
+        "ru": "Трава наку",
+        "zh": "鸣草",
+        "ja": "鳴草"
+      }
+    },
+    {
+      "id": "nilotpala-lotus",
+      "region": "Sumeru",
+      "names": {
+        "en": "Nilotpala Lotus",
+        "vi": "Sen Nilotpala",
+        "pt": "Lótus Nilotpala",
+        "ru": "Лотос нилотпала",
+        "zh": "月莲",
+        "ja": "サウマラタ蓮"
+      }
+    },
+    {
+      "id": "noctilucous-jade",
+      "region": "Liyue",
+      "names": {
+        "en": "Noctilucous Jade",
+        "vi": "Dạ Phách Thạch",
+        "pt": "Jade Nocticulosa",
+        "ru": "Полуночный нефрит",
+        "zh": "夜泊石",
+        "ja": "夜泊石"
+      }
+    },
+    {
+      "id": "onikabuto",
+      "region": "Inazuma",
+      "names": {
+        "en": "Onikabuto",
+        "vi": "Onikabuto",
+        "pt": "Onikabuto",
+        "ru": "Оникабуто",
+        "zh": "鬼兜虫",
+        "ja": "オニカブトムシ"
+      }
+    },
+    {
+      "id": "padisarah",
+      "region": "Sumeru",
+      "names": {
+        "en": "Padisarah",
+        "vi": "Padisarah",
+        "pt": "Padisarah",
+        "ru": "Падисара",
+        "zh": "帕蒂沙兰",
+        "ja": "パティサラ"
+      }
+    },
+    {
+      "id": "philanemo-mushroom",
+      "region": "Mondstadt",
+      "names": {
+        "en": "Philanemo Mushroom",
+        "vi": "Nấm Rơm Gió",
+        "pt": "Cogumelo Philanemo",
+        "ru": "Гриб филанемо",
+        "zh": "慕风蘑菇",
+        "ja": "慕風のマッシュルーム"
+      }
+    },
+    {
+      "id": "pine-amber",
+      "region": "NodKrai",
+      "names": {
+        "en": "Pine Amber",
+        "vi": "Thông Hổ Phách",
+        "pt": "Âmbar de Pinheiro",
+        "ru": "Сосновый янтарь",
+        "zh": "松珀香",
+        "ja": "琥珀香"
+      }
+    },
+    {
+      "id": "portable-bearing",
+      "region": "NodKrai",
+      "names": {
+        "en": "Portable Bearing",
+        "vi": "Vòng Bi Di Động",
+        "pt": "Rolamento Portátil",
+        "ru": "Переносной подшипник",
+        "zh": "便携轴承",
+        "ja": "携行型ベアリング"
+      }
+    },
+    {
+      "id": "qingxin",
+      "region": "Liyue",
+      "names": {
+        "en": "Qingxin",
+        "vi": "Thanh Tâm",
+        "pt": "Qingxin",
+        "ru": "Цветок цинсинь",
+        "zh": "清心",
+        "ja": "清心"
+      }
+    },
+    {
+      "id": "quenepa-berry",
+      "region": "Natlan",
+      "names": {
+        "en": "Quenepa Berry",
+        "vi": "Quả Quenepa",
+        "pt": "Baga Quenepa",
+        "ru": "Ягода квенепа",
+        "zh": "青蜜莓",
+        "ja": "ケネパベリー"
+      }
+    },
+    {
+      "id": "rainbow-rose",
+      "region": "Fontaine",
+      "names": {
+        "en": "Rainbow Rose",
+        "vi": "Tường Vi Cầu Vồng",
+        "pt": "Rosa Arco-Íris",
+        "ru": "Радужная роза",
+        "zh": "虹彩蔷薇",
+        "ja": "レインボーローズ"
+      }
+    },
+    {
+      "id": "romaritime-flower",
+      "region": "Fontaine",
+      "names": {
+        "en": "Romaritime Flower",
+        "vi": "Hoa Romaritime",
+        "pt": "Flor Rociomarinha",
+        "ru": "Ромарин",
+        "zh": "海露花",
+        "ja": "ロマリタイムフラワー"
+      }
+    },
+    {
+      "id": "rukkhashava-mushroom",
+      "region": "Sumeru",
+      "names": {
+        "en": "Rukkhashava Mushrooms",
+        "vi": "Nấm Thánh Rukkhashava",
+        "pt": "Cogumelo Rukkhashava",
+        "ru": "Грибы руккхашава",
+        "zh": "树王圣体菇",
+        "ja": "ルッカデヴァータダケ"
+      }
+    },
+    {
+      "id": "sakura-bloom",
+      "region": "Inazuma",
+      "names": {
+        "en": "Sakura Bloom",
+        "vi": "Tú Cầu Anh Đào",
+        "pt": "Pétalas da Flor de Sakura",
+        "ru": "Цвет сакуры",
+        "zh": "绯樱绣球",
+        "ja": "緋櫻毬"
+      }
+    },
+    {
+      "id": "sand-grease-pupa",
+      "region": "Sumeru",
+      "names": {
+        "en": "Sand Grease Pupa",
+        "vi": "Nhộng Cát",
+        "pt": "Gordura de Pupa de Areia",
+        "ru": "Личинка песчаного жировика",
+        "zh": "沙脂蛹",
+        "ja": "砂脂蛹"
+      }
+    },
+    {
+      "id": "sango-pearl",
+      "region": "Inazuma",
+      "names": {
+        "en": "Sango Pearl",
+        "vi": "Trân Châu San Hô",
+        "pt": "Pérola Sango",
+        "ru": "Жемчужина Санго",
+        "zh": "珊瑚真珠",
+        "ja": "珊瑚真珠"
+      }
+    },
+    {
+      "id": "saurian-claw-succulent",
+      "region": "Natlan",
+      "names": {
+        "en": "Saurian Claw Succulent",
+        "vi": "Sen Đá Saurian",
+        "pt": "Suculenta de Garra Sauriana",
+        "ru": "Лапа завриана",
+        "zh": "肉龙掌",
+        "ja": "サウリアンサキュレント"
+      }
+    },
+    {
+      "id": "scarab",
+      "region": "Sumeru",
+      "names": {
+        "en": "Scarab",
+        "vi": "Bọ Thánh Kim",
+        "pt": "Escaravelho Dourado",
+        "ru": "Скарабей",
+        "zh": "圣金虫",
+        "ja": "聖金虫"
+      }
+    },
+    {
+      "id": "sea-ganoderma",
+      "region": "Inazuma",
+      "names": {
+        "en": "Sea Ganoderma",
+        "vi": "Hải Linh Chi",
+        "pt": "Fungos Marítimos",
+        "ru": "Морской гриб",
+        "zh": "海灵芝",
+        "ja": "ウミレイシ"
+      }
+    },
+    {
+      "id": "silk-flower",
+      "region": "Liyue",
+      "names": {
+        "en": "Silk Flower",
+        "vi": "Hoa Nghê Thường",
+        "pt": "Flor de Seda",
+        "ru": "Шелковица",
+        "zh": "霓裳花",
+        "ja": "霓裳花"
+      }
+    },
+    {
+      "id": "skysplit-gembloom",
+      "region": "Natlan",
+      "names": {
+        "en": "Skysplit Gembloom",
+        "vi": "Lá Rạn Vân Đá",
+        "pt": "Florgema Celeste",
+        "ru": "Заоблачный камнелист",
+        "zh": "云岩裂叶",
+        "ja": "岩裂の花"
+      }
+    },
+    {
+      "id": "small-lamp-grass",
+      "region": "Mondstadt",
+      "names": {
+        "en": "Small Lamp Grass",
+        "vi": "Tiểu Đăng Thảo",
+        "pt": "Lâmpada de Grama",
+        "ru": "Трава-светяшка",
+        "zh": "小灯草",
+        "ja": "イグサ"
+      }
+    },
+    {
+      "id": "sprayfeather-gill",
+      "region": "Natlan",
+      "names": {
+        "en": "Sprayfeather Gill",
+        "vi": "Mang Bọt Biển",
+        "pt": "Guelra da Espuma",
+        "ru": "Морское перо",
+        "zh": "浪沫羽鳃",
+        "ja": "波しぶきのエラ"
+      }
+    },
+    {
+      "id": "spring-of-the-first-dewdrop",
+      "region": "Fontaine",
+      "names": {
+        "en": "Spring of the First Dewdrop",
+        "vi": "Giọt Sương Ban Sớm",
+        "pt": "Primavera do Primeiro Orvalho",
+        "ru": "Источник первой росы",
+        "zh": "初露之源",
+        "ja": "初露の源"
+      }
+    },
+    {
+      "id": "starconch",
+      "region": "Liyue",
+      "names": {
+        "en": "Starconch",
+        "vi": "Ốc Sao",
+        "pt": "Conchas Estreladas",
+        "ru": "Звёздная ракушка",
+        "zh": "星螺",
+        "ja": "星螺"
+      }
+    },
+    {
+      "id": "subdetection-unit",
+      "region": "Fontaine",
+      "names": {
+        "en": "Subdetection Unit",
+        "vi": "Đơn Vị Thăm Dò Phụ Trợ",
+        "pt": "Unidade de Subdetecção",
+        "ru": "Миниатюрный детектор",
+        "zh": "子探测单元",
+        "ja": "探測ユニット·子機"
+      }
+    },
+    {
+      "id": "teardrop-of-the-moon",
+      "region": "FrostMoon",
+      "names": {
+        "en": "Teardrop of the Moon",
+        "vi": "Lệ Trăng Ngưng Đọng",
+        "pt": "Lágrima da Lua",
+        "ru": "Слеза застывшей луны",
+        "zh": "凝月泪滴",
+        "ja": "月の涙"
+      }
+    },
+    {
+      "id": "trishiraite",
+      "region": "Sumeru",
+      "names": {
+        "en": "Trishiraite",
+        "vi": "Trishiraite",
+        "pt": "Trishiraita",
+        "ru": "Тришираит",
+        "zh": "万相石",
+        "ja": "サングイト"
+      }
+    },
+    {
+      "id": "valberry",
+      "region": "Mondstadt",
+      "names": {
+        "en": "Valberry",
+        "vi": "Quả Dâu Đỏ",
+        "pt": "Valberry",
+        "ru": "Валяшка",
+        "zh": "落落莓",
+        "ja": "ヴァルベリー"
+      }
+    },
+    {
+      "id": "violetgrass",
+      "region": "Liyue",
+      "names": {
+        "en": "Violetgrass",
+        "vi": "Túi Lưu Ly",
+        "pt": "Violeta",
+        "ru": "Стеклянные колокольчики",
+        "zh": "琉璃袋",
+        "ja": "琉璃袋"
+      }
+    },
+    {
+      "id": "windwheel-aster",
+      "region": "Mondstadt",
+      "names": {
+        "en": "Windwheel Aster",
+        "vi": "Cúc Cánh Quạt",
+        "pt": "Margaridas Voadoras",
+        "ru": "Ветряная астра",
+        "zh": "风车菊",
+        "ja": "風車アスター"
+      }
+    },
+    {
+      "id": "winter-icelea",
+      "region": "NodKrai",
+      "names": {
+        "en": "Winter Icelea",
+        "vi": "Cỏ Đông Lăng",
+        "pt": "Capim de Gelo Invernal",
+        "ru": "Шпороцветник",
+        "zh": "冬凌草",
+        "ja": "ヴィンテル草"
+      }
+    },
+    {
+      "id": "withering-purpurbloom",
+      "region": "Natlan",
+      "names": {
+        "en": "Withering Purpurbloom",
+        "vi": "Lá Khô Tử Anh",
+        "pt": "Flor Púrpura Definhada",
+        "ru": "Сухой пурпурник",
+        "zh": "枯叶紫英",
+        "ja": "枯れ紫菖"
+      }
+    },
+    {
+      "id": "wolfhook",
+      "region": "Mondstadt",
+      "names": {
+        "en": "Wolfhook",
+        "vi": "Quả Móc Câu",
+        "pt": "Gancho do Lobo",
+        "ru": "Волчий крюк",
+        "zh": "钩钩果",
+        "ja": "ググプラム"
+      }
+    }
+  ]
+}

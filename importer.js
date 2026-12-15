@@ -1,66 +1,204 @@
-// importer.js — đọc file .zip (không cần thư viện ngoài) và phân loại theo tên: vùng / ngôn ngữ / loại
+﻿// importer.js - đọc file .zip (không cần thư viện ngoài) và phân loại theo tên: vùng / ngôn ngữ / loại
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
 const SPECIAL_ID = 'TeleportOculi';
+const OTHER_ID = 'Other'; // Mục đặc biệt không thuộc vùng: mora, material, ...
+
+// Sub-kind của OTHER_ID - thêm loại mới vào đây khi cần, NAME_RE phải khớp [A-Za-z0-9_-]
+// Thứ tự quan trọng: pattern được kiểm tra từ trên xuống, loại khớp trước sẽ được chọn
+const OTHER_KINDS = ['tele', 'oculi', 'mora', 'material', 'boss', 'fishing', 'misc'];
+const OTHER_PATTERNS = [
+  ['tele',       /teleport|\btele\b|diem tele/],
+  ['oculi',      /oculus|oculi|than dong|crimson agate|ma nao do tham|plume of purifying light|tinh quang vu/],
+  ['mora',       /\bmora\b/],
+  ['material',   /\b(material|nguyen lieu|ascension|talent|weapon mat)\b/],
+  ['boss',       /\bboss\b/],
+  ['fishing',    /\bfishing\b/],
+  ['misc',       /\b(misc|miscellaneous)\b/],
+]; // thêm ['loại_mới', /pattern/] để mở rộng
 
 // ---- Bảng nhận diện. Khi thêm vùng mới vào REGIONS trong index.html, nhớ thêm vào đây ----
-// Giá trị là các cách viết (đã bỏ dấu, chữ thường, bỏ khoảng trắng và ký tự đặc biệt)
+// Mỗi vùng liệt kê cách viết ở mọi ngôn ngữ (vi/en/zh/ja/pt/ru). So khớp tự bỏ dấu,
+// chữ thường và ký tự đặc biệt (xem squash) nên không cần chuẩn hoá tay.
 const REGION_ALIASES = {
-  Mondstadt: ['mondstadt'],
-  Dragonspine: ['dragonspine'],
-  Liyue: ['liyue'],
-  Inazuma: ['inazuma'],
-  Sumeru: ['sumeru'],
-  Fontaine: ['fontaine'],
-  Natlan: ['natlan'],
-  NodKrai: ['nodkrai'],
-  Snezhnaya: ['snezhnaya'],
+  Mondstadt: ['mondstadt', '蒙德', 'モンド', 'Мондштадт'],
+  Dragonspine: ['dragonspine', 'Long Tích Tuyết Sơn', '龙脊雪山', 'ドラゴンスパイン', 'Espinha do Dragão', 'Драконий хребет', 'Драконьего хребта'],
+  Liyue: ['liyue', '璃月', 'Ли Юэ'],
+  Inazuma: ['inazuma', '稻妻', '稲妻', 'Инадзума', 'Инадзумы'],
+  Sumeru: ['sumeru', '须弥', 'スメール', 'Сумеру'],
+  Fontaine: ['fontaine', '枫丹', 'フォンテーヌ', 'Фонтейн'],
+  Natlan: ['natlan', '纳塔', 'ナタ', 'Натлан'],
+  NodKrai: ['nodkrai', '挪德卡莱', 'ナド・クライ', 'Нод-Край', 'Нод-Края'],
+  Snezhnaya: ['snezhnaya', '至冬', 'スネージナヤ', 'Снежная', 'Снежной'],
   Enkanomiya: ['enkanomiya'],
-  Chasm: ['chasm', 'vucdasau', 'khumongam'],
-  SeaOfBygoneEras: ['seaofbygoneeras', 'bienkynguyencu'],
-  AncientSacredMountain: ['ancientsacredmountain', 'nuithanhvienco'],
+  Chasm: ['chasm', 'vucdasau', 'khumongam', '层岩巨渊', '層岩巨淵', 'Despenhadeiro', 'Разлом'],
+  WindrestPeak: ['windrestpeak', 'nuigiolang', '风息山', '風止みの山', 'Pico do Repouso do Vento', 'Пик ветров', 'Пика ветров'], // vùng mới: nhớ thêm 'WindrestPeak' vào REGIONS trong index.html
+  ChenyuVale: ['chenyuvale', 'tramngoccoc'],
+  SeaOfBygoneEras: ['seaofbygoneeras', 'bienkynguyencu', '旧日之海', '往日の海', 'Mar Antigo', 'Море древности', 'Моря древности'],
+  AncientSacredMountain: ['ancientsacredmountain', 'nuithanhvienco', '远古圣山', '古の聖山', 'Montanha Sagrada Antiga', 'Древняя Священная гора', 'Древней Священной горы'],
   TempleOfSpace: ['templeofspace', 'thandienkhonggian'],
   FrostMoon: ['frostmoon', 'suongnguyet']
 };
 
+// Tên ngôn ngữ ghi rõ trong tên file (ưu tiên số 1 khi dò ngôn ngữ)
 const LANG_PATTERNS = [
   ['vi', /\b(vietnamese|tieng viet|vn|vi)\b/],
   ['en', /\b(english|tieng anh|en)\b/],
   ['ru', /\b(russian|tieng nga|ru)\b/],
-  ['pt', /\b(portuguese|tieng bo dao nha|pt)\b/]
+  ['pt', /\b(portuguese|tieng bo dao nha|pt)\b/],
+  ['zh', /\b(chinese|tieng trung|zhongwen|zh|cn)\b/],
+  ['ja', /\b(japanese|tieng nhat|nihongo|ja|jp)\b/],
+];
+
+// Từ khoá Thần Đồng ở mọi ngôn ngữ (so khớp sau khi squash)
+const OCULI_WORDS = ['oculus', 'oculi', 'than dong', 'crimson agate', 'ma nao do tham',
+  '神瞳', '玉髓', '神の瞳', '玉髄', 'Calcedônia Carmesim', 'Ágata Carmesim',
+  'окул', 'агат'];
+// Giọt Cảnh Ánh Sinh (Snezhnaya) ở 6 ngôn ngữ -> kind 'wingdrop' (tab riêng, chỉ áp dụng cho Snezhnaya)
+const WINGDROP_WORDS = ['shadow wingdrop', 'asas sombrias', 'giot canh anh sinh', 'тенекрыл', '影生翼滴', '翼影の雫'];
+// Tịnh Quang Vũ (Sumeru) ở 6 ngôn ngữ -> kind 'plume' (tab riêng, chỉ áp dụng cho Sumeru)
+const PLUME_WORDS = ['plume of purifying light', 'tinh quang vu', '净光翎', '浄光の羽根', 'Plumas da Luz Purificadora', 'Оперенье очищающего света'];
+
+// Dò ngôn ngữ theo hệ chữ khi tên file không ghi rõ tên ngôn ngữ. 稲 髄 浄 là chữ Hán chỉ tiếng Nhật dùng
+const SCRIPT_LANGS = [
+  ['ru', /\p{Script=Cyrillic}/u],
+  ['ja', /[\p{Script=Hiragana}\p{Script=Katakana}稲髄浄]|統合|^全(?!部)/u]
+];
+// Từ khoá Latin nhận diện ngôn ngữ (so trên tên file đã bỏ dấu)
+const LANG_WORDS = [
+  ['vi', /than dong|toan bo|tinh quang vu|giot canh anh sinh|ma nao|long tich tuyet son|nui thanh vien co|bien ky nguyen cu/],
+  ['pt', /\bcomplet[oa]s?\b|calcedonia|agata carmesim|espinha do dragao|\bplumas\b|asas sombrias|montanha sagrada antiga|\bmar antigo\b|culus d[eoa]\b/],
+  ['en', /\bfull\b|crimson agate|plume of purifying light|shadow wingdrop/]
 ];
 
 // Bỏ dấu tiếng Việt, về chữ thường
 const fold = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+// Chuẩn hoá để so khớp: giữ chữ và dấu kết hợp của MỌI hệ chữ (dakuten Nhật…),
+// chỉ bỏ khoảng trắng/ký tự đặc biệt. KHÔNG dùng [^a-z0-9] vì sẽ xoá sạch chữ phi-Latin.
+const norm = (s) => fold(s).normalize('NFC');
+const squash = (s) => norm(s).replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+
+// Từ khoá LOẠI file ở mọi ngôn ngữ (so khớp sau khi squash). Tên file không còn hậu tố ngôn ngữ nên kind phải nhận ra từ chính tên bản địa hoá.
+const MORA_WORDS = ['mora', '摩拉', 'モラ', 'моры', 'мора'];
+const TELE_WORDS = ['teleport', 'diem dich chuyen', '传送锚点', '傳送錨點', 'ワープポイント', 'телепорт'];
+// tong = bản gộp (Unsplit/Combinada/Bản Gộp/объединённая/संयुक्त/統合/合并/통합); le = bản chia (Split/Separada/Bản Chia/раздельная/विभाजित/分割/분할)
+const TONG_WORDS = ['unsplit', 'combinada', 'ban gop', 'объединённая', '統合', '合并', '合併'];
+const LE_WORDS = ['split ver', 'separada', 'ban chia', 'раздельная', '分割'];
+
+const REGION_KEYS = Object.entries(REGION_ALIASES).map(([id, a]) => [id, a.map(squash)]);
+const OCULI_KEYS = OCULI_WORDS.map(squash), WINGDROP_KEYS = WINGDROP_WORDS.map(squash), PLUME_KEYS = PLUME_WORDS.map(squash);
+const MORA_KEYS = MORA_WORDS.map(squash), TELE_KEYS = TELE_WORDS.map(squash), TONG_KEYS = TONG_WORDS.map(squash), LE_KEYS = LE_WORDS.map(squash);
+
+// ---- Đặc sản địa phương (Local Specialties) ----
+// 63 mục, mỗi mục 1 pack, tên ở 6 ngôn ngữ. Nguồn duy nhất: _standard/local-specialties.tsv -> local-items.json
+// (sinh lại bằng _standard/build_local_items.py). Tên file chỉ cần "<Tên đặc sản> (<mã ngôn ngữ>).zip":
+// vùng suy ra từ chính tên đặc sản nên KHÔNG cần ghi tên vùng trong tên file.
+let LOCAL_ITEMS = null;
+function localItems() {
+  if (LOCAL_ITEMS) return LOCAL_ITEMS;
+  LOCAL_ITEMS = [];
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, 'local-items.json'), 'utf8'));
+    LOCAL_ITEMS = (raw.items || [])
+      .filter((it) => it && it.region && it.names)
+      .map((it) => ({ region: it.region, keys: [...new Set(Object.values(it.names).map(squash).filter(Boolean))] }));
+  } catch { LOCAL_ITEMS = []; } // thiếu/hỏng file: coi như chưa có tính năng, app vẫn chạy bình thường
+  return LOCAL_ITEMS;
+}
+/** Các đặc sản có tên (đã squash) nằm trong tên file; >1 nghĩa là tên file gộp nhiều đặc sản -> không đoán được vùng */
+function matchLocalItems(cp) {
+  return localItems().filter((it) => it.keys.some((k) => cp.includes(k)));
+}
+
+/** Tên file/đường dẫn của ngôn ngữ đã bị gỡ (tiếng Hàn, tiếng Hindi) - dùng để bỏ qua trong manifest và dọn trạng thái cũ */
+const REMOVED_LANG_RES = [/\b(korean|tieng han|hangugeo|ko|kr|hindi|tieng hindi|hi)\b/, /[\u1100-\u11FF\uAC00-\uD7AF\u0900-\u097F]/];
+function isRemovedLangName(name) {
+  const s = String(name), f = fold(s);
+  return REMOVED_LANG_RES[0].test(f) || REMOVED_LANG_RES[1].test(s);
+}
+
+/** Dò ngôn ngữ từ tên file: tên ngôn ngữ ghi rõ -> hệ chữ -> chỉ chữ Hán -> từ khoá Latin. '' nếu mơ hồ */
+function detectLang(base, f) {
+  let ls = LANG_PATTERNS.filter(([, re]) => re.test(f)).map(([l]) => l);
+  if (ls.length) return ls.length === 1 ? ls[0] : '';
+  ls = SCRIPT_LANGS.filter(([, re]) => re.test(base)).map(([l]) => l);
+  if (ls.length) return ls.length === 1 ? ls[0] : '';
+  if (/\p{Script=Han}/u.test(base)) return 'zh';
+  ls = LANG_WORDS.filter(([, re]) => re.test(f)).map(([l]) => l);
+  if (ls.length) return ls.length === 1 ? ls[0] : '';
+  return /oculus|oculi/.test(f) ? 'en' : '';
+}
 
 /**
  * Phân loại theo tên file zip.
- * Trả về { special:'tele'|'oculi' } | { region, lang, kind:'tong'|'le'|'cu' } | { error:'ambiguous'|'region'|'lang' }
- *  - "Unsplit Ver." -> tong (file tổng)   - "Split Ver." -> le (file chia lẻ)   - không ghi gì -> cu (file cũ)
+ * Trả về { other: string } | { region, lang, kind:'tong'|'le'|'tele'|'oculi'|'mora'|'wingdrop'|'plume'|'local' } | { error:'ambiguous'|'item'|'region'|'lang' }
+ *  - "Unsplit Ver." -> tong (file tổng)   - "Split Ver." -> le (file chia lẻ)   - không ghi gì -> le
+ *  - tên đặc sản địa phương (vd "Valberry (en)") -> local, vùng lấy từ từ điển đặc sản
+ * Tên file có thể ở bất kỳ ngôn ngữ nào (vi/en/zh/ja/pt/ru); bảng nhận diện ở trên.
  */
 function classifyZipName(zipName) {
-  const base = path.basename(String(zipName)).replace(/\.zip$/i, '');
+  const base = path.basename(String(zipName)).replace(/\.(zip|rar)$/i, '');
   const f = fold(base);
+  const cp = squash(base);
 
-  // Mục "Điểm tele / thần đồng của mọi vùng"
-  const isOculi = /oculus|oculi|than dong/.test(f);
-  const isTele = /teleport|\btele\b|diem tele/.test(f);
-  if (isOculi && isTele) return { error: 'ambiguous' };
-  if (isOculi) return { special: 'oculi' };
-  if (isTele) return { special: 'tele' };
+  // Đặc sản địa phương: xét trước tiên vì tên đặc sản đã xác định đúng vùng (kể cả khi tên chứa chữ khác)
+  const items = matchLocalItems(cp);
+  if (items.length > 1) return { error: 'item' };
+  if (items.length === 1) {
+    const lang = detectLang(base, f);
+    if (lang) return { region: items[0].region, lang, kind: 'local' };
+    return { error: 'lang' }; // đã biết vùng từ tên đặc sản, chỉ thiếu mã ngôn ngữ
+  }
 
-  // Vùng đất: chọn vùng có cách viết khớp; nếu khớp nhiều vùng khác nhau thì từ chối
-  const compact = f.replace(/[^a-z0-9]/g, '');
-  const hit = Object.keys(REGION_ALIASES).filter((id) => REGION_ALIASES[id].some((a) => compact.includes(a)));
+  const isOculi = OCULI_KEYS.some((k) => cp.includes(k));
+  const isWing = WINGDROP_KEYS.some((k) => cp.includes(k)), isPlume = PLUME_KEYS.some((k) => cp.includes(k));
+  const isTele = /teleport|\btele\b|diem tele/.test(f) || TELE_KEYS.some((k) => cp.includes(k));
+  if ((isOculi || isWing || isPlume) && isTele) return { error: 'ambiguous' };
+
+  // Vùng đất: nếu tên file có vùng đất + ngôn ngữ rõ ràng thì ưu tiên xếp vào vùng đó
+  const hit = REGION_KEYS.filter(([, a]) => a.some((k) => cp.includes(k))).map(([id]) => id);
+  const lang = detectLang(base, f);
+  if (hit.length === 1 && lang) {
+    // Không ghi gì (vd "1. Chest", "1. ... Quest File") -> 'le': file lẻ. KHÔNG dùng 'cu' (app đã bỏ kind này, kindDirOf trả null).
+    // Giọt Cảnh Ánh Sinh chỉ thuộc Snezhnaya, Tịnh Quang Vũ chỉ thuộc Sumeru (và tên không nhắc thêm oculus); còn lại gộp vào 'oculi' như cũ
+    const kind = (isWing && !isOculi && hit[0] === 'Snezhnaya') ? 'wingdrop' : (isPlume && !isOculi && hit[0] === 'Sumeru') ? 'plume'
+      : (isOculi || isWing || isPlume) ? 'oculi' : isTele ? 'tele' : (/\bmora\b/.test(f) || MORA_KEYS.some((k) => cp.includes(k))) ? 'mora'
+      : TONG_KEYS.some((k) => cp.includes(k)) ? 'tong' : LE_KEYS.some((k) => cp.includes(k)) ? 'le' : 'le';
+    return { region: hit[0], lang, kind };
+  }
+
+  // Mục Other: file tổng hợp mọi vùng (tele, oculi, mora, material, boss, ...)
+  for (const [kind, re] of OTHER_PATTERNS) {
+    if (re.test(f)) return { other: kind };
+  }
+
   if (hit.length !== 1) return { error: 'region' };
+  return { error: 'lang' };
+}
 
-  const langs = LANG_PATTERNS.filter(([, re]) => re.test(f)).map(([l]) => l);
-  if (langs.length !== 1) return { error: 'lang' };
 
-  const kind = /unsplit/.test(f) ? 'tong' : /split/.test(f) ? 'le' : 'cu';
-  return { region: hit[0], lang: langs[0], kind };
+/**
+ * Phân loại khi TÊN FILE không đủ thông tin (vd "2. Combat Chest.zip" chỉ có số thứ tự + loại, không có vùng/ngôn ngữ).
+ * Vùng lấy từ tên THƯ MỤC chứa zip; ngôn ngữ dò từ tên thư mục + tên các zip cùng thư mục (vd tiếng Nhật chỉ rõ khi có kana
+ * ở file anh em). Kind là 'le' - giống các file "1. ... Quest File" cùng thư mục. Chỉ dùng khi classifyZipName báo lỗi region/lang.
+ */
+function classifyWithContext(zipName, folderName, siblingNames = []) {
+  const own = classifyZipName(zipName);
+  if (!own.error || own.error === 'ambiguous') return own;
+  const ctx = [folderName, ...siblingNames].join(' ');
+  const lang = detectLang(ctx, fold(ctx));
+  // Đặc sản: tên file đã cho biết vùng, chỉ thiếu ngôn ngữ -> lấy ngôn ngữ từ tên thư mục / file anh em
+  if (own.error === 'lang' || own.error === 'region') {
+    const items = matchLocalItems(squash(path.basename(String(zipName)).replace(/\.(zip|rar)$/i, '')));
+    if (items.length > 1) return { error: 'item' };
+    if (items.length === 1) return lang ? { region: items[0].region, lang, kind: 'local' } : { error: 'lang' };
+  }
+  const cp = squash(folderName);
+  const hit = REGION_KEYS.filter(([, a]) => a.some((k) => cp.includes(k))).map(([id]) => id);
+  if (hit.length !== 1) return own; // thư mục cũng không cho biết vùng -> giữ nguyên lỗi
+  return lang ? { region: hit[0], lang, kind: 'le' } : { error: 'lang' };
 }
 
 // ---- Đọc zip (chỉ hỗ trợ kiểu nén Stored và Deflate, không hỗ trợ zip64/mã hóa) ----
@@ -141,16 +279,83 @@ const safeName = (s) => s.replace(/[<>:"|?*\x00-\x1f]/g, '_').trim();
  * Giải nén zip và gom file cần dùng: chỉ lấy .json (mục chính thức); bỏ qua mọi thứ khác (thư mục...). README được giữ riêng.
  * Tên file được "làm phẳng" (chỉ lấy tên cuối), nên không thể ghi ra ngoài thư mục đích (zip-slip).
  * Nếu 2 file trong zip trùng tên (khác thư mục) thì thêm tên thư mục vào trước để không bị mất.
- * Trả về { jsons:[{name,data}], skipped:n, readme }
+ * Trả về { jsons:[{name,data}], skipped:n, readme, title } (title = tên thư mục khi zip chỉ có 1 waypoint tên chung trong 1 thư mục, dùng làm tên hiển thị)
  */
 // opts.all = true (mục không chính thức): KHÔNG lọc đuôi file, KHÔNG kiểm tra JSON
 function extractZip(file, genericNames = [], opts = {}) {
-  const entries = readZip(file).filter((e) => !e.isDir && !/(^|\/)(__MACOSX|\.DS_Store)(\/|$)/.test(e.name));
+  return buildFromEntries(readZip(file), genericNames, opts);
+}
+
+/** Đọc file .rar (cần thư viện node-unrar-js). Bất đồng bộ, kết quả giống extractZip */
+async function extractRar(file, genericNames = [], opts = {}) {
+  const fail = (code, msg) => Object.assign(new Error(msg || code), { code });
+  if (fs.statSync(file).size > MAX_ZIP) throw fail('toobig');
+  let unrar;
+  try { unrar = require('node-unrar-js'); } catch { throw fail('norar', 'Thiếu thư viện node-unrar-js (chạy: npm install node-unrar-js)'); }
+  const buf = fs.readFileSync(file);
+  const u8 = new Uint8Array(buf);                       // bản 2.x
+  const ab = u8.buffer.slice(0, u8.byteLength);         // bản 1.x (dự phòng)
+
+  // Thử Uint8Array trước, không được thì thử ArrayBuffer
+  let extractor, lastErr;
+  for (const data of [u8, ab]) {
+    try { extractor = await unrar.createExtractorFromData({ data }); break; }
+    catch (e) { lastErr = e; }
+  }
+  if (!extractor) {
+    console.error('[rar] createExtractorFromData lỗi:', lastErr);
+    throw fail(/password/i.test(String(lastErr && lastErr.message)) ? 'encrypted' : 'bad', lastErr && lastErr.message);
+  }
+
+  const entries = [];
+  try {
+    const headers = [...extractor.getFileList().fileHeaders].filter((h) => !h.flags.directory);
+    if (headers.length > MAX_ENTRIES) throw fail('toobig');
+    if (headers.reduce((n, h) => n + (h.unpSize || 0), 0) > TOTAL_MAX) throw fail('toobig'); // chặn bom nén
+    if (headers.some((h) => h.flags.encrypted)) throw fail('encrypted');
+
+    let missing = 0;
+    for (const f of extractor.extract({ files: (h) => !h.flags.directory }).files) {
+      const hdr = f.fileHeader || {};
+      const name = String(hdr.name).replace(/\\/g, '/');
+      // bản 2.x: extraction chính là Uint8Array; bản 1.x: extraction.data
+      const x = f.extraction;
+      const d = x && (x instanceof Uint8Array ? x : x.data);
+      let copy;
+      if (d) copy = Buffer.from(d);                       // sao chép NGAY (view trỏ vào bộ nhớ wasm có thể bị ghi đè ở vòng sau)
+      else if (!hdr.unpSize) copy = Buffer.alloc(0);      // file rỗng: không có data là bình thường
+      else { // không lấy được nội dung: bỏ qua file này thay vì làm hỏng cả file rar
+        if (missing++ < 3) console.warn('[rar] không có dữ liệu cho:', name, '| extraction =', f.extraction, '| unpSize =', hdr.unpSize);
+        continue;
+      }
+      entries.push({
+        name,
+        isDir: false,
+        read(maxBytes) {
+          if (copy.length > maxBytes) throw fail('toobig');
+          return copy;
+        }
+      });
+    }
+    if (missing) console.warn('[rar] tổng số file không có dữ liệu:', missing);
+  } catch (e) {
+    if (e && e.code) throw e;                            // lỗi đã có mã (toobig, encrypted...) thì giữ nguyên
+    console.error('[rar] giải nén lỗi:', e);
+    throw fail(/password/i.test(String(e && e.message)) ? 'encrypted' : 'bad', e && e.message);
+  }
+  return buildFromEntries(entries, genericNames, opts);
+}
+
+function buildFromEntries(allEntries, genericNames, opts) {
+  const entries = allEntries.filter((e) => !e.isDir && !/(^|\/)(__MACOSX|\.DS_Store)(\/|$)/.test(e.name));
   const generic = new Set(['waypoints.json', ...genericNames.map((n) => String(n).toLowerCase())]);
   const dirOf = (e) => path.posix.dirname(e.name);
 
-  // Bản chia lẻ: mỗi thư mục con ("1. Rương", "2. Rương Đánh Quái"...) chỉ chứa 1 file waypoint tên chung.
-  // Nếu có từ 2 thư mục như vậy trở lên thì lấy TÊN THƯ MỤC làm tên file ("1. Rương.json").
+  // ---- Đặt tên file ----
+  // File waypoint tên chung (waypoints.json) nằm trong thư mục con -> lấy TÊN THƯ MỤC làm tên ("03 · Chests.json").
+  //  - Mục chính thức: chỉ áp dụng khi zip có từ 2 thư mục như vậy trở lên (giữ hành vi cũ).
+  //  - Mục không chính thức (opts.all): áp dụng cho mọi thư mục con, kể cả khi chỉ có 1.
+  // Tên bị trùng sẽ được kéo dài dần bằng tên thư mục cha ("Mondstadt - 03 · Chests.json") cho tới khi không còn trùng.
   const jsonsByDir = new Map();
   for (const e of entries) {
     if (path.posix.extname(e.name).toLowerCase() !== '.json') continue;
@@ -161,16 +366,43 @@ function extractZip(file, genericNames = [], opts = {}) {
   for (const [d, list] of jsonsByDir) {
     if (d !== '.' && list.length === 1 && generic.has(path.posix.basename(list[0].name).toLowerCase())) folderNamed.add(d);
   }
-  if (folderNamed.size < 2) folderNamed.clear();
-
-  const wanted = (e) => (folderNamed.has(dirOf(e)) ? path.posix.basename(dirOf(e)) + '.json' : path.posix.basename(e.name));
-  const counts = new Map();
-  for (const e of entries) {
-    const key = wanted(e).toLowerCase();
-    counts.set(key, (counts.get(key) || 0) + 1);
+  // Zip chính thức chỉ có ĐÚNG 1 file waypoint tên chung (vd waypoints.json) nằm trong 1 thư mục: KHÔNG đổi tên file (giữ nguyên để khớp chữ ký/manifest),
+  // chỉ trả về tên thư mục trong out.title để app dùng làm TÊN HIỂN THỊ thay cho "Waypoints".
+  let title = null;
+  if (!opts.all && folderNamed.size === 1 && [...jsonsByDir.values()].reduce((n, l) => n + l.length, 0) === 1) {
+    title = path.posix.basename([...folderNamed][0]).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 120) || null;
   }
+  if (!opts.all && folderNamed.size < 2) folderNamed.clear();
 
-  const out = { jsons: [], skipped: 0, readme: null };
+  const isJsonEntry = (e) => path.posix.extname(e.name).toLowerCase() === '.json';
+  const isFolderNamed = (e) => isJsonEntry(e) && folderNamed.has(dirOf(e));
+  const segsOf = (e) => (dirOf(e) === '.' ? [] : dirOf(e).split('/'));
+  const nameAt = (e, k) => {
+    const segs = segsOf(e);
+    if (isFolderNamed(e)) return segs.slice(-k).join(' - ') + '.json';
+    return segs.slice(Math.max(0, segs.length - (k - 1))).concat(path.posix.basename(e.name)).join(' - ');
+  };
+  const maxK = (e) => segsOf(e).length + (isFolderNamed(e) ? 0 : 1);
+
+  const kept = opts.all ? entries : entries.filter(isJsonEntry);
+  const level = new Map(kept.map((e) => [e, 1]));
+  for (;;) {
+    const groups = new Map();
+    for (const e of kept) {
+      const key = nameAt(e, level.get(e)).toLowerCase();
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(e);
+    }
+    let changed = false;
+    for (const g of groups.values()) {
+      if (g.length < 2) continue;
+      for (const e of g) if (level.get(e) < maxK(e)) { level.set(e, level.get(e) + 1); changed = true; }
+    }
+    if (!changed) break;
+  }
+  const names = new Map(kept.map((e) => [e, nameAt(e, level.get(e))]));
+
+  const out = { jsons: [], skipped: 0, readme: null, title };
   // Mục chính thức: giữ lại 1 file README (ưu tiên cái nằm ở thư mục nông nhất) để hiện nút "README" cạnh nút Dùng
   if (!opts.all) {
     const cand = entries.filter((e) => README_RE.test(path.posix.basename(e.name)))
@@ -190,12 +422,7 @@ function extractZip(file, genericNames = [], opts = {}) {
     const isJson = ext === '.json';
     if (!opts.all && !isJson) { out.skipped++; continue; }
 
-    let name = wanted(e);
-    if (counts.get(name.toLowerCase()) > 1) {
-      // Trùng tên: thêm đường dẫn thư mục vào để không bị mất file
-      const dir = dirOf(e);
-      name = folderNamed.has(dir) ? dir.split('/').join('_') + '.json' : (dir === '.' ? '' : dir.split('/').join('_') + '_') + name;
-    }
+    let name = names.get(e);
     name = safeName(name);
     if (!name || used.has(name.toLowerCase())) { out.skipped++; continue; }
     used.add(name.toLowerCase());
@@ -210,4 +437,5 @@ function extractZip(file, genericNames = [], opts = {}) {
   return out;
 }
 
-module.exports = { SPECIAL_ID, REGION_ALIASES, README_RE, classifyZipName, readZip, extractZip };
+module.exports = { SPECIAL_ID, OTHER_ID, OTHER_KINDS, OTHER_PATTERNS, REGION_ALIASES, README_RE, classifyZipName, isRemovedLangName, classifyWithContext, readZip, extractZip, extractRar };
+

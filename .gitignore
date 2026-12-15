@@ -1,4 +1,15 @@
 ﻿node_modules/
 dist/
 data/
+# Dữ liệu collab (Data-Collab/<Vùng>/<Bản>/<loại>) — riêng từng máy, không lên GitHub
+/Data-Collab/
 *.log
+
+# Khóa riêng — KHÔNG đưa lên GitHub
+keys/
+
+# Bản staging của repo dữ liệu (pack đã ký + manifest + Collab/) — chỉ để đẩy lên Electro-Cat-App-Data
+/_data-push/
+
+# Cache của IDE / plugin — không phải mã nguồn app
+/.impeccable/
