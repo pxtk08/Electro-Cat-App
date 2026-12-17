@@ -32,14 +32,14 @@ const REGION_ALIASES = {
   Natlan: ['natlan', '纳塔', 'ナタ', 'Натлан'],
   NodKrai: ['nodkrai', '挪德卡莱', 'ナド・クライ', 'Нод-Край', 'Нод-Края'],
   Snezhnaya: ['snezhnaya', '至冬', 'スネージナヤ', 'Снежная', 'Снежной'],
-  Enkanomiya: ['enkanomiya'],
-  Chasm: ['chasm', 'vucdasau', 'khumongam', '层岩巨渊', '層岩巨淵', 'Despenhadeiro', 'Разлом'],
+  Enkanomiya: ['enkanomiya', 'Энканомия', 'Энканомии', '渊下宫', '淵下宮'],
+  Chasm: ['chasm', 'vucdasau', 'khumongam', '层岩巨渊', '層岩巨淵', 'Despenhadeiro', 'Разлом', 'Разлома'],
   WindrestPeak: ['windrestpeak', 'nuigiolang', '风息山', '風止みの山', 'Pico do Repouso do Vento', 'Пик ветров', 'Пика ветров'], // vùng mới: nhớ thêm 'WindrestPeak' vào REGIONS trong index.html
-  ChenyuVale: ['chenyuvale', 'tramngoccoc'],
-  SeaOfBygoneEras: ['seaofbygoneeras', 'bienkynguyencu', '旧日之海', '往日の海', 'Mar Antigo', 'Море древности', 'Моря древности'],
-  AncientSacredMountain: ['ancientsacredmountain', 'nuithanhvienco', '远古圣山', '古の聖山', 'Montanha Sagrada Antiga', 'Древняя Священная гора', 'Древней Священной горы'],
-  TempleOfSpace: ['templeofspace', 'thandienkhonggian'],
-  FrostMoon: ['frostmoon', 'suongnguyet']
+  ChenyuVale: ['chenyuvale', 'tramngoccoc', 'Долина Чэньюй', 'Долины Чэньюй', 'Vale Chenyu', '沉玉谷', '沈玉の谷'],
+  SeaOfBygoneEras: ['seaofbygoneeras', 'bienkynguyencu', '旧日之海', '往日の海', 'Mar Antigo', 'Mar das Eras Passadas', 'Море древности', 'Моря древности'],
+  AncientSacredMountain: ['ancientsacredmountain', 'nuithanhvienco', '远古圣山', '古の聖山', 'Montanha Sagrada Antiga', 'Montanha Sagrada Ancestral', 'Древняя Священная гора', 'Древней Священной горы'],
+  TempleOfSpace: ['templeofspace', 'thandienkhonggian', 'Храм Пространства', 'Храма Пространства', 'Templo do Espaço', '空之神殿', '空間の神殿', '空の神殿'],
+  FrostMoon: ['frostmoon', 'suongnguyet', 'Морозная Луна', 'Морозной Луны', 'Lua Gélida', 'Lua Gelada', '霜月']
 };
 
 // Tên ngôn ngữ ghi rõ trong tên file (ưu tiên số 1 khi dò ngôn ngữ)
@@ -143,13 +143,17 @@ function classifyZipName(zipName) {
   const f = fold(base);
   const cp = squash(base);
 
-  // Đặc sản địa phương: xét trước tiên vì tên đặc sản đã xác định đúng vùng (kể cả khi tên chứa chữ khác)
+  const hit = REGION_KEYS.filter(([, a]) => a.some((k) => cp.includes(k))).map(([id]) => id);
+
+  // Đặc sản địa phương: nếu tên ghi rõ vùng (vd "Cor Lapis - The Chasm (en)") thì dùng vùng đó, ngược lại suy vùng mặc định từ từ điển đặc sản
   const items = matchLocalItems(cp);
   if (items.length > 1) return { error: 'item' };
   if (items.length === 1) {
+    if (hit.length > 1) return { error: 'region' };
+    const region = hit.length === 1 ? hit[0] : items[0].region;
     const lang = detectLang(base, f);
-    if (lang) return { region: items[0].region, lang, kind: 'local' };
-    return { error: 'lang' }; // đã biết vùng từ tên đặc sản, chỉ thiếu mã ngôn ngữ
+    if (lang) return { region, lang, kind: 'local' };
+    return { error: 'lang' }; // đã biết vùng, chỉ thiếu mã ngôn ngữ
   }
 
   const isOculi = OCULI_KEYS.some((k) => cp.includes(k));
@@ -158,7 +162,6 @@ function classifyZipName(zipName) {
   if ((isOculi || isWing || isPlume) && isTele) return { error: 'ambiguous' };
 
   // Vùng đất: nếu tên file có vùng đất + ngôn ngữ rõ ràng thì ưu tiên xếp vào vùng đó
-  const hit = REGION_KEYS.filter(([, a]) => a.some((k) => cp.includes(k))).map(([id]) => id);
   const lang = detectLang(base, f);
   if (hit.length === 1 && lang) {
     // Không ghi gì (vd "1. Chest", "1. ... Quest File") -> 'le': file lẻ. KHÔNG dùng 'cu' (app đã bỏ kind này, kindDirOf trả null).
@@ -189,14 +192,20 @@ function classifyWithContext(zipName, folderName, siblingNames = []) {
   if (!own.error || own.error === 'ambiguous') return own;
   const ctx = [folderName, ...siblingNames].join(' ');
   const lang = detectLang(ctx, fold(ctx));
-  // Đặc sản: tên file đã cho biết vùng, chỉ thiếu ngôn ngữ -> lấy ngôn ngữ từ tên thư mục / file anh em
-  if (own.error === 'lang' || own.error === 'region') {
-    const items = matchLocalItems(squash(path.basename(String(zipName)).replace(/\.(zip|rar)$/i, '')));
-    if (items.length > 1) return { error: 'item' };
-    if (items.length === 1) return lang ? { region: items[0].region, lang, kind: 'local' } : { error: 'lang' };
-  }
   const cp = squash(folderName);
   const hit = REGION_KEYS.filter(([, a]) => a.some((k) => cp.includes(k))).map(([id]) => id);
+  // Đặc sản: ưu tiên vùng ghi trong tên file -> vùng thư mục cha -> vùng mặc định của đặc sản; lấy ngôn ngữ từ thư mục / file anh em
+  if (own.error === 'lang' || own.error === 'region') {
+    const bcp = squash(path.basename(String(zipName)).replace(/\.(zip|rar)$/i, ''));
+    const items = matchLocalItems(bcp);
+    if (items.length > 1) return { error: 'item' };
+    if (items.length === 1) {
+      const bhit = REGION_KEYS.filter(([, a]) => a.some((k) => bcp.includes(k))).map(([id]) => id);
+      if (bhit.length > 1) return { error: 'region' };
+      const region = bhit.length === 1 ? bhit[0] : (hit.length === 1 ? hit[0] : items[0].region);
+      return lang ? { region, lang, kind: 'local' } : { error: 'lang' };
+    }
+  }
   if (hit.length !== 1) return own; // thư mục cũng không cho biết vùng -> giữ nguyên lỗi
   return lang ? { region: hit[0], lang, kind: 'le' } : { error: 'lang' };
 }
@@ -205,10 +214,43 @@ function classifyWithContext(zipName, folderName, siblingNames = []) {
 const MAX_ZIP = 300 * 1024 * 1024;
 const MAX_ENTRIES = 5000;
 
-function decodeName(buf, flags) {
+const UTF8_STRICT = new TextDecoder('utf-8', { fatal: true });
+const CP437_HI = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00a0';
+
+function decodeCp437(buf) {
+  let s = '';
+  for (let i = 0; i < buf.length; i++) s += buf[i] < 0x80 ? String.fromCharCode(buf[i]) : CP437_HI[buf[i] - 0x80];
+  return s;
+}
+
+// PKWARE APPNOTE 4.6.9: Info-ZIP Unicode Path Extra Field (0x7075) carries exact UTF-8 when bit 11 is unset (e.g. WinRAR/DOS OEM zips)
+function unicodePathFromExtra(nameBuf, extra) {
+  if (!extra || extra.length < 9) return null;
+  let crc = null;
+  for (let p = 0; p + 4 <= extra.length;) {
+    const id = extra.readUInt16LE(p);
+    const sz = extra.readUInt16LE(p + 2);
+    if (p + 4 + sz > extra.length) break;
+    if (id === 0x7075 && sz >= 5 && extra[p + 4] === 1) {
+      if (crc === null) crc = zlib.crc32(nameBuf) >>> 0;
+      if (extra.readUInt32LE(p + 5) === crc) {
+        try { return UTF8_STRICT.decode(extra.subarray(p + 9, p + 4 + sz)); } catch {}
+      }
+    }
+    p += 4 + sz;
+  }
+  return null;
+}
+
+function decodeName(buf, flags, extra, localExtra) {
   if (flags & 0x800) return buf.toString('utf8');
-  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
-  catch { return buf.toString('latin1'); }
+  const up = unicodePathFromExtra(buf, extra);
+  if (up !== null) return up;
+  try { return UTF8_STRICT.decode(buf); } catch {}
+  const lup = unicodePathFromExtra(buf, localExtra);
+  if (lup !== null) return lup;
+  // shortcut: fallback CP437 per ZIP spec; non-CP437 OEM zips lacking 0x7075 extra field would need codepage sniffing
+  return decodeCp437(buf);
 }
 
 /** Trả về danh sách [{ name, isDir, read(maxBytes) }]; ném lỗi có .code nếu zip hỏng/không hỗ trợ */
@@ -240,7 +282,17 @@ function readZip(file) {
     const extraLen = buf.readUInt16LE(pos + 30);
     const commentLen = buf.readUInt16LE(pos + 32);
     const localOff = buf.readUInt32LE(pos + 42);
-    const name = decodeName(buf.subarray(pos + 46, pos + 46 + nameLen), flags).replace(/\\/g, '/');
+    if (pos + 46 + nameLen + extraLen + commentLen > buf.length) throw fail('bad');
+    const nameBuf = buf.subarray(pos + 46, pos + 46 + nameLen);
+    const extraBuf = extraLen ? buf.subarray(pos + 46 + nameLen, pos + 46 + nameLen + extraLen) : null;
+    let localExtra = null;
+    if (!(flags & 0x800) && localOff + 30 <= buf.length && buf.readUInt32LE(localOff) === 0x04034b50) {
+      const lNameLen = buf.readUInt16LE(localOff + 26), lExtraLen = buf.readUInt16LE(localOff + 28);
+      if (lExtraLen && localOff + 30 + lNameLen + lExtraLen <= buf.length) {
+        localExtra = buf.subarray(localOff + 30 + lNameLen, localOff + 30 + lNameLen + lExtraLen);
+      }
+    }
+    const name = decodeName(nameBuf, flags, extraBuf, localExtra).replace(/\\/g, '/');
     pos += 46 + nameLen + extraLen + commentLen;
 
     entries.push({

@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('api', {
   uniSet: (dir) => ipcRenderer.invoke('uni:set', dir),
   uniUse: (r, l, k, f) => ipcRenderer.invoke('uni:use', r, l, k, f),
   uniUndo: () => ipcRenderer.invoke('uni:undo'),
+  uniOpen: () => ipcRenderer.invoke('uni:open'),
   scan: () => ipcRenderer.invoke('data:scan'),
   importFiles: (region, lang, kind, paths) => ipcRenderer.invoke('data:import', region, lang, kind, paths),
   importGacha: (region, paths) => ipcRenderer.invoke('gacha:ingest', region, paths),
@@ -21,8 +22,10 @@ contextBridge.exposeInMainWorld('api', {
   readText: (region, lang, kind, file) => ipcRenderer.invoke('data:read', region, lang, kind, file),
   move: (fromKind, toKind, files) => ipcRenderer.invoke('data:move', fromKind, toKind, files),
   remove: (region, lang, kind, files) => ipcRenderer.invoke('data:delete', region, lang, kind, files),
-  syncCheck: (mode, collab) => ipcRenderer.invoke('sync:check', mode, !!collab), // 'update' | 'all' | [paths]; collab = luồng Data-Collab
+  syncCheck: (mode, collab) => ipcRenderer.invoke('sync:check', mode, !!collab), // 'update' | 'missing' | 'all' | [paths]; collab = luồng Data-Collab
   syncList: (collab) => ipcRenderer.invoke('sync:list', !!collab),
+  syncConfigGet: () => ipcRenderer.invoke('sync:config:get'),
+  syncConfigSet: (patch) => ipcRenderer.invoke('sync:config:set', patch),
   onSync: (cb) => {
     const h = (_e, ev) => cb(ev);
     ipcRenderer.on('sync:event', h);

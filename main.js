@@ -18,6 +18,9 @@ const { registerUniHandlers } = require('./main/uni');
 const { createScanner, GACHA_KIND_RE, safeSeg } = require('./main/scanner');
 const { createMigrations } = require('./main/migrations');
 
+// Tắt GPU compositing (app 2D nhẹ): giảm ~200–400 MB RAM gpu-process & không chiếm VRAM khi mở song song Genshin
+if (typeof app.disableHardwareAcceleration === 'function') app.disableHardwareAcceleration();
+
 // Chỉ cho chạy MỘT bản Electro Cat: mở lần 2 thì bản đó tự thoát, bản đang chạy được đưa lên trước.
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
@@ -145,6 +148,7 @@ ipcMain.handle('bg:clear', async () => { try { await fs.promises.unlink(BG_FILE)
 registerUniHandlers({
   app,
   dialog,
+  shell,
   ipcMain,
   loadSettings,
   saveSettings,
@@ -454,6 +458,20 @@ ipcMain.handle('data:delete', async (_e, region, lang, kind, files) => {
       dropAlias(full, canon);
     } catch { res.failed.push(name); }
   }
+  if (res.deleted.length) {
+    // Dọn thư mục loại / bản rỗng bên Data-Collab khi đã xóa hết file (bỏ _order.meta/_titles.meta mồ côi)
+    if (isGachaPath(dir)) {
+      try {
+        const left = listDir(dir);
+        if (left.every((e) => e.isFile() && (/^_(?:order|titles)\.meta$/.test(e.name) || /\.\d+\.tmp$/.test(e.name)))) {
+          for (const e of left) { try { fs.rmSync(path.join(dir, e.name), { force: true }); } catch {} }
+          try { fs.rmdirSync(dir); } catch {}
+          try { fs.rmdirSync(path.dirname(dir)); } catch {}
+        }
+      } catch {}
+    }
+    scanner.resetLastScan();
+  }
   return res;
 });
 
@@ -633,6 +651,11 @@ function createWindow() {
 
 // ===================== Tự tải / cập nhật dữ liệu từ GitHub =====================
 const MANIFEST_URL = 'https://raw.githubusercontent.com/pxtk08/Electro-Cat-App-Data/main/manifest.json';
+const SYNC_LANGS = new Set(['vi', 'en', 'ru', 'pt', 'zh', 'ja']);
+const readSyncConfig = () => {
+  const st = loadSettings();
+  return { autoMissing: st.autoSyncMissing !== false, lang: SYNC_LANGS.has(st.lang) ? st.lang : null };
+};
 
 const updater = createUpdater({
   manifestUrl: MANIFEST_URL,
@@ -642,6 +665,10 @@ const updater = createUpdater({
   hasData: async (c) => {
     const dir = (c.special || c.other) ? kindDirOf(OTHER_ID, '', c.special || c.other) : kindDirOf(c.region, c.lang, c.kind);
     return !!dir && (await scanner.scanOfficialCached(dir, scanner.getHasDataSlice())).length > 0;
+  },
+  getAutoOpts: () => {
+    const cfg = readSyncConfig();
+    return (cfg.autoMissing && cfg.lang) ? { mode: 'missing', lang: cfg.lang } : { mode: 'update' };
   },
   beforeCheck: scanner.clearVerifyCache,
   onEvent: (ev) => { if (ev && ev.phase === 'done') closeMigration(); if (win && !win.isDestroyed()) win.webContents.send('sync:event', ev); }
@@ -674,8 +701,29 @@ const collabUpdater = createUpdater({
   onEvent: (ev) => { if (win && !win.isDestroyed()) win.webContents.send('sync:event', Object.assign({}, ev, { collab: true })); }
 });
 
-ipcMain.handle('sync:check', (_e, mode, collab) => (collab ? collabUpdater : updater).check({ mode }));
+ipcMain.handle('sync:check', (_e, mode, collab) => {
+  if (collab) return collabUpdater.check({ mode });
+  if (mode === 'missing') {
+    const cfg = readSyncConfig();
+    return updater.check({ mode: cfg.lang ? 'missing' : 'update', lang: cfg.lang });
+  }
+  return updater.check({ mode });
+});
 ipcMain.handle('sync:list', (_e, collab) => (collab ? collabUpdater : updater).list());
+ipcMain.handle('sync:config:get', () => readSyncConfig());
+ipcMain.handle('sync:config:set', (_e, patch) => {
+  if (!patch || typeof patch !== 'object') return readSyncConfig();
+  const st = loadSettings();
+  let changed = false;
+  if (typeof patch.autoMissing === 'boolean' && st.autoSyncMissing !== patch.autoMissing) {
+    st.autoSyncMissing = patch.autoMissing; changed = true;
+  }
+  if (typeof patch.lang === 'string' && SYNC_LANGS.has(patch.lang) && st.lang !== patch.lang) {
+    st.lang = patch.lang; changed = true;
+  }
+  if (changed) saveSettings(st);
+  return readSyncConfig();
+});
 
 // ===================== Tự cập nhật chính app (electron-updater) =====================
 let appUpdState = null, appUpdUiReady = false, appAutoUpdater = null;

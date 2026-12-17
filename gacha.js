@@ -26,6 +26,7 @@ const MAX_ONE = 20 * 1024 * 1024;    // một file .json
 const MAX_TOTAL = 300 * 1024 * 1024; // tổng một gói (chặn zip bomb)
 const MAX_FILES = 4000;              // số file tối đa trong một gói
 const ORDER_FILE = '_order.meta';
+const ONLINE_FILE = '_online.meta'; // danh sách file thuộc gói tải online của vùng -> chỉ dọn file thừa do kho đổi/xóa, KHÔNG đụng file người dùng tự thả
 // hai file phụ trợ của một thư mục loại (main.js đặt tên GACHA_META_RE) - gacha.js tự giữ bản riêng
 // để không phải nhập ngược thứ từ tiến trình chính
 const META_RE = /^_(?:order|titles)\.meta$/;
@@ -357,15 +358,53 @@ async function ingestGacha(opts = {}) {
  * Chỉ THÊM/THAY, không xoá: người dùng có thể đã ném thêm pack lẻ vào cùng thư mục loại.
  * @returns shape đủ để updater dùng chung với importPaths: { zips, added, updated, failed, skipped }
  */
+function pruneOnlineRegion(gRoot, regionIds, region, curSet) {
+  const rDir = path.join(gRoot, region);
+  const metaPath = path.join(rDir, ONLINE_FILE);
+  let prev = [];
+  try {
+    const j = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+    if (Array.isArray(j)) prev = j.filter((x) => typeof x === 'string');
+  } catch {}
+  const removed = [];
+  const checkDirs = new Set();
+  for (const rel of prev) {
+    if (curSet.has(rel)) continue;
+    const parts = rel.split('/').filter(Boolean);
+    if (parts.length !== 3) continue;
+    const [ed, kd, file] = parts;
+    if (!regionIds.includes(region) || !validEdition(ed) || !validKind(kd) || !safeTreeFile(file)) continue;
+    const full = path.join(rDir, ed, kd, file);
+    const back = path.relative(gRoot, full).split(path.sep);
+    if (back.length !== 4 || back[0] !== region || back.includes('..')) continue;
+    try {
+      if (fs.existsSync(full) && fs.statSync(full).isFile()) {
+        fs.rmSync(full, { force: true });
+        removed.push(region + '/' + rel);
+      }
+      checkDirs.add(path.dirname(full));
+    } catch {}
+  }
+  // Dọn thư mục loại / bản rỗng sau khi gỡ file cũ (rmdirSync chỉ xóa khi rỗng hoàn toàn -> không bao giờ chạm file người dùng tự thêm)
+  for (const kDir of checkDirs) {
+    try { fs.rmdirSync(kDir); } catch {}
+    try { fs.rmdirSync(path.dirname(kDir)); } catch {}
+  }
+  const tmp = metaPath + '.' + process.pid + '.tmp';
+  try { fs.writeFileSync(tmp, JSON.stringify([...curSet].sort(), null, 1), 'utf8'); fs.renameSync(tmp, metaPath); }
+  catch { try { fs.rmSync(tmp, { force: true }); } catch {} }
+  return removed;
+}
+
 async function restoreRegions(opts = {}) {
   const gRoot = String(opts.gachaRoot || path.join(path.dirname(String(opts.dataDir)), 'Data-Collab'));
   const regionIds = Array.isArray(opts.regionIds) ? opts.regionIds : [];
   const list = Array.isArray(opts.paths) ? opts.paths : [];
-  const res = { added: [], updated: [], failed: [], zips: [], skipped: 0, identical: 0, rejected: 0 };
+  const res = { added: [], updated: [], removed: [], failed: [], zips: [], skipped: 0, identical: 0, rejected: 0 };
 
   for (const p of list) {
     const name = path.basename(String(p));
-    const row = { zip: name, region: '', files: 0, added: 0, updated: 0, skipped: 0, identical: 0, rejected: 0 };
+    const row = { zip: name, region: '', files: 0, added: 0, updated: 0, removed: 0, skipped: 0, identical: 0, rejected: 0 };
     // hai kiểu "không ghi" khác hẳn nhau: rej() = entry rác/bị chặn (phải báo cho người gói biết),
     // sameAs() = máy đã có y hệt rồi (hoàn toàn bình thường khi tải lại cùng nội dung)
     const rej = () => { res.rejected++; row.rejected++; res.skipped++; row.skipped++; };
@@ -376,6 +415,11 @@ async function restoreRegions(opts = {}) {
       if (!entries.length) { res.failed.push(name); continue; }
 
       let wrote = 0;
+      const curByRegion = new Map();
+      const track = (reg, rel) => {
+        if (!curByRegion.has(reg)) curByRegion.set(reg, new Set());
+        curByRegion.get(reg).add(rel);
+      };
       for (const e of entries) {
         const parts = e.name.split('/').filter(Boolean);
         // zip phải tự nói nó là vùng nào: đoạn đầu tiên trùng REGION_IDS của app (chặn vùng lạ)
@@ -392,19 +436,26 @@ async function restoreRegions(opts = {}) {
           if (wantArray ? !Array.isArray(j) : !(j && typeof j === 'object' && !Array.isArray(j))) { rej(); continue; }
         } catch { rej(); continue; }
 
+        const rel = parts[1] + '/' + parts[2] + '/' + file;
         const full = path.join(dir, file);
         let was = false, same = false;
         try { const old = fs.readFileSync(full); was = true; same = old.equals(e.data); } catch {}
-        if (same) { sameAs(); continue; }
+        if (same) { track(region, rel); sameAs(); continue; }
         const tmp = path.join(dir, file + '.' + process.pid + '.tmp');
         try { fs.writeFileSync(tmp, e.data); fs.renameSync(tmp, full); }
         catch { try { fs.rmSync(tmp, { force: true }); } catch {} rej(); continue; }
-        (was ? res.updated : res.added).push(region + '/' + parts[1] + '/' + parts[2] + '/' + file);
+        track(region, rel);
+        (was ? res.updated : res.added).push(region + '/' + rel);
         row[was ? 'updated' : 'added']++;
         wrote++;
       }
       // không ghi gì AND không trùng gì = gói rác toàn bộ -> phải báo thất bại, đừng để updater ghi "đã cài"
       if (!wrote && !row.identical) { res.failed.push(name); continue; }
+      // Chỉ dọn file cũ thuộc gói online khi gói mới đã nạp hợp lệ (tránh xóa nhầm khi zip lỗi)
+      for (const [reg, curSet] of curByRegion) {
+        const rm = pruneOnlineRegion(gRoot, regionIds, reg, curSet);
+        if (rm.length) { res.removed.push(...rm); row.removed += rm.length; }
+      }
       row.region = (entries[0].name.split('/')[0]) || '';
       row.files = entries.length;
       res.zips.push(row);
@@ -427,14 +478,15 @@ const safeTreeFile = (s) => {
   return /\.json$/i.test(n) || META_RE.test(n);
 };
 
+const validEdition = (s) => /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} ._-]{0,59}$/u.test(String(s)) && !/^[. ]+$/.test(String(s)) && !/[\\/]/.test(String(s));
+const validKind = (s) => /^[a-z][a-z0-9_-]{0,39}$/.test(String(s));
+
 // Vùng phải nằm trong REGION_IDS của app (chặn pack tự tạo vùng đất lạ); tên đã được kiểm tra trong danh sách
 // ấy nên đương nhiên vẫn nằm trong Data-Collab. ĐƯỢC PHÉP tạo thư mục vùng mới: bản cài đặt mở đầu với
 // userData/data trống trơn, bắt vùng phải có sẵn thì không ném nổi pack nào vào.
 function gachaKindDir(gRoot, regionIds, region, edition, kind) {
   if (!regionIds.includes(region)) return null;
-  if (!/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} ._-]{0,59}$/u.test(String(edition))) return null;
-  if (/^[. ]+$/.test(String(edition)) || /[\\/]/.test(String(edition))) return null;
-  if (!/^[a-z][a-z0-9_-]{0,39}$/.test(String(kind))) return null;
+  if (!validEdition(edition) || !validKind(kind)) return null;
   const d = path.join(gRoot, region, String(edition), String(kind));
   // chặn mọi đường vòng: đích phải nằm TRÚNG bên trong Data-Collab
   const rel = path.relative(gRoot, d).split(path.sep);
@@ -443,4 +495,4 @@ function gachaKindDir(gRoot, regionIds, region, edition, kind) {
   return d;
 }
 
-module.exports = { ingestGacha, restoreRegions, safeTreeFile, normalizeRel, matchKind, stripRoot, guessRegion, gachaKindDir, KINDS, KIND_NAME, GENERIC };
+module.exports = { ingestGacha, restoreRegions, safeTreeFile, normalizeRel, matchKind, stripRoot, guessRegion, gachaKindDir, KINDS, KIND_NAME, GENERIC, ONLINE_FILE };

@@ -6,6 +6,7 @@ const { classifyZipName, isRemovedLangName } = require('./importer');
 
 const TIMEOUT_MS = 20000;            // chờ server phản hồi tối đa 20s
 const MAX_FILE = 300 * 1024 * 1024;  // khớp giới hạn zip trong importer.js
+const CONCURRENCY = 6;               // tải song song tối đa 6 file cùng lúc (tránh nghẽn round-trip mạng & vẫn lịch sự với GitHub)
 
 /**
  * manifestUrl : link raw tới manifest.json
@@ -18,7 +19,7 @@ const MAX_FILE = 300 * 1024 * 1024;  // khớp giới hạn zip trong importer.j
  * classify    : dò đích từ TÊN FILE. Mặc định classifyZipName (pack Electro Cat); luồng collab
  *               truyền hàm riêng vì tên zip của nó là tên vùng, không theo quy ước đặt tên pack.
  */
-function createUpdater({ manifestUrl, stateFile, tmpDir, importPaths, onEvent = () => {}, hasData = () => true, beforeCheck = () => {}, classify = classifyZipName, stallTimeoutMs = 30000 }) {
+function createUpdater({ manifestUrl, stateFile, tmpDir, importPaths, onEvent = () => {}, hasData = () => true, beforeCheck = () => {}, classify = classifyZipName, getAutoOpts = () => ({}), stallTimeoutMs = 30000 }) {
   let busy = false;
 
   const loadState = () => { try { return JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { return {}; } };
@@ -38,6 +39,7 @@ function createUpdater({ manifestUrl, stateFile, tmpDir, importPaths, onEvent = 
     const t = setTimeout(() => ctl.abort(new Error('Quá thời gian kết nối')), TIMEOUT_MS);
     try {
       const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+      if (r.url && !/^https:\/\//i.test(r.url)) throw new Error('Chỉ chấp nhận link https');
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r;
     } catch (e) {
@@ -167,13 +169,20 @@ function createUpdater({ manifestUrl, stateFile, tmpDir, importPaths, onEvent = 
   }
 
   /**
-   * mode: 'update' (mặc định) = chỉ cập nhật các file đã từng tải qua app
-   *       'all'    = tải tất cả file trong manifest
-   *       [paths]  = chỉ tải các file được chọn (dùng cho màn hình chọn vùng/ngôn ngữ)
-   * auto: true = kiểm tra tự động (khi mở app / mỗi 24h): KHÔNG tải lại file mà người dùng đã xóa khỏi máy.
-   *       Bấm "Kiểm tra cập nhật" thủ công thì file đã xóa sẽ được tải lại.
+   * mode: 'update'  (mặc định) = chỉ cập nhật các file đã từng tải qua app
+   *       'missing' = tải thêm file mới / còn thiếu theo ngôn ngữ mặc định (lang) + file chung, và vẫn cập nhật file đã cài
+   *       'all'     = tải tất cả file trong manifest
+   *       [paths]   = chỉ tải các file được chọn (dùng cho màn hình chọn vùng/ngôn ngữ)
+   * auto: true = kiểm tra tự động (khi mở app / mỗi 24h): ở mode 'update' không tải lại file người dùng đã xóa;
+   *       ở mode 'missing' (người dùng bật tự động tải file mới/còn thiếu) sẽ tự kéo đủ file cho ngôn ngữ mặc định.
    */
-  async function check({ mode = 'update', auto = false } = {}) {
+  const matchLang = (f, wantLang) => {
+    if (!wantLang) return true;
+    let c = {};
+    try { c = classify(path.basename(f.path)) || {}; } catch {}
+    return !c.lang || c.lang === wantLang;
+  };
+  async function check({ mode = 'update', auto = false, lang = null } = {}) {
     if (busy) return { busy: true };
     busy = true;
     const result = { checked: false, updated: [], failed: [], error: null };
@@ -199,39 +208,88 @@ function createUpdater({ manifestUrl, stateFile, tmpDir, importPaths, onEvent = 
         let missing = false;
         if (installed) { nPresent++; missing = !(await present(f)); }   // chưa cài thì khỏi đo, đỡ đọc disk
         if (Date.now() - tSlice > 8) { await new Promise((r) => setImmediate(r)); tSlice = Date.now(); }
-        if (missing && auto) continue;                          // tự động: tôn trọng việc người dùng đã xóa
-        if (st.files[f.path] === f.sha256 && !missing) continue; // đã mới nhất
-        if (mode === 'all') todo.push(f);
+        const wantMissing = mode === 'missing' && matchLang(f, lang);
+        if (missing && auto && !wantMissing) continue;                  // tự động thường: tôn trọng việc người dùng đã xóa
+        if (st.files[f.path] === f.sha256 && !missing) continue;        // đã mới nhất
+        if (mode === 'all' || wantMissing) todo.push(f);
         else if (Array.isArray(mode)) { if (mode.includes(f.path)) todo.push(f); }
-        else if (installed) todo.push(f);                       // 'update': chỉ file đã cài (kể cả dưới tên cũ)
+        else if (installed) todo.push(f);                               // 'update': chỉ file đã cài (kể cả dưới tên cũ)
       }
       console.log('[sync] manifest ' + files.length + ' mục, xác minh ' + nPresent + ' thư mục (' + (Date.now() - tCheck) + 'ms), cần tải ' + todo.length);
 
       const retired = new Set();   // khóa tên cũ đã được thay bằng tên mới
-      for (let i = 0; i < todo.length; i++) {
-        const f = todo[i];
-        const name = path.basename(f.path);
-        const dir = path.join(tmpDir, String(i));
-        fs.mkdirSync(dir, { recursive: true });
-        const tmp = path.join(dir, name); // giữ NGUYÊN tên file vì importer phân loại theo tên
-        let lastPct = -1;
-        try {
-          onEvent({ phase: 'downloading', name, index: i + 1, total: todo.length, percent: 0 });
-          const got = await download(f, tmp, (b, t) => {
-            const pct = t ? Math.round((b * 100) / t) : null;
-            if (pct !== lastPct) { lastPct = pct; onEvent({ phase: 'downloading', name, index: i + 1, total: todo.length, percent: pct }); }
-          });
-          if (got !== f.sha256) throw new Error('Sai mã hash (file tải về bị lỗi hoặc manifest chưa cập nhật)');
-          const r = await importPaths([tmp]);   // luồng collab ghi bất đồng bộ (gacha.js), luồng thường trả object ngay
-          const ok = r && !r.error && (r.zips.length + r.added.length + r.updated.length) > 0;
-          if (!ok) throw new Error('Không nhận diện được tên file hoặc import thất bại');
-          st.files[f.path] = got;
-          oldPaths(f).forEach((p) => retired.add(p));
-          saveState(st); // lưu ngay từng file, lỡ tắt app giữa chừng vẫn giữ tiến độ
-          result.updated.push(name);
-        } catch (e) {
-          result.failed.push({ name, error: e.message });
-        }
+      if (todo.length) {
+        const activePct = new Map(), activeNames = new Map();
+        let nextIdx = 0, doneCount = 0, lastName = path.basename(todo[0].path);
+        let lastEmit = 0, lastSave = Date.now(), unsaved = 0;
+        let importChain = Promise.resolve();
+
+        const emitProg = (force) => {
+          const now = Date.now();
+          if (!force && now - lastEmit < 50) return;
+          lastEmit = now;
+          let sum = doneCount;
+          for (const v of activePct.values()) sum += v;
+          const total = todo.length;
+          const clamped = Math.min(total, Math.max(0, sum));
+          const index = Math.min(total, Math.floor(clamped) + 1);
+          const percent = clamped >= total ? 100 : Math.round((clamped - Math.floor(clamped)) * 100);
+          const names = [...activeNames.values()];
+          onEvent({ phase: 'downloading', name: names.length ? names.join(', ') : lastName, index, total, percent });
+        };
+
+        // Nối importPaths + cập nhật state tuần tự để KHÔNG tranh chấp thư mục đích / installed.json dù tải mạng song song
+        const runImport = (fn) => {
+          const p = importChain.then(fn, fn);
+          importChain = p.catch(() => {});
+          return p;
+        };
+
+        const worker = async () => {
+          while (true) {
+            const i = nextIdx++;
+            if (i >= todo.length) break;
+            const f = todo[i];
+            const name = path.basename(f.path);
+            const dir = path.join(tmpDir, String(i));
+            const tmp = path.join(dir, name); // giữ NGUYÊN tên file vì importer phân loại theo tên
+            activePct.set(i, 0);
+            activeNames.set(i, name);
+            lastName = name;
+            emitProg(true);
+            try {
+              fs.mkdirSync(dir, { recursive: true });
+              const got = await download(f, tmp, (b, t) => {
+                if (t) { activePct.set(i, Math.min(0.95, b / t)); emitProg(false); }
+              });
+              if (got !== f.sha256) throw new Error('Sai mã hash (file tải về bị lỗi hoặc manifest chưa cập nhật)');
+              await runImport(async () => {
+                const r = await importPaths([tmp]);   // luồng collab ghi bất đồng bộ (gacha.js), luồng thường trả object ngay
+                const ok = r && !r.error && (r.zips.length + r.added.length + r.updated.length) > 0;
+                if (!ok) throw new Error('Không nhận diện được tên file hoặc import thất bại');
+                st.files[f.path] = got;
+                oldPaths(f).forEach((p) => retired.add(p));
+                result.updated.push(name);
+                unsaved++;
+                if (unsaved >= 8 || Date.now() - lastSave >= 400) {
+                  saveState(st); // gộp ghi định kỳ để giảm I/O nhưng lỡ tắt app giữa chừng vẫn giữ tiến độ
+                  unsaved = 0; lastSave = Date.now();
+                }
+              });
+            } catch (e) {
+              result.failed.push({ name, error: e.message });
+            } finally {
+              activePct.delete(i);
+              activeNames.delete(i);
+              doneCount++;
+              emitProg(true);
+              try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}
+            }
+          }
+        };
+
+        const poolSize = Math.min(CONCURRENCY, todo.length);
+        await Promise.all(Array.from({ length: poolSize }, worker));
       }
 
       // Bỏ khóa tên cũ, nhưng chỉ khi không còn file nào (đang thất bại) cần nó để nhận ra "đã cài"
@@ -281,9 +339,14 @@ function createUpdater({ manifestUrl, stateFile, tmpDir, importPaths, onEvent = 
 
   // Kiểm tra ngay khi mở app, rồi lặp lại mỗi 24h nếu app vẫn đang mở.
   // Trả về promise của ĐỢT ĐẦU để chỗ gọi (main.js) xếp việc khác sau nó, không chạy song song.
+  const runAuto = () => {
+    let o = {};
+    try { o = getAutoOpts() || {}; } catch {}
+    return check({ mode: o.mode || 'update', lang: o.lang || null, auto: true }).catch(() => {});
+  };
   function start() {
-    const first = check({ auto: true }).catch(() => {});
-    const t = setInterval(() => check({ auto: true }).catch(() => {}), 24 * 60 * 60 * 1000);
+    const first = runAuto();
+    const t = setInterval(runAuto, 24 * 60 * 60 * 1000);
     if (t.unref) t.unref();
     return first;
   }

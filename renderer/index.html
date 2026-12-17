@@ -1,62 +1,179 @@
 <!doctype html>
-<html lang="vi" style="background:#18121f">
+<html lang="vi" style="background:#0a0b10">
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Electro Cat - By pxtk.08</title>
 <style>
-/* ===== màn hình khởi động: nằm trên cùng file để được vẽ trước CSS/JS nặng ===== */
-#splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:var(--sp-bg,#18121f);color:var(--sp-t,#fff);transition:opacity .45s ease,transform .45s ease,visibility 0s .45s}
-#splash.out,#splash.out *{animation:none!important}#splash.out{opacity:0;transform:scale(1.04);visibility:hidden;pointer-events:none}
-#splash .sp{display:flex;flex-direction:column;align-items:center;gap:22px}
-#splash .ring{position:relative;width:112px;height:112px;display:grid;place-items:center}
-#splash .ring:before,#splash .ring:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--sp-c,#ff8fbf);animation:spP 1.8s cubic-bezier(.2,.7,.3,1) infinite}
-#splash .ring:after{animation-delay:.9s}
-/* avatar Electro Cat thay cho hình tia sét: vẫn giữ nhịp nhảy spB + hai vòng mọc toả ra của màn khởi động */
-#splash .ring .ava{width:78px;height:78px;border-radius:50%;object-fit:cover;object-position:50% 20%;padding:3px;animation:spB 1.8s ease-in-out infinite;background:linear-gradient(145deg,#fff,var(--sp-c,#ff8fbf) 60%);box-shadow:0 0 22px color-mix(in srgb,var(--sp-c,#ff8fbf) 45%,transparent)}
-#splash b{font:800 32px/1.2 system-ui,"Segoe UI",sans-serif;letter-spacing:-.01em;animation:spU .6s .1s both}
-#splash i{display:block;width:168px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--sp-c,#ff8fbf) 20%,transparent);overflow:hidden;position:relative}
-#splash i:after{content:"";position:absolute;inset:0;width:40%;border-radius:2px;background:var(--sp-c,#ff8fbf);animation:spL 1.1s ease-in-out infinite}
-@keyframes spP{from{transform:scale(.5);opacity:.9}to{transform:scale(1.5);opacity:0}}
-@keyframes spB{0%,100%{opacity:.8;transform:scale(1)}8%{opacity:1;transform:scale(1.12)}12%{opacity:.6}16%{opacity:1;transform:scale(1.05)}}
-@keyframes spU{from{opacity:0;transform:translateY(8px)}}
-@keyframes spL{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+/* ===== màn hình khởi động (Apple sculpted obsidian/alabaster): dùng chung cho bản thường & bản Collab ===== */
+#splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;padding:0;animation:none;
+  background-color:var(--sp-bg,#0a0b10);color:var(--sp-t,#f5f6fa);
+  background-image:
+    radial-gradient(72% 72% at 50% 40%,color-mix(in srgb,#7b4dff 25%,transparent) 0%,color-mix(in srgb,#7b4dff 18%,transparent) 24%,color-mix(in srgb,#7b4dff 9%,transparent) 48%,color-mix(in srgb,#7b4dff 3%,transparent) 72%,transparent 100%),
+    radial-gradient(84% 58% at 50% -6%,color-mix(in srgb,var(--sp-c,#ff8fbf) 18%,transparent) 0%,color-mix(in srgb,var(--sp-c,#ff8fbf) 11%,transparent) 28%,color-mix(in srgb,var(--sp-c,#ff8fbf) 4%,transparent) 58%,transparent 100%),
+    radial-gradient(58% 58% at 94% 96%,color-mix(in srgb,#3fd6ff 11%,transparent) 0%,color-mix(in srgb,#3fd6ff 6%,transparent) 32%,color-mix(in srgb,#3fd6ff 2%,transparent) 64%,transparent 100%),
+    radial-gradient(130% 130% at 50% 50%,transparent 52%,rgba(0,0,0,.45) 100%),
+    linear-gradient(180deg,color-mix(in srgb,var(--sp-bg,#0a0b10) 90%,#fff) 0%,var(--sp-bg,#0a0b10) 40%,color-mix(in srgb,var(--sp-bg,#0a0b10) 78%,#000) 100%);
+  transition:opacity .48s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1),visibility 0s .48s}
+#splash,#splash *{box-sizing:border-box}
+#splash:before,#splash:after{display:none!important;content:none!important}
+#splash.light{--sp-cl:color-mix(in srgb,var(--sp-c,#ff8fbf) 68%,#4b1544);background-color:#e9edf6;color:#14192b;
+  background-image:
+    radial-gradient(72% 72% at 50% 40%,color-mix(in srgb,#7c4dff 16%,transparent) 0%,color-mix(in srgb,#7c4dff 10%,transparent) 26%,color-mix(in srgb,#7c4dff 4%,transparent) 52%,transparent 100%),
+    radial-gradient(84% 56% at 50% -6%,color-mix(in srgb,var(--sp-c,#ff8fbf) 20%,transparent) 0%,color-mix(in srgb,var(--sp-c,#ff8fbf) 11%,transparent) 30%,color-mix(in srgb,var(--sp-c,#ff8fbf) 3.5%,transparent) 60%,transparent 100%),
+    radial-gradient(58% 58% at 94% 96%,rgba(46,168,230,.12) 0%,rgba(46,168,230,.05) 38%,transparent 100%),
+    radial-gradient(130% 130% at 50% 50%,transparent 52%,rgba(22,30,56,.09) 100%),
+    linear-gradient(180deg,#f2f5fb 0%,#eaedf7 52%,#e1e6f2 100%)}
+#splash.out{opacity:0;transform:scale(1.028);visibility:hidden;pointer-events:none}
+#splash:not(.sp-ready) .sp{opacity:0}
+#splash:not(.sp-ready) *{animation:none!important}
+#splash .sp{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:18px}
+#splash .sp-stage{position:relative;display:flex;align-items:center;justify-content:center;gap:24px;min-width:220px;padding:18px 22px}
+#splash .sp-ecg{position:absolute;left:50%;top:50%;width:min(440px,92vw);height:64px;transform:translate3d(-50%,-50%,0);pointer-events:none;z-index:1;overflow:visible;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%);animation:spEcgBr .72s cubic-bezier(.22,1,.36,1) both}
+#splash.collab .sp-ecg{width:min(560px,94vw)}
+#splash .sp-ecg svg{display:block;width:100%;height:100%;overflow:visible}
+#splash .sp-ecg-base{fill:none;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:.34}
+#splash.light .sp-ecg-base{opacity:.54}
+#splash .sp-ecg-glow{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:0;stroke-dasharray:24 120;stroke-dashoffset:26;filter:blur(2.2px);animation:spEcgGlow 2.6s .12s cubic-bezier(.42,0,.2,1) infinite}
+#splash .sp-ecg-core{fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;opacity:0;stroke-dasharray:24 120;stroke-dashoffset:26;animation:spEcgCore 2.6s .12s cubic-bezier(.42,0,.2,1) infinite}
+#splash.light .sp-ecg-core{stroke-width:2}
+#splash.light .sp-ecg-glow{stroke-width:4;filter:blur(1.8px)}
+#splash.collab .sp-ecg-glow{animation-name:spEcgMeetGlow}
+#splash.collab .sp-ecg-core{animation-name:spEcgMeetCore}
+#splash .ring{position:relative;z-index:2;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;padding:6px;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 20px 44px -10px rgba(0,0,0,.64);
+  animation:spSolo .66s cubic-bezier(.22,1,.36,1) both}
+#splash.light .ring{background:linear-gradient(180deg,#ffffff 0%,#f1f4fb 100%);border-color:rgba(20,26,46,.15);box-shadow:inset 0 1px 0 #fff,0 18px 36px -12px rgba(20,26,46,.22),0 4px 12px -2px rgba(20,26,46,.09)}
+/* Solo echo nhẹ khi xung nhịp tim lướt qua tâm */
+#splash:not(.collab) .ring.ec:after{content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;border:1.5px solid color-mix(in srgb,var(--sp-c,#ff8fbf) 85%,#fff);box-shadow:0 0 16px color-mix(in srgb,var(--sp-c,#ff8fbf) 45%,transparent);opacity:0;animation:spSoloEcho 2.6s .12s cubic-bezier(.4,0,.2,1) infinite}
+/* Vòng quỹ đạo tinh thể xoay chậm (Astro / Watch Rings) */
+#splash .sp-ai{position:absolute;inset:-8px;border-radius:50%;pointer-events:none;border:1px solid color-mix(in srgb,var(--sp-c,#ff8fbf) 26%,rgba(255,255,255,.1));opacity:.88;animation:spSpin 9.5s linear infinite;will-change:transform}
+#splash .sp-ai:before{content:"";position:absolute;inset:-1px;border-radius:50%;padding:1.6px;background:conic-gradient(from -25deg,transparent 0deg,color-mix(in srgb,var(--sp-c,#ff8fbf) 90%,#fff) 36deg,#ffffff 52deg,transparent 74deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+#splash .sp-ai:after{content:"";position:absolute;top:-2.5px;left:50%;width:4.5px;height:4.5px;margin-left:-2.25px;border-radius:50%;background:#ffffff;box-shadow:0 0 9px 1.5px color-mix(in srgb,var(--sp-c,#ff8fbf) 90%,#fff)}
+#splash .sp-ao{position:absolute;inset:-17px;border-radius:50%;pointer-events:none;border:1px dashed color-mix(in srgb,var(--sp-c,#ff8fbf) 20%,rgba(255,255,255,.08));opacity:.52;animation:spSpinRev 18s linear infinite;will-change:transform}
+#splash .sp-ao:before{content:"";position:absolute;inset:-1px;border-radius:50%;padding:1px;background:conic-gradient(from 90deg,transparent 0deg,color-mix(in srgb,var(--sp-c,#ff8fbf) 75%,#fff) 24deg,transparent 48deg,transparent 180deg,rgba(255,255,255,.55) 204deg,transparent 228deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+#splash.light .sp-ai{border-color:color-mix(in srgb,var(--sp-cl) 36%,rgba(20,26,46,.14))}
+#splash.light .sp-ai:before{background:conic-gradient(from -25deg,transparent 0deg,var(--sp-cl) 38deg,color-mix(in srgb,var(--sp-cl) 70%,#14192b) 54deg,transparent 76deg,transparent 360deg)}
+#splash.light .sp-ai:after{background:var(--sp-cl);box-shadow:0 0 8px color-mix(in srgb,var(--sp-cl) 60%,transparent)}
+#splash.light .sp-ao{border-color:rgba(20,26,46,.18);opacity:.66}
+#splash.light .sp-ao:before{background:conic-gradient(from 90deg,transparent 0deg,color-mix(in srgb,var(--sp-cl) 72%,transparent) 26deg,transparent 50deg,transparent 180deg,rgba(20,26,46,.28) 204deg,transparent 228deg,transparent 360deg)}
+#splash .ring .ava{position:relative;z-index:1;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 22%;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.16)}
+#splash.light .ring .ava{box-shadow:0 0 0 1px rgba(20,26,46,.1)}
+#splash .sp-tag{display:inline-flex;align-items:center;justify-content:center;padding:6px 14px 6px calc(14px + .2em);border-radius:999px;font:600 11.5px/1 system-ui,"Segoe UI",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:color-mix(in srgb,currentColor 74%,transparent);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);animation:spU .52s .16s cubic-bezier(.22,1,.36,1) both}
+#splash.light .sp-tag{background:rgba(255,255,255,.78);border-color:rgba(20,26,46,.14);color:rgba(20,26,46,.78);box-shadow:0 2px 10px rgba(20,26,46,.06)}
+#splash b{font:700 32px/1.15 system-ui,"Segoe UI",sans-serif;letter-spacing:-.028em;animation:spU .56s .22s cubic-bezier(.22,1,.36,1) both}
+#splash i.spbar{display:block;width:248px;height:2.5px;border-radius:999px;margin-top:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative;animation:spU .52s .28s cubic-bezier(.22,1,.36,1) both}
+#splash.light i.spbar{background:rgba(20,26,46,.14)}
+#splash i.spbar:after{content:"";position:absolute;inset:0;width:58%;border-radius:999px;background:linear-gradient(90deg,transparent,var(--sp-c,#ff8fbf) 30%,#c39bff 70%,transparent);animation:spL 1.35s cubic-bezier(.45,0,.35,1) infinite}
+#splash.light i.spbar:after{background:linear-gradient(90deg,transparent,var(--sp-cl) 30%,#6d4ce6 70%,transparent)}
+#splash .lg{width:min(404px,86vw);height:118px;margin-top:6px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font:13px/23px ui-monospace,"Cascadia Mono",Consolas,"SF Mono",monospace;font-variant-numeric:tabular-nums;color:color-mix(in srgb,currentColor 90%,transparent);text-align:left;-webkit-mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.18) 18%,rgba(0,0,0,.64) 40%,#000 60%,#000 100%);mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.18) 18%,rgba(0,0,0,.64) 40%,#000 60%,#000 100%)}
+#splash.light .lg{color:#1b2236;-webkit-mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.28) 18%,rgba(0,0,0,.74) 40%,#000 58%,#000 100%);mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.28) 18%,rgba(0,0,0,.74) 40%,#000 58%,#000 100%)}
+#splash .lg>div{display:flex;align-items:center;gap:9px;white-space:nowrap;animation:spIn .26s cubic-bezier(.22,1,.36,1) both}
+#splash .lg>div:last-child{display:none}
+#splash .lg .p{flex:none;width:5.5px;height:5.5px;border-radius:50%;background:var(--sp-c,#ff8fbf);opacity:.95}
+#splash.light .lg .p{background:var(--sp-cl)}
+#splash .lg .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#splash .lg .d{flex:1 1 16px;min-width:12px;border-bottom:1px dotted color-mix(in srgb,currentColor 26%,transparent);transform:translateY(1px)}
+#splash.light .lg .d{border-bottom-color:rgba(20,26,46,.28)}
+#splash .lg .s{flex:none;font-weight:600;color:color-mix(in srgb,var(--sp-c,#ff8fbf) 86%,currentColor)}
+#splash.light .lg .s{color:var(--sp-cl)}
+/* ===== Mở rộng Collab: giữ đúng công thức ánh sáng gốc, tách dịu tím electro bên trái & xanh băng Gachatool bên phải ===== */
+#splash.collab{background-image:
+  radial-gradient(68% 68% at 40% 40%,color-mix(in srgb,#7b4dff 23%,transparent) 0%,color-mix(in srgb,#7b4dff 16%,transparent) 24%,color-mix(in srgb,#7b4dff 8%,transparent) 48%,color-mix(in srgb,#7b4dff 2.5%,transparent) 72%,transparent 100%),
+  radial-gradient(68% 68% at 62% 40%,color-mix(in srgb,#7cc8ff 20%,transparent) 0%,color-mix(in srgb,#7cc8ff 13%,transparent) 24%,color-mix(in srgb,#7cc8ff 6%,transparent) 48%,color-mix(in srgb,#7cc8ff 2%,transparent) 72%,transparent 100%),
+  radial-gradient(84% 58% at 50% -6%,color-mix(in srgb,var(--sp-c,#ff8fbf) 16%,transparent) 0%,color-mix(in srgb,var(--sp-c,#ff8fbf) 10%,transparent) 28%,color-mix(in srgb,var(--sp-c,#ff8fbf) 3.5%,transparent) 58%,transparent 100%),
+  radial-gradient(58% 58% at 94% 96%,color-mix(in srgb,#3fd6ff 12%,transparent) 0%,color-mix(in srgb,#3fd6ff 6.5%,transparent) 32%,color-mix(in srgb,#3fd6ff 2%,transparent) 64%,transparent 100%),
+  radial-gradient(130% 130% at 50% 50%,transparent 52%,rgba(0,0,0,.45) 100%),
+  linear-gradient(180deg,color-mix(in srgb,var(--sp-bg,#0a0b10) 90%,#fff) 0%,var(--sp-bg,#0a0b10) 40%,color-mix(in srgb,var(--sp-bg,#0a0b10) 78%,#000) 100%)}
+#splash.collab.light{background-image:
+  radial-gradient(68% 68% at 40% 40%,color-mix(in srgb,#8b5cf6 17%,transparent) 0%,color-mix(in srgb,#8b5cf6 10%,transparent) 26%,color-mix(in srgb,#8b5cf6 4%,transparent) 52%,transparent 100%),
+  radial-gradient(68% 68% at 62% 40%,rgba(44,143,230,.17) 0%,rgba(44,143,230,.1) 26%,rgba(44,143,230,.04) 52%,transparent 100%),
+  radial-gradient(84% 56% at 50% -6%,color-mix(in srgb,var(--sp-c,#ff8fbf) 18%,transparent) 0%,color-mix(in srgb,var(--sp-c,#ff8fbf) 10%,transparent) 30%,transparent 62%),
+  radial-gradient(130% 130% at 50% 50%,transparent 52%,rgba(22,30,56,.09) 100%),
+  linear-gradient(180deg,#f2f5fb 0%,#eaedf7 52%,#e1e6f2 100%)}
+#splash.collab .ring{width:100px;height:100px;animation-name:spMedL}
+#splash.collab .ring .sp-ai{inset:-7px}
+#splash.collab .ring .sp-ao{inset:-14px}
+#splash.collab .ring.gt{animation-name:spMedR;animation-delay:.05s}
+#splash.collab .ring.gt .sp-ai{border-color:color-mix(in srgb,#7cc8ff 28%,rgba(255,255,255,.1));animation-name:spSpinRev}
+#splash.collab .ring.gt .sp-ai:before{background:conic-gradient(from -25deg,transparent 0deg,color-mix(in srgb,#7cc8ff 90%,#fff) 36deg,#ffffff 52deg,transparent 74deg,transparent 360deg)}
+#splash.collab .ring.gt .sp-ai:after{box-shadow:0 0 8px 1.5px color-mix(in srgb,#7cc8ff 92%,#fff)}
+#splash.collab .ring.gt .sp-ao{border-color:color-mix(in srgb,#7cc8ff 22%,rgba(255,255,255,.08));animation-name:spSpin}
+#splash.collab .ring.gt .sp-ao:before{background:conic-gradient(from 90deg,transparent 0deg,color-mix(in srgb,#7cc8ff 80%,#fff) 24deg,transparent 48deg,transparent 180deg,rgba(255,255,255,.55) 204deg,transparent 228deg,transparent 360deg)}
+#splash.collab.light .ring.gt .sp-ai{border-color:rgba(36,120,204,.38)}
+#splash.collab.light .ring.gt .sp-ai:before{background:conic-gradient(from -25deg,transparent 0deg,#2478cc 38deg,#185199 54deg,transparent 76deg,transparent 360deg)}
+#splash.collab.light .ring.gt .sp-ai:after{background:#2478cc;box-shadow:0 0 8px rgba(36,120,204,.55)}
+#splash.collab.light .ring.gt .sp-ao:before{background:conic-gradient(from 90deg,transparent 0deg,rgba(36,120,204,.68) 26deg,transparent 50deg,transparent 180deg,rgba(20,26,46,.28) 204deg,transparent 228deg,transparent 360deg)}
+#splash.collab .sp-x{position:relative;z-index:2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:color-mix(in srgb,currentColor 78%,transparent);background:rgba(18,20,30,.78);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 20px rgba(0,0,0,.42);animation:spX .54s .16s cubic-bezier(.22,1,.36,1) both}
+#splash.collab.light .sp-x{background:#ffffff;color:#1b2236;border-color:rgba(20,26,46,.16);box-shadow:inset 0 1px 0 #fff,0 8px 18px -4px rgba(20,26,46,.16)}
+#splash.collab .sp-x svg{position:relative;z-index:1;width:15px;height:15px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+#splash.collab .sp-x svg path{stroke-dasharray:16;animation:spDraw .34s .28s cubic-bezier(.22,1,.36,1) both}
+#splash.collab .sp-x svg path:last-child{animation-delay:.38s}
+#splash.collab .sp-xf{position:absolute;inset:-1px;border-radius:50%;pointer-events:none;border:1.5px solid #ffffff;box-shadow:0 0 16px 2px rgba(215,232,255,.72),inset 0 0 8px rgba(255,255,255,.5);opacity:0;animation:spXFlash 2.6s .12s cubic-bezier(.22,1,.36,1) infinite}
+#splash.collab .sp-xw{position:absolute;inset:-2px;border-radius:50%;pointer-events:none;border:1px solid rgba(255,255,255,.65);opacity:0;animation:spXWave 2.6s .12s cubic-bezier(.16,1,.3,1) infinite}
+#splash.collab.light .sp-xf{border-color:#3893dd;box-shadow:0 0 14px 1px rgba(56,147,221,.45)}
+#splash.collab.light .sp-xw{border-color:rgba(56,147,221,.55)}
+#splash.collab b em.spx{font-style:normal;font-weight:300;opacity:.38;margin:0 11px}
+#splash.collab b span{background:linear-gradient(120deg,#eef7ff 15%,#8fd0ff 65%,#b4afff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#splash.collab.light b span{background:linear-gradient(120deg,#1d5ea8 15%,#3893dd 65%,#6d62e6);-webkit-background-clip:text;background-clip:text;color:transparent}
+#splash.collab i.spbar{width:280px}
+#splash.collab i.spbar:after{background:linear-gradient(90deg,transparent,var(--sp-c,#ff8fbf) 32%,#7cc8ff 68%,transparent)}
+#splash.collab.light i.spbar:after{background:linear-gradient(90deg,transparent,var(--sp-cl) 32%,#2478cc 68%,transparent)}
+#splash.collab .lg .p{background:#7cc8ff}
+#splash.collab .lg .s{color:color-mix(in srgb,#7cc8ff 72%,currentColor)}
+#splash.collab.light .lg .p{background:#2478cc}
+#splash.collab.light .lg .s{color:#1f68b5}
+/* Kết màn (Clean Descend): mờ terminal + thanh tiến trình + nhịp tim ECG -> hạ cụm logo xuống chính tâm, giữ 1 nhịp rồi tan vào app */
+#splash.fin .lg,#splash.fin i.spbar{opacity:0;animation:spLogOut .3s cubic-bezier(.32,.72,0,1) both}
+#splash.fin .sp-ecg{opacity:0;animation:spEcgOut .32s cubic-bezier(.32,.72,0,1) both}
+#splash.fin .sp-ecg-glow,#splash.fin .sp-ecg-core,#splash.fin:not(.collab) .ring.ec:after,#splash.fin.collab .sp-xf,#splash.fin.collab .sp-xw{animation:none!important;opacity:0}
+#splash.fin .sp-stage,#splash.fin .sp-tag,#splash.fin b{transform:translate3d(0,82px,0);animation:spDrop .54s .06s cubic-bezier(.22,1,.36,1) both}
+#splash.fin .ring{transition:scale .54s .06s cubic-bezier(.22,1,.36,1);scale:1.04}
+@keyframes spLogOut{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,12px,0)}}
+@keyframes spEcgOut{from{opacity:1;transform:translate3d(-50%,-50%,0) scaleX(1)}to{opacity:0;transform:translate3d(-50%,-50%,0) scaleX(.74)}}
+@keyframes spDrop{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:1;transform:translate3d(0,82px,0)}}
+@keyframes spEcgBr{from{opacity:0;transform:translate3d(-50%,-50%,0) scaleX(.2)}to{opacity:1;transform:translate3d(-50%,-50%,0) scaleX(1)}}
+@keyframes spEcgCore{0%{stroke-dashoffset:26;opacity:0}7%{opacity:1}58%{opacity:1}68%{stroke-dashoffset:-106;opacity:0}100%{stroke-dashoffset:-106;opacity:0}}
+@keyframes spEcgGlow{0%{stroke-dashoffset:26;opacity:0}8%{opacity:.46}56%{opacity:.46}68%{stroke-dashoffset:-106;opacity:0}100%{stroke-dashoffset:-106;opacity:0}}
+@keyframes spEcgMeetCore{0%{stroke-dashoffset:26;opacity:0}7%{opacity:1}52%{stroke-dashoffset:-102;opacity:1}59%{stroke-dashoffset:-108;opacity:0}100%{stroke-dashoffset:-108;opacity:0}}
+@keyframes spEcgMeetGlow{0%{stroke-dashoffset:26;opacity:0}8%{opacity:.48}52%{stroke-dashoffset:-102;opacity:.46}59%{stroke-dashoffset:-108;opacity:0}100%{stroke-dashoffset:-108;opacity:0}}
+@keyframes spSoloEcho{0%,24%{opacity:0;transform:scale(.98)}36%{opacity:.9;transform:scale(1.012)}60%,100%{opacity:0;transform:scale(1.04)}}
+@keyframes spXFlash{0%,38%{opacity:0;transform:scale(.95)}46%{opacity:1;transform:scale(1.06)}66%,100%{opacity:0;transform:scale(1)}}
+@keyframes spXWave{0%,41%{opacity:0;transform:scale(.96)}49%{opacity:.65}80%,100%{opacity:0;transform:scale(1.62)}}
+@keyframes spSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spSpinRev{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+@keyframes spSolo{from{opacity:0;transform:translate3d(0,6px,0) scale(.92)}to{opacity:1;transform:none}}
+@keyframes spMedL{from{opacity:0;transform:translate3d(18px,0,0) scale(.92)}to{opacity:1;transform:none}}
+@keyframes spMedR{from{opacity:0;transform:translate3d(-18px,0,0) scale(.92)}to{opacity:1;transform:none}}
+@keyframes spX{from{opacity:0;transform:scale(.84)}to{opacity:1;transform:none}}
+@keyframes spDraw{from{stroke-dashoffset:16}to{stroke-dashoffset:0}}
+@keyframes spU{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+@keyframes spL{from{transform:translateX(-62%)}to{transform:translateX(152%)}}
+@keyframes spIn{from{opacity:0;transform:translate3d(0,7px,0)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash{transition:opacity .2s,visibility 0s .2s}}
-#splash .lg{width:min(340px,86vw);height:112px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font:12px/18px ui-monospace,"Cascadia Mono",Consolas,"SF Mono",monospace;color:color-mix(in srgb,var(--sp-t,#fff) 62%,transparent);text-align:left}
-#splash .lg>div{display:flex;align-items:baseline;gap:6px;white-space:nowrap;animation:spIn .22s ease-out both}
-#splash .lg .p,#splash .lg .s{color:var(--sp-c,#ff8fbf)}
-#splash .lg .s{font-weight:700}
-#splash .lg .d{flex:1;min-width:12px;border-bottom:1px dotted color-mix(in srgb,var(--sp-t,#fff) 25%,transparent);transform:translateY(-3px)}
-#splash .lg .cur{display:inline-block;width:7px;height:14px;margin-left:14px;background:var(--sp-c,#ff8fbf);animation:spC 1s steps(1) infinite}
-@keyframes spIn{from{opacity:0;transform:translateX(-6px)}}
-@keyframes spC{50%{opacity:0}}
-
-/* Nền màn khởi động: vẫn lấy đúng màu nền người dùng chọn (--sp-bg) nhưng đắp thêm 4 lớp sáng
-   -> tím electro ngay sau logo, accent của theme toả từ mép trên, chút lạnh xanh ở góc dưới,
-   tối dần về bốn góc (chồng vignette) và đẩy dần màu từ trên xuống dưới. */
-html{--sp-vg:radial-gradient(56% 42% at 50% 38%,color-mix(in srgb,#7b4dff 28%,transparent) 0%,transparent 68%),radial-gradient(74% 46% at 50% -10%,color-mix(in srgb,var(--sp-c,#ff8fbf) 20%,transparent) 0%,transparent 60%),radial-gradient(46% 40% at 92% 96%,color-mix(in srgb,#3fd6ff 12%,transparent) 0%,transparent 70%),radial-gradient(130% 130% at 50% 50%,transparent 52%,rgba(0,0,0,.45) 100%),linear-gradient(180deg,color-mix(in srgb,var(--sp-bg,#18121f) 90%,#fff) 0%,var(--sp-bg,#18121f) 40%,color-mix(in srgb,var(--sp-bg,#18121f) 78%,#000) 100%)}
-/* chế độ sáng: script khởi động đặt --vg:none -> nền trắng phẳng, không loang lổ */
-#splash{overflow:hidden;background-image:var(--vg,var(--sp-vg))}
-#splash .sp{position:relative;z-index:1}
 </style>
-<div id="splash"><div class="sp"><div class="ring"><img class="ava" src="img/ava-ec.jpg" alt=""></div><b>Electro Cat</b><i></i><div class="lg" id="splashLog"><div><span class="cur"></span></div></div></div></div>
+<div id="splash"><div class="sp"><div class="sp-stage"><div class="ring ec"><i class="sp-ao" aria-hidden="true"></i><i class="sp-ai" aria-hidden="true"></i><img class="ava" src="img/ava-ec.jpg" alt=""></div></div><b>Electro Cat</b><i class="spbar"></i><div class="lg" id="splashLog"><div><span class="cur"></span></div></div></div></div>
 <script src="js/splash.js"></script>
 <link rel="stylesheet" href="styles/icons.css">
 <link rel="stylesheet" href="styles/main.css">
 <header>
-  <div class="brand"><span class="avfx" id="avfx"><img class="logo" alt="Electro Cat" src="data:image/jpeg;base64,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"><canvas class="fxc" id="fxc" width="84" height="84"></canvas></span><div class="bt"><span>Electro Cat - By pxtk.08</span><a class="dc" href="https://discord.gg/yZXXvqutAS" target="_blank" rel="noopener">https://discord.gg/yZXXvqutAS</a></div><div class="collab" role="group" aria-label="Electro Cat × Gachatool.com"><span class="cx" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span><a class="pav" href="https://gachatool.com" target="_blank" rel="noopener" title="Gachatool.com"><img alt="Gachatool.com" src="img/ava-gt.jpg"></a><div class="pn"><a class="pnm" href="https://gachatool.com" target="_blank" rel="noopener">Gachatool.com</a><a class="dc" href="https://discord.com/invite/jTQUmpgnC8" target="_blank" rel="noopener" aria-label="Discord Gachatool.com" title="Discord Gachatool.com">discord.gg/jTQUmpgnC8</a></div></div></div>
-  <div class="hello"><div class="greet" id="greet" hidden></div><div class="quote" id="quote" hidden></div></div>
+  <div class="brand"><span class="avfx" id="avfx"><img class="logo" alt="Electro Cat" src="data:image/jpeg;base64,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"><canvas class="fxc" id="fxc" width="84" height="84"></canvas></span><div class="bt"><span>Electro Cat - By pxtk.08</span><div class="btlinks"><a class="dc" href="https://discord.gg/yZXXvqutAS" target="_blank" rel="noopener" title="https://discord.gg/yZXXvqutAS">Discord</a><a class="dc web" href="https://pxtk08.github.io/Electro-Cat-Web/" target="_blank" rel="noopener" title="https://pxtk08.github.io/Electro-Cat-Web/">Website</a></div></div><div class="collab" role="group" aria-label="Electro Cat × Gachatool.com"><span class="cx" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span><a class="pav" href="https://gachatool.com" target="_blank" rel="noopener" title="Gachatool.com"><img alt="Gachatool.com" src="img/ava-gt.jpg"></a><div class="pn"><a class="pnm" href="https://gachatool.com" target="_blank" rel="noopener">Gachatool.com</a><a class="dc" href="https://discord.com/invite/jTQUmpgnC8" target="_blank" rel="noopener" aria-label="Discord Gachatool.com" title="Discord Gachatool.com">discord.gg/jTQUmpgnC8</a></div></div></div>
+  <div class="hello" id="hello"><button type="button" class="hl-in" id="helloBtn"><span class="hl-ic" id="helloIc" aria-hidden="true"></span><span class="hl-tx"><span class="hl-top"><span class="greet" id="greet" hidden></span><span class="hl-tm" id="helloTm" aria-hidden="true"></span></span><span class="quote" id="quote" hidden></span></span></button></div>
   <div class="hr"><button class="gear" id="syncBtn" hidden title="sync"><svg class="hic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75v6.75m0 0-3-3m3 3 3-3m-8.25 6a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z"/></svg></button><button class="gear" id="openData" hidden title="data"><svg class="hic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/></svg></button><button class="gear" id="gear" hidden title="uni"><svg class="hic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></button><div class="langs" id="langs"></div></div>
 </header>
 <div class="wrap">
   <aside><button class="sidehead" id="regTitle" data-sc="1" aria-expanded="true"></button><nav id="regs"></nav><div class="sep"></div><button class="sechead unoffbtn" id="unoff" hidden></button></aside>
   <main>
     <div class="titlebar"><h1 id="title"></h1><span class="badge" id="badge"></span></div><p class="sub" id="sub"></p>
-    <div class="tabrow" id="tabrow"><div class="tabs" id="tabs"></div></div>
-    <!-- hai hàng lọc của thế giới GachaTool (bản -> khu -> loại); CSS tự ẩn khi chưa bật collab -->
-    <div class="kfilter area" id="afilter" hidden></div>
-    <div class="kfilter" id="kfilter" hidden></div>
+    <div class="gbox" id="gbox">
+      <div class="tabrow" id="tabrow"><div class="tabs" id="tabs"></div></div>
+      <!-- hai hàng lọc của thế giới GachaTool (bản -> khu -> loại); CSS tự ẩn khi chưa bật collab -->
+      <div class="kfilter area" id="afilter" hidden></div>
+      <div class="kfilter" id="kfilter" hidden></div>
+    </div>
     <div class="tools" id="tools" hidden><div class="sbox"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false"><button id="qx" type="button" hidden>✕</button></div><select id="sortSel" aria-label="Sort"></select></div>
     <div id="list"></div>
   </main>
@@ -76,6 +193,7 @@ html{--sp-vg:radial-gradient(56% 42% at 50% 38%,color-mix(in srgb,#7b4dff 28%,tr
 <script type="text/plain" data-d data-src="js/app.js"></script>
 <script type="text/plain" data-d data-src="js/theme-dicts.js"></script>
 <script type="text/plain" data-d data-src="js/theme.js"></script>
+<script type="text/plain" data-d data-src="js/motion.js"></script>
 <script type="text/plain" data-d data-src="js/effects.js"></script>
 <!-- hướng dẫn lần đầu: nạp cuối cùng vì cần UI, S, lsGet của app.js -->
 <script type="text/plain" data-d data-src="js/tour.js"></script>

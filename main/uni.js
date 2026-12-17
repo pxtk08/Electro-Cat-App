@@ -7,6 +7,7 @@ const { isInside, safeCopy, safeWrite, relPackFile } = require('./fs-utils');
 function registerUniHandlers({
   app,
   dialog,
+  shell,
   ipcMain,
   loadSettings,
   saveSettings,
@@ -109,6 +110,13 @@ function registerUniHandlers({
       else fs.rmSync(lastUse.targetPath, { force: true });
       lastUse = null; return { ok: true };
     } catch (err) { return { error: err.message }; }
+  });
+
+  ipcMain.handle('uni:open', () => {
+    const st = loadSettings();
+    if (!st.uniDir || !dirInfo(st.uniDir).exists) return { error: 'Chưa chọn thư mục uni.' };
+    if (shell && typeof shell.openPath === 'function') shell.openPath(st.uniDir);
+    return { ok: true, dir: st.uniDir };
   });
 
   return { dirInfo, pruneBackups };
