@@ -21,6 +21,8 @@
 const fs = require('fs');
 const path = require('path');
 const { classifyZipName, readZip } = require('./importer');
+const { verifyEntries, sha256 } = require('./verify');
+const { saveManifest } = require('./integrity');
 
 const MAX_ONE = 20 * 1024 * 1024;    // một file .json
 const MAX_TOTAL = 300 * 1024 * 1024; // tổng một gói (chặn zip bomb)
@@ -411,8 +413,36 @@ async function restoreRegions(opts = {}) {
     const sameAs = () => { res.identical++; row.identical++; res.skipped++; row.skipped++; };
     try {
       if (!/\.zip$/i.test(name) || !fs.statSync(p).isFile()) { res.failed.push(name); continue; }
-      const entries = readTreeEntries(p);
+      const rawEntries = readZip(p);
+      const verified = verifyEntries(rawEntries);
+      const collabRegion = verified && verified.manifest.target && verified.manifest.target.collab;
+      if (!collabRegion || !regionIds.includes(collabRegion)) { res.failed.push(name); continue; }
+
+      const entries = [];
+      let total = 0;
+      for (const e of rawEntries) {
+        if (e.isDir) continue;
+        const base = e.name.split('/').filter(Boolean).pop() || '';
+        if (!/\.json$/i.test(base) && !META_RE.test(base)) continue;
+        if (entries.length >= MAX_FILES || total >= MAX_TOTAL) break;
+        let buf;
+        try { buf = e.read(MAX_ONE); } catch { continue; }
+        if (!buf || buf.length > MAX_ONE) continue;
+        total += buf.length;
+        entries.push({ name: e.name.split('/').filter(Boolean).join('/'), data: buf });
+      }
       if (!entries.length) { res.failed.push(name); continue; }
+
+      const gotMap = new Map();
+      let prefixOk = true;
+      for (const e of entries) {
+        if (!e.name.startsWith(collabRegion + '/')) { prefixOk = false; break; }
+        gotMap.set(e.name.slice(collabRegion.length + 1).toLowerCase(), sha256(e.data));
+      }
+      if (!prefixOk || gotMap.size !== verified.manifest.files.length
+        || !verified.manifest.files.every((f) => gotMap.get(f.name.toLowerCase()) === f.sha256)) {
+        res.failed.push(name); continue;
+      }
 
       let wrote = 0;
       const curByRegion = new Map();
@@ -451,6 +481,7 @@ async function restoreRegions(opts = {}) {
       }
       // không ghi gì AND không trùng gì = gói rác toàn bộ -> phải báo thất bại, đừng để updater ghi "đã cài"
       if (!wrote && !row.identical) { res.failed.push(name); continue; }
+      saveManifest(path.join(gRoot, collabRegion), verified.manifestBuf, verified.sigBuf);
       // Chỉ dọn file cũ thuộc gói online khi gói mới đã nạp hợp lệ (tránh xóa nhầm khi zip lỗi)
       for (const [reg, curSet] of curByRegion) {
         const rm = pruneOnlineRegion(gRoot, regionIds, reg, curSet);

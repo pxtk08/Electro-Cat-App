@@ -13,7 +13,7 @@ const { MANIFEST_NAME, SIG_NAME, sha256, verifySigned } = require('./verify');
 
 const MANIFEST_RE = /^_official(?:\.([0-9a-f]{8}))?\.manifest$/;
 const sigNameFor = (manifestName) => manifestName.replace(/\.manifest$/, '.sig');
-const TARGET_KEYS = ['special', 'other', 'region', 'lang', 'kind'];
+const TARGET_KEYS = ['special', 'other', 'region', 'lang', 'kind', 'collab'];
 
 /** target trong manifest có đúng là thư mục này không. expected có dạng {special}|{other}|{region,lang,kind} */
 function targetMatches(t, expected) {
@@ -115,4 +115,34 @@ function pruneStale(dir) {
   }
 }
 
-module.exports = { loadTrusted, scanVerified, readTrusted, saveManifest, pruneStale, targetMatches, MANIFEST_NAME, SIG_NAME };
+/** Danh sách tương đối (<edition>/<kind>/<file> lowercase) của .json đã xác minh trong Data-Collab/<Vùng>. */
+function scanCollabVerified(rDir, region) {
+  const out = new Set();
+  const trusted = loadTrusted(rDir, { collab: region });
+  if (!trusted.manifests.length) return out;
+  for (const [rel, set] of trusted.allowed) {
+    if (!rel.endsWith('.json')) continue;
+    const parts = rel.split('/');
+    if (parts.length !== 3) continue;
+    try {
+      const full = path.join(rDir, ...parts);
+      if (set.has(hashFile(full))) out.add(rel);
+    } catch {}
+  }
+  return out;
+}
+
+/** Đọc một file trong Data-Collab/<Vùng> MỘT LẦN (không cache), chỉ trả Buffer nếu khớp chữ ký + sha256. */
+function readCollabTrusted(rDir, relPath, region) {
+  try {
+    const clean = String(relPath).replace(/\\/g, '/');
+    const parts = clean.split('/');
+    if (parts.length !== 3 || parts.some((p) => !p || p === '.' || p === '..')) return null;
+    const set = loadTrusted(rDir, { collab: region }).allowed.get(clean.toLowerCase());
+    if (!set) return null;
+    const buf = fs.readFileSync(path.join(rDir, ...parts));
+    return set.has(sha256(buf)) ? buf : null;
+  } catch { return null; }
+}
+
+module.exports = { loadTrusted, scanVerified, scanCollabVerified, readTrusted, readCollabTrusted, saveManifest, pruneStale, targetMatches, MANIFEST_NAME, SIG_NAME };

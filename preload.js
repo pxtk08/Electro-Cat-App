@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('api', {
   uniBrowse: () => ipcRenderer.invoke('uni:browse'),
   uniSet: (dir) => ipcRenderer.invoke('uni:set', dir),
   uniUse: (r, l, k, f) => ipcRenderer.invoke('uni:use', r, l, k, f),
+  aaUse: (r, l, k, f, n) => ipcRenderer.invoke('aa:use', r, l, k, f, n),
+  aaBundle: (r, l, k, items, g) => ipcRenderer.invoke('aa:bundle', r, l, k, items, g),
   uniUndo: () => ipcRenderer.invoke('uni:undo'),
   uniOpen: () => ipcRenderer.invoke('uni:open'),
   scan: () => ipcRenderer.invoke('data:scan'),

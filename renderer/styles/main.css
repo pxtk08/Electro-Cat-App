@@ -4794,3 +4794,73 @@ html[data-xo=on] #news .nx{transition:none}
   #news .nf-sig{display:none}
   #news .mact{justify-content:flex-end}
 }
+
+/* Tool switcher dropdown (Unicore / Antiaddict) */
+.toolsw{position:relative;flex:none;display:flex;align-items:center;margin-left:8px}
+.toolsw[hidden]{display:none}
+.toolbtn{
+  display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 8px;border-radius:12px;cursor:pointer;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--card) 92%,rgba(255,255,255,.07)),color-mix(in srgb,var(--panel) 96%,transparent));
+  border:1px solid color-mix(in srgb,var(--text) 14%,transparent);
+  color:var(--text);font:650 13px/1 inherit;font-family:inherit;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.28);
+  transition:border-color .16s var(--ease-out),background-color .16s var(--ease-out),box-shadow .18s var(--ease-out),transform .12s var(--ease-out);
+}
+.toolbtn:hover{border-color:color-mix(in srgb,var(--pink) 52%,var(--line));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 22px rgba(0,0,0,.32)}
+.toolbtn:active{transform:scale(.97)}
+.toolsw.open .toolbtn{border-color:color-mix(in srgb,var(--pink) 68%,var(--line));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 3px color-mix(in srgb,var(--pink) 18%,transparent),0 10px 26px rgba(0,0,0,.36)}
+.toolbtn .t-ic{width:22px;height:22px;border-radius:7px;object-fit:contain;flex:none;display:block}
+.toolbtn .t-ic.uni{background:rgba(255,255,255,.92);padding:2.5px;box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.toolbtn .t-ic.anti{background:#18181b;padding:2.5px;border:1px solid rgba(255,255,255,.16);box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.toolbtn .t-tx{white-space:nowrap}
+.toolbtn .chev{width:13px;height:13px;opacity:.68;transition:transform .18s var(--ease-out)}
+.toolsw.open .toolbtn .chev{transform:rotate(180deg);opacity:1}
+
+.toolpop{
+  position:absolute;top:calc(100% + 9px);left:0;z-index:130;width:274px;padding:0;overflow:hidden;border-radius:16px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--card) 94%,rgba(255,255,255,.08)),color-mix(in srgb,var(--panel) 99%,transparent));
+  border:1px solid color-mix(in srgb,var(--text) 16%,transparent);
+  box-shadow:0 26px 64px rgba(0,0,0,.58),0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.18);
+  transform-origin:top left;
+  animation:ecToolIn .18s var(--ease-out) both;
+}
+.toolpop[hidden]{display:none}
+.toolpop.closing{animation:ecToolOut .135s var(--ease-out) forwards;pointer-events:none}
+@keyframes ecToolIn{from{opacity:0;transform:translate3d(0,-6px,0) scale(.95)}to{opacity:1;transform:none}}
+@keyframes ecToolOut{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,-4px,0) scale(.96)}}
+.toolpop .tp-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 13px 8px;border-bottom:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.toolpop .tp-ttl{font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.toolpop .tp-list{display:flex;flex-direction:column;gap:6px;padding:8px}
+.toolpop button[data-tool]{
+  display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border-radius:12px;cursor:pointer;text-align:left;
+  background:color-mix(in srgb,var(--text) 3.5%,transparent);
+  border:1px solid color-mix(in srgb,var(--text) 8%,transparent);
+  color:var(--text);font-family:inherit;
+  transition:background-color .15s var(--ease-out),border-color .15s var(--ease-out),transform .11s var(--ease-out),box-shadow .15s var(--ease-out);
+}
+.toolpop button[data-tool]:active{transform:scale(.98)}
+.toolpop button[data-tool]:hover{background:color-mix(in srgb,var(--text) 8.5%,transparent);border-color:color-mix(in srgb,var(--pink) 42%,var(--line))}
+.toolpop button[data-tool].on{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--pink) 16%,transparent),color-mix(in srgb,var(--pink) 8%,transparent));
+  border-color:color-mix(in srgb,var(--pink) 68%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px color-mix(in srgb,var(--pink) 24%,transparent);
+}
+.toolpop .tp-logo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;overflow:hidden}
+.toolpop .tp-logo img{width:26px;height:26px;object-fit:contain;display:block}
+.toolpop .tp-logo.uni{background:linear-gradient(180deg,#ffffff,#eaf3ff);border:1px solid rgba(15,82,220,.18);box-shadow:0 3px 10px rgba(0,95,255,.18)}
+.toolpop .tp-logo.anti{background:#151518;border:1px solid rgba(255,255,255,.16);box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.toolpop .tp-logo.anti img{width:24px;height:24px;object-fit:contain}
+.toolpop .tp-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.toolpop .tp-info b{font-size:13.5px;font-weight:680;line-height:1.15;color:var(--text)}
+.toolpop .tp-info small{font-size:11px;font-weight:500;line-height:1.25;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toolpop .tchk{width:15px;height:15px;flex:none;color:var(--pink);opacity:0;transform:scale(.7);transition:opacity .15s var(--ease-out),transform .16s var(--ease-out)}
+.toolpop button[data-tool].on .tchk{opacity:1;transform:none}
+
+html[data-mode=light] .toolbtn{background:linear-gradient(180deg,#ffffff,color-mix(in srgb,var(--panel) 96%,#f3f5fb));border-color:rgba(16,20,34,.14);box-shadow:0 4px 14px rgba(16,20,34,.08),inset 0 1px 0 #fff}
+html[data-mode=light] .toolpop{background:linear-gradient(180deg,#ffffff,color-mix(in srgb,var(--card) 99%,#f7f8fc));border-color:rgba(16,20,34,.12);box-shadow:0 22px 54px rgba(16,20,34,.16),0 4px 14px rgba(16,20,34,.08)}
+html[data-mode=light] .toolpop button[data-tool].on .tchk{color:color-mix(in srgb,var(--pink) 80%,#141722)}
+html[data-xo=on] .toolbtn,html[data-xo=on] .toolpop,html[data-xo=on] .toolpop button[data-tool].on{box-shadow:none}
+html[data-xo=on] .toolpop,html[data-xo=on] .toolpop.closing{animation:none}
+.tools .aabundle{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:var(--rb,12px);font-size:13px;font-weight:650;white-space:nowrap;flex:none}
+.tools .aabundle[hidden]{display:none}
+.tools .aabundle svg{flex:none}

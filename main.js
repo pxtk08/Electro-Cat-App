@@ -1,6 +1,7 @@
-const { app, BrowserWindow, ipcMain, shell, dialog, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, screen, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const { pathToFileURL, fileURLToPath } = require('url');
 const {
   REGION_IDS, LANG_DIRS, REGION_DIRS, KIND_DIRS, SPECIAL_KINDS,
@@ -9,7 +10,7 @@ const {
 const { SPECIAL_ID, OTHER_ID, README_RE, classifyZipName, readZip, extractZip, extractRar } = require('./importer');
 const { needsMigration, markMigrated, resolveZip } = require('./trust');
 const { createUpdater } = require('./updater');
-const { readTrusted, saveManifest } = require('./integrity');
+const { scanCollabVerified, readTrusted, readCollabTrusted, saveManifest } = require('./integrity');
 const { verifyEntries } = require('./verify');
 const { ingestGacha, restoreRegions } = require('./gacha');
 const { isInside, writeInto, listDir, packDirName, relPackFile } = require('./main/fs-utils');
@@ -149,6 +150,7 @@ registerUniHandlers({
   app,
   dialog,
   shell,
+  clipboard,
   ipcMain,
   loadSettings,
   saveSettings,
@@ -157,6 +159,7 @@ registerUniHandlers({
   isGachaPath,
   targetOfPackDir,
   readTrusted,
+  readCollabTrusted,
   getWin: () => win,
 });
 
@@ -374,8 +377,30 @@ ipcMain.handle('data:import', async (_e, region, lang, kind, paths) => {
   finally { closeMigration(); }
 });
 
-ipcMain.handle('gacha:ingest', async (_e, region, paths) => {
-  try { if (localMig) await localMig; return await ingestGacha({ dataDir: DATA_DIR, gachaRoot: GACHA_ROOT, regionIds: REGION_IDS, region, paths }); }
+ipcMain.handle('gacha:ingest', async (_e, _region, paths) => {
+  try {
+    if (localMig) await localMig;
+    const list = Array.isArray(paths) ? paths.map(String) : [];
+    const signedCollab = [], unsigned = [];
+    for (const p of list) {
+      let isSignedCollab = false;
+      try {
+        if (/\.zip$/i.test(p) && fs.statSync(p).isFile()) {
+          const v = verifyEntries(readZip(p));
+          if (v && v.manifest.target && REGION_IDS.includes(v.manifest.target.collab)) isSignedCollab = true;
+        }
+      } catch {}
+      (isSignedCollab ? signedCollab : unsigned).push(p);
+    }
+    const res = signedCollab.length
+      ? await restoreRegions({ gachaRoot: GACHA_ROOT, regionIds: REGION_IDS, paths: signedCollab })
+      : { added: [], updated: [], removed: [], failed: [], zips: [], skipped: 0, identical: 0, rejected: 0 };
+    if (unsigned.length) {
+      const imp = await importWithRar(UNOFFICIAL_ID, '', 'Other', unsigned);
+      res.unofficial = imp;
+    }
+    return res;
+  }
   finally { scanner.resetLastScan(); }
 });
 
@@ -649,8 +674,41 @@ function createWindow() {
   setTimeout(showWin, 3000);
 }
 
-// ===================== Tự tải / cập nhật dữ liệu từ GitHub =====================
-const MANIFEST_URL = 'https://raw.githubusercontent.com/pxtk08/Electro-Cat-App-Data/main/manifest.json';
+// ===================== Tự tải / cập nhật dữ liệu (Cloudflare Gateway hoặc GitHub fallback) =====================
+function loadGatewayConfig() {
+  let cfg = {};
+  try { cfg = require('./gateway-secret.json') || {}; } catch {}
+  const allowEnv = !app.isPackaged;
+  const url = String((allowEnv && process.env.ELECTROCAT_GATEWAY_URL) || cfg.url || '').trim().replace(/\/+$/, '');
+  const secret = String((allowEnv && process.env.ELECTROCAT_APP_SECRET) || cfg.secret || '').trim();
+  try {
+    if (url && secret && /^https:\/\//i.test(url)) return { url, origin: new URL(url).origin, secret };
+  } catch {}
+  return null;
+}
+const GATEWAY = loadGatewayConfig();
+let gwClockOffsetSec = 0;
+function syncGatewayClock(dateHdr) {
+  const ms = dateHdr ? Date.parse(dateHdr) : NaN;
+  if (!Number.isFinite(ms)) return false;
+  const next = Math.round((ms - Date.now()) / 1000);
+  if (Math.abs(next - gwClockOffsetSec) < 30) return false;
+  gwClockOffsetSec = next;
+  return true;
+}
+function gatewayHeaders(targetUrl) {
+  if (!GATEWAY) return null;
+  let u; try { u = new URL(targetUrl); } catch { return null; }
+  if (u.origin !== GATEWAY.origin || !u.pathname.startsWith('/app/')) return null;
+  let canonical;
+  try { canonical = u.pathname.slice(5).split('/').map(decodeURIComponent).join('/'); } catch { return null; }
+  const ts = String(Math.floor(Date.now() / 1000) + gwClockOffsetSec);
+  const sig = crypto.createHmac('sha256', GATEWAY.secret).update(`${ts}:${canonical}`).digest('hex');
+  return { 'X-EC-Ts': ts, 'X-EC-Sig': sig, 'X-EC-Ver': app.getVersion() };
+}
+const MANIFEST_URL = GATEWAY
+  ? GATEWAY.url + '/app/manifest.json'
+  : 'https://raw.githubusercontent.com/pxtk08/Electro-Cat-App-Data/main/manifest.json';
 const SYNC_LANGS = new Set(['vi', 'en', 'ru', 'pt', 'zh', 'ja']);
 const readSyncConfig = () => {
   const st = loadSettings();
@@ -659,6 +717,8 @@ const readSyncConfig = () => {
 
 const updater = createUpdater({
   manifestUrl: MANIFEST_URL,
+  getHeaders: gatewayHeaders,
+  onClockSkew: syncGatewayClock,
   stateFile: STATE_FILE,
   tmpDir: path.join(app.getPath('temp'), 'electrocat-dl'),
   importPaths: (paths) => importPaths(null, null, null, paths, { officialOnly: true }),
@@ -674,25 +734,18 @@ const updater = createUpdater({
   onEvent: (ev) => { if (ev && ev.phase === 'done') closeMigration(); if (win && !win.isDestroyed()) win.webContents.send('sync:event', ev); }
 });
 
-const COLLAB_MANIFEST_URL = process.env.ELECTROCAT_COLLAB_MANIFEST
-  || 'https://raw.githubusercontent.com/pxtk08/Electro-Cat-App-Data/main/Collab/manifest.json';
+const COLLAB_MANIFEST_URL = (!app.isPackaged && process.env.ELECTROCAT_COLLAB_MANIFEST)
+  || (GATEWAY ? GATEWAY.url + '/app/Collab/manifest.json' : 'https://raw.githubusercontent.com/pxtk08/Electro-Cat-App-Data/main/Collab/manifest.json');
 
 function collabRegionHasData(region) {
   if (!REGION_IDS.includes(String(region))) return false;
-  const stack = [path.join(GACHA_ROOT, String(region))];
-  while (stack.length) {
-    const d = stack.pop();
-    let es; try { es = fs.readdirSync(d, { withFileTypes: true }); } catch { continue; }
-    for (const e of es) {
-      if (e.isDirectory()) stack.push(path.join(d, e.name));
-      else if (e.isFile() && /\.json$/i.test(e.name)) return true;
-    }
-  }
-  return false;
+  return scanCollabVerified(path.join(GACHA_ROOT, String(region)), String(region)).size > 0;
 }
 
 const collabUpdater = createUpdater({
   manifestUrl: COLLAB_MANIFEST_URL,
+  getHeaders: gatewayHeaders,
+  onClockSkew: syncGatewayClock,
   stateFile: path.join(app.getPath('userData'), 'installed-collab.json'),
   tmpDir: path.join(app.getPath('temp'), 'electrocat-collab-dl'),
   importPaths: (paths) => restoreRegions({ gachaRoot: GACHA_ROOT, regionIds: REGION_IDS, paths }),

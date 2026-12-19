@@ -5,7 +5,10 @@
   "scripts": {
     "start": "electron .",
     "test": "node test-local-subdir.js && node test-refactor.js",
+    "check-gateway": "node -e \"const g=require('./gateway-secret.json');if(!/^https:\\/\\/.+/.test(g.url||'')||!/^[0-9a-f]{64}$/i.test(g.secret||'')){console.error('Missing valid gateway-secret.json');process.exit(1)}\"",
+    "predist": "npm run check-gateway",
     "dist": "electron-builder",
+    "prerelease": "npm run check-gateway",
     "release": "electron-builder --publish always",
     "keygen": "node sign-pack.js keygen",
     "sign": "node sign-pack.js sign",
@@ -33,6 +36,7 @@
       "!.impeccable/**",
       "!Screenshot *.png",
       "!keys/**",
+      "!gateway-secret.example.json",
       "!sign-pack.js",
       "!release-tool.*",
       "!test-*.js",

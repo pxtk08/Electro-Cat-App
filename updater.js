@@ -19,7 +19,7 @@ const CONCURRENCY = 6;               // tải song song tối đa 6 file cùng l
  * classify    : dò đích từ TÊN FILE. Mặc định classifyZipName (pack Electro Cat); luồng collab
  *               truyền hàm riêng vì tên zip của nó là tên vùng, không theo quy ước đặt tên pack.
  */
-function createUpdater({ manifestUrl, stateFile, tmpDir, importPaths, onEvent = () => {}, hasData = () => true, beforeCheck = () => {}, classify = classifyZipName, getAutoOpts = () => ({}), stallTimeoutMs = 30000 }) {
+function createUpdater({ manifestUrl, stateFile, tmpDir, importPaths, onEvent = () => {}, hasData = () => true, beforeCheck = () => {}, classify = classifyZipName, getAutoOpts = () => ({}), getHeaders = null, onClockSkew = null, stallTimeoutMs = 30000 }) {
   let busy = false;
 
   const loadState = () => { try { return JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { return {}; } };
@@ -38,8 +38,16 @@ function createUpdater({ manifestUrl, stateFile, tmpDir, importPaths, onEvent = 
     }
     const t = setTimeout(() => ctl.abort(new Error('Quá thời gian kết nối')), TIMEOUT_MS);
     try {
-      const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+      const headers = typeof getHeaders === 'function' ? (getHeaders(url) || undefined) : undefined;
+      const r = await fetch(url, { signal: ctl.signal, cache: 'no-store', headers, ...(headers ? { redirect: 'error' } : {}) });
       if (r.url && !/^https:\/\//i.test(r.url)) throw new Error('Chỉ chấp nhận link https');
+      if (r.status === 403 && !opts._skewRetried && typeof onClockSkew === 'function') {
+        const srvDate = r.headers && typeof r.headers.get === 'function' ? r.headers.get('date') : null;
+        if (onClockSkew(srvDate)) {
+          clearTimeout(t);
+          return http(url, { ...opts, _skewRetried: true });
+        }
+      }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r;
     } catch (e) {

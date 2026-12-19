@@ -1,7 +1,7 @@
 // verify.js - kiểm tra chữ ký Ed25519 của gói dữ liệu chính thức (không phụ thuộc electron, dùng chung với sign-pack.js)
 const crypto = require('crypto');
 const path = require('path');
-const { KINDS, REGION_ONLY_KINDS, NAME_RE, UNOFFICIAL_ID } = require('./regions');
+const { KINDS, REGION_IDS, REGION_ONLY_KINDS, NAME_RE, UNOFFICIAL_ID } = require('./regions');
 
 // Tên 2 file nằm trong zip và trong thư mục dữ liệu. Đuôi KHÔNG phải .json nên app bản cũ bỏ qua, không nhập nhầm thành waypoint
 const MANIFEST_NAME = '_official.manifest';
@@ -22,13 +22,22 @@ function publicKey() {
 function validManifest(m) {
   if (!m || m.v !== 1 || !m.target || !Array.isArray(m.files) || !m.files.length) return false;
   const t = m.target;
+  const isCollab = !!(t.collab && !t.special && !t.other && !t.region && !t.lang && !t.kind);
   const okTarget = (t.special === 'tele' || t.special === 'oculi')
     || (t.other && NAME_RE.test(String(t.other)))  // Mục Other: mora, material, ...
+    || (isCollab && REGION_IDS.includes(String(t.collab)))
     || (NAME_RE.test(String(t.region)) && t.region !== UNOFFICIAL_ID && t.region !== 'TeleportOculi' && t.region !== 'Other'
       && /^[a-z]{2}$/.test(String(t.lang)) && (KINDS.includes(t.kind) || REGION_ONLY_KINDS[t.kind] === t.region));
   if (!okTarget) return false;
-  return m.files.every((f) => f && typeof f.name === 'string' && f.name && f.name === path.basename(f.name)
-    && !/[\\/]/.test(f.name) && /^[0-9a-f]{64}$/.test(String(f.sha256)));
+  return m.files.every((f) => {
+    if (!f || typeof f.name !== 'string' || !f.name || !/^[0-9a-f]{64}$/.test(String(f.sha256))) return false;
+    if (/[\\]/.test(f.name) || f.name.startsWith('/') || f.name.endsWith('/')) return false;
+    if (isCollab) {
+      const segs = f.name.split('/');
+      return segs.length === 3 && segs.every((s) => s && s !== '.' && s !== '..');
+    }
+    return f.name === path.basename(f.name) && !f.name.includes('/');
+  });
 }
 
 /** Kiểm tra chữ ký của manifest. Trả về manifest đã phân tích, hoặc null nếu chữ ký sai / không có khóa / manifest hỏng */

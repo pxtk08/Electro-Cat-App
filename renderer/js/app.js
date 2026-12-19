@@ -6,13 +6,49 @@ let FAV = new Set(lsArr("ecFav")), USEDS = lsArr("ecUsed");
 const favSort = a => FAV.size ? a.map((f,i)=>[f,i]).sort((x,y)=>((FAV.has(y[0].key)?1:0)-(FAV.has(x[0].key)?1:0))||(x[1]-y[1])).map(x=>x[0]) : a;
 const isUsed = f => !!f.key && USEDS.length>0 && USEDS[USEDS.length-1]===f.key;
 /* Tìm kiếm + sắp xếp danh sách */
-let Q="", SORT=lsGet("ecSort","def"), CURALL=[];
+const TOOL_L = {
+  vi: { hd: "CÔNG CỤ", uniSub: "waypoints.json · Ghi đè nhanh", antiSub: "Thư mục split · Copy đường dẫn", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (copy đường dẫn thư mục)", bundle: "Gộp bộ", bundleTip: "Gộp {n} bộ đang hiện vào 1 thư mục cho Antiaddict", bundled: "Gộp {s} bộ ({c} {p})", skipped: " (bỏ qua {k})" },
+  en: { hd: "TOOL", uniSub: "waypoints.json · Quick overwrite", antiSub: "Split folder · Copy path", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (copy folder path)", bundle: "Bundle", bundleTip: "Bundle {n} visible packs into 1 folder for Antiaddict", bundled: "Bundled {s} packs ({c} {p})", skipped: " (skipped {k})" },
+  ru: { hd: "ИНСТРУМЕНТ", uniSub: "waypoints.json · Быстрая перезапись", antiSub: "Папка split · Копировать путь", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (копировать путь к папке)", bundle: "Объединить", bundleTip: "Объединить {n} наборов в 1 папку для Antiaddict", bundled: "Объединено {s} наборов ({c} {p})", skipped: " (пропущено {k})" },
+  pt: { hd: "FERRAMENTA", uniSub: "waypoints.json · Substituição rápida", antiSub: "Pasta split · Copiar caminho", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (copiar caminho da pasta)", bundle: "Agrupar", bundleTip: "Agrupar {n} pacotes visíveis em 1 pasta para Antiaddict", bundled: "{s} pacotes agrupados ({c} {p})", skipped: " ({k} ignorados)" },
+  zh: { hd: "工具", uniSub: "waypoints.json · 快速覆盖", antiSub: "拆分文件夹 · 复制路径", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (复制文件夹路径)", bundle: "打包", bundleTip: "将当前显示的 {n} 个包合并为 1 个文件夹（Antiaddict）", bundled: "已合并 {s} 个包（{c} {p}）", skipped: "（跳过 {k} 个）" },
+  ja: { hd: "ツール", uniSub: "waypoints.json · 高速上書き", antiSub: "分割フォルダ · パスをコピー", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (フォルダパスをコピー)", bundle: "まとめる", bundleTip: "表示中の {n} 件を Antiaddict 用に 1 フォルダへまとめる", bundled: "{s} 件をまとめました ({c} {p})", skipped: "（{k} 件スキップ）" },
+};
+const toolL = () => TOOL_L[S.lang] || TOOL_L.vi;
+const TOOL_META = {
+  uni: { name: "Unicore", icon: "img/tool-uni.png", cls: "uni", noteKey: "uniNote", subKey: "uniSub" },
+  anti: { name: "Antiaddict", icon: "img/tool-anti.png", cls: "anti", noteKey: "antiNote", subKey: "antiSub" },
+};
+let Q="", SORT=lsGet("ecSort","def"), TOOL=lsGet("ecTool","uni")==="anti"?"anti":"uni", CURALL=[];
+function closeToolPop(){
+  const w=$("toolSw"), p=$("toolPop"), b=$("toolBtn");
+  if(w) w.classList.remove("open");
+  if(b) b.setAttribute("aria-expanded","false");
+  if(p && !p.hidden) ecClose(p);
+}
+function syncToolSw(){
+  const w=$("toolSw"), ic=$("toolIc"), tx=$("toolTx"), b=$("toolBtn"), p=$("toolPop"); if(!w) return;
+  const L=toolL(), m=TOOL_META[TOOL]||TOOL_META.uni;
+  w.hidden=!API;
+  if(ic){ ic.src=m.icon; ic.className="t-ic "+m.cls; }
+  if(tx) tx.textContent=m.name;
+  if(b) b.title=L[m.noteKey];
+  if(p) p.setAttribute("aria-label", L.hd);
+  const ttl=w.querySelector(".tp-ttl"); if(ttl) ttl.textContent=L.hd;
+  w.querySelectorAll("button[data-tool]").forEach(x=>{
+    const tm=TOOL_META[x.dataset.tool];
+    const on=x.dataset.tool===TOOL;
+    x.classList.toggle("on",on);
+    x.setAttribute("aria-selected",on?"true":"false");
+    const sm=x.querySelector(".tp-info small"); if(sm && tm) sm.textContent=L[tm.subKey];
+  });
+}
 const normQ = s => String(s==null?"":s).normalize("NFD").replace(/\p{M}/gu,"").replace(/đ/g,"d").toLowerCase();
 const filterItems = a => { const q=normQ(Q.trim()); return q ? a.filter(f=>normQ((f.name||"")+" "+(f.file||"")).includes(q)) : a; };
 const sortItems = a => { let r=a.slice(); if(SORT==="name") r.sort((x,y)=>String(x.name||x.file).localeCompare(String(y.name||y.file),undefined,{numeric:true,sensitivity:"base"})); else if(SORT==="recent"){ const pos=f=>f.key?USEDS.lastIndexOf(f.key):-1; r=r.map((f,i)=>[f,i]).sort((x,y)=>(pos(y[0])-pos(x[0]))||(x[1]-y[1])).map(z=>z[0]); } return favSort(r); };
 const TL={vi:{q:"Tìm file…  ( / )",sd:"Mặc định",sn:"Theo tên A→Z",sr:"Dùng gần đây",nm:"Không có file nào khớp",nh:"Thử từ khóa khác hoặc xóa ô tìm.",xo:"Kết quả ở mục khác"},en:{q:"Search files…  ( / )",sd:"Default",sn:"Name A→Z",sr:"Recently used",nm:"No matching files",nh:"Try another keyword or clear the search.",xo:"Results in other sections"},ru:{q:"Поиск файлов…  ( / )",sd:"По умолчанию",sn:"По имени А→Я",sr:"Недавно использованные",nm:"Ничего не найдено",nh:"Попробуйте другой запрос или очистите поиск.",xo:"Результаты в других разделах"},pt:{q:"Buscar arquivos…  ( / )",sd:"Padrão",sn:"Nome A→Z",sr:"Usados recentemente",nm:"Nenhum arquivo encontrado",nh:"Tente outra palavra ou limpe a busca.",xo:"Resultados em outras seções"},zh:{q:"搜索文件…  ( / )",sd:"默认",sn:"名称 A→Z",sr:"最近使用",nm:"没有匹配的文件",nh:"请尝试其他关键词或清空搜索。",xo:"其他分类中有结果"},ja:{q:"ファイルを検索…  ( / )",sd:"デフォルト",sn:"名前順 A→Z",sr:"最近使用",nm:"一致するファイルがありません",nh:"別のキーワードを試すか検索をクリアしてください。",xo:"他のセクションに結果があります"}};
 const noMatchHtml = t => { const T=TL[S.lang]||TL.vi; return `<div class="empty"><div class="eico"><span class="tico"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></span></div><div class="et">${T.nm}</div><div class="eh">${T.nh}</div></div>`; };
-function syncTools(n){ const box=document.getElementById("tools"); if(!box) return; const T=TL[S.lang]||TL.vi; box.hidden = !(n>0); const q=document.getElementById("q"), sel=document.getElementById("sortSel"), x=document.getElementById("qx"); q.placeholder=T.q; const h=[["def",T.sd],["name",T.sn],["recent",T.sr]].map(([k,l])=>`<option value="${k}">${l}</option>`).join(""); if(sel._h!==h){ sel._h=h; sel.innerHTML=h; } sel.value=SORT; x.hidden=!Q; }
+function syncTools(n){ const box=document.getElementById("tools"); if(!box) return; const T=TL[S.lang]||TL.vi, L=toolL(); box.hidden = !(n>0); const q=document.getElementById("q"), sel=document.getElementById("sortSel"), x=document.getElementById("qx"), ab=document.getElementById("aaBundle"); q.placeholder=T.q; const h=[["def",T.sd],["name",T.sn],["recent",T.sr]].map(([k,l])=>`<option value="${k}">${l}</option>`).join(""); if(sel._h!==h){ sel._h=h; sel.innerHTML=h; } sel.value=SORT; x.hidden=!Q; if(ab){ const cnt=API&&TOOL==="anti"?CUR.filter(f=>f.points!=null).length:0; ab.hidden=!cnt; if(cnt){ ab.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/></svg><span>${esc(L.bundle)} (${cnt})</span>`; ab.title=L.bundleTip.replace("{n}",cnt); } } }
 const STAR = on => `<svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="${on?"currentColor":"none"}" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"/></svg>`;
 const emptyHtml = (t, withSync) => {
   const r=S.region, ic = isSpecial(r) ? `<span class="tico">${COMPASS}</span>` : isUnofficial(r) ? `<span class="tico">${FOLDERPLUS}</span>` : isOther(r) ? `<span class="tico">${PACKAGE_ICON}</span>` : `<i class="rico" data-r="${ricoOf(r)}"></i>`;
@@ -400,6 +436,7 @@ function render(tabOnly){
   if(!tabOnly){
     const T={vi:["Tải / cập nhật dữ liệu","Mở thư mục dữ liệu","Cài đặt thư mục game"],en:["Download / update data","Open data folder","Game folder settings"],ru:["Загрузить / обновить данные","Открыть папку данных","Настройки папки игры"],pt:["Baixar / atualizar dados","Abrir pasta de dados","Configurar pasta do jogo"],zh:["下载 / 更新数据","打开数据文件夹","游戏文件夹设置"],ja:["データのダウンロード / 更新","データフォルダを開く","ゲームフォルダ設定"]}[S.lang];
     $("syncBtn").title=T[0]; $("openData").title=T[1]; $("gear").title=T[2];
+    syncToolSw();
     /* Bật collab: công tắc nguồn dữ liệu GachaTool | ElectroCat chiếm chỗ nút ngôn ngữ. Ở nguồn Electro
        Cat, nút đổi thứ tiếng vẫn còn nhưng gọn lại thành icon + mã (ai cũng giữ được quyền đổi tiếng). */
     const OPEN = $("langs").classList.contains("open");
@@ -611,8 +648,33 @@ function renderModal(){
     +`<button type="button" class="unibrowse${SETUP.cands.length?"":" only"}" data-browse="1">${UNI_ADD}<span>${t.browse}</span></button></div>`
     +`<div class="mact"><button class="btn" data-mclose="1">${t.later}</button><button class="btn pri" data-msave="1" ${c?"":"disabled"}>${t.save}</button></div>`;
 }
+function useBundle(){
+  const list = CUR.filter(f => f.points != null).map(f => ({ file: f.file, label: f.name || f.file }));
+  if(!list.length) return;
+  const q = Q.trim();
+  const group = `${rname()} - ${kindText(S.region, S.kind)}${q ? ` (${q})` : ""}`;
+  API.aaBundle(S.region, DKEY(), S.kind, list, group).then(r => {
+    if(r.error){ toastErr(r.error); return; }
+    const L = toolL();
+    const skipTxt = r.skipped ? L.skipped.replace("{k}", r.skipped) : "";
+    const msg = L.bundled.replace("{s}", r.sets).replace("{c}", r.count).replace("{p}", UI[S.lang].pts) + skipTxt;
+    toast(`${msg} → Antiaddict\n${r.dir}`, false, "ok");
+  });
+}
 function useFile(i){
   const f=CUR[i]; if(!f) return;
+  if(TOOL==="anti"){
+    API.aaUse(S.region,DKEY(),S.kind,f.file,f.name).then(r=>{
+      if(r.error){ toastErr(r.error); return; }
+      if(f.key){ USEDS.push(f.key); USEDS=USEDS.slice(-20); lsSet("ecUsed",USEDS); render(); }
+      if(window.ecMotion && window.ecMotion.pulseRow){
+        const L=$("list"), row=L && (L.querySelector(".row.inuse") || (!f.key && L.querySelector(`button[data-use="${i}"]`)?.closest(".row")));
+        if(row) window.ecMotion.pulseRow(row);
+      }
+      toast(`${f.name} (${r.count} ${UI[S.lang].pts}) → Antiaddict\n${r.dir}`, false, "ok");
+    });
+    return;
+  }
   if(!UNI.exists){ openSetup(); return; }
   API.uniUse(S.region,DKEY(),S.kind,f.file).then(r=>{
     if(r.error){ toastErr(r.error); return; }
@@ -1533,6 +1595,20 @@ function uiClick(b){
   if(d.rnreset){ saveRename(""); return true; }
   if(d.del!==undefined){ const f=CUR[+d.del]; if(f) doDelete(S.kind,[f.file],t.confirmOne.replace("{n}",f.name)); return true; }
   if(d.delall){ const fs_=(CURALL.length?CURALL:CUR).map(f=>f.file); doDelete(S.kind,fs_,t.confirmAll.replace("{c}",fs_.length)); return true; }
+  if(b.id==="toolBtn"){
+    const w=$("toolSw"), p=$("toolPop"), open=w && !w.classList.contains("open");
+    if(!open){ closeToolPop(); return true; }
+    const lw=$("langs"), lp=$("langPop"); if(lw) lw.classList.remove("open"); if(lp && !lp.hidden) ecClose(lp);
+    w.classList.add("open"); b.setAttribute("aria-expanded","true"); ecOpen(p);
+    return true;
+  }
+  if(d.tool!==undefined){
+    const nt=d.tool==="anti"?"anti":"uni";
+    closeToolPop();
+    if(nt!==TOOL){ TOOL=nt; lsSet("ecTool",TOOL); syncToolSw(); render(); toast(toolL()[TOOL_META[TOOL].noteKey],false,"info"); }
+    return true;
+  }
+  if(b.id==="aaBundle"){ useBundle(); return true; }
   if(d.use!==undefined){ useFile(+d.use); return true; }
   if(b.id==="gear"){ openSetup(); return true; }
   if(b.id==="openData"){ API.openData(ISGR(S.region)); return true; }   // đang ở nguồn nào thì mở đúng gốc thư mục của nguồn ấy
@@ -1545,6 +1621,7 @@ function uiClick(b){
 }
 document.addEventListener("click",e=>{
   if(S.pickOpen && !e.target.closest(".picker")){ S.pickOpen=false; render(); }   // bấm ra ngoài thì đóng bảng chọn
+  const tw=$("toolSw"); if(tw && tw.classList.contains("open") && !e.target.closest("#toolSw")) closeToolPop();
   const b = e.target.closest("button"); if(!b) return;
   if(b.dataset.xgo){ const [xr,xk]=b.dataset.xgo.split("|");
     /* GachaTool: một "loại" nằm dưới một "bản" cụ thể -> phải kiểm theo đúng bản sẽ mở (gEdOf),
@@ -1695,26 +1772,25 @@ function swapRender(side){
 function gachaIngest(paths){
   return API.importGacha(S.region, paths).then(r=>{
     if(r.error){ toastErr(r.error); return r; }
-    const t=UI[S.lang], cut=(arr,n)=>arr.slice(0,n).join(", ")+(arr.length>n?` +${arr.length-n}`:"");
-    const rows=(r.packs||[]).map(p=>({ t:String(p.zip||"").replace(/\.(zip|rar)$/i,""),
-      s:[regionName(p.region), cut(p.editions||[],2), cut((p.kinds||[]).map(k=>kindText("",k)),2)].filter(Boolean).join(" › "),
-      n:[p.added?"+"+p.added:"", p.updated?"↻"+p.updated:""].filter(Boolean).join(" ") }));
-    const fails=(r.failed||[]).map(f=>`⚠ ${f.name}: ${(t.gErr||{})[f.code]||f.code}`);
+    const t=UI[S.lang];
+    const rows=(r.zips||[]).map(z=>({ t:String(z.zip||"").replace(/\.zip$/i,""),
+      s:regionName(z.region),
+      n:[z.added?"+"+z.added:"", z.updated?"↻"+z.updated:"", z.identical?"✓"+z.identical:""].filter(Boolean).join(" ") }));
     const m=[];
+    const fails=(r.failed||[]).map(f=>`⚠ ${typeof f==="string"?f:`${f.name}: ${(t.gErr||{})[f.code]||f.code}`}`);
     fails.slice(0,3).forEach(x=>m.push(x)); if(fails.length>3) m.push(`⚠ +${fails.length-3}`);
-    if(r.skipped) m.push(`${t.gachaSkip}: ${r.skipped}`);
-    // nhảy tới gói ghi được nhiều file nhất để người dùng thấy ngay kết quả
-    const top=(r.packs||[]).slice().sort((a,b)=>(b.added+b.updated)-(a.added+a.updated))[0];
-    toast({title:`${t.gachaImp}: ${r.added+r.updated}`, rows, detail:m.join("\n"), compact:true}, false, rows.length?"ok":undefined);
+    const u=r.unofficial;
+    if(u){
+      const uc=(u.added?u.added.length:0)+(u.updated?u.updated.length:0)+(u.zips?u.zips.length:0);
+      if(uc) m.push(`↗ ${uc} ${t.redirected}`);
+      if(u.failed&&u.failed.length) m.push(`⚠ ${u.failed.length} ${t.failed}`);
+    }
+    const addedCount=Array.isArray(r.added)?r.added.length:(r.added||0);
+    const updatedCount=Array.isArray(r.updated)?r.updated.length:(r.updated||0);
+    const top=(r.zips||[]).slice().sort((a,b)=>(b.added+b.updated)-(a.added+a.updated))[0];
+    toast({title:`${t.gachaImp}: ${addedCount+updatedCount}`, rows, detail:m.join("\n"), compact:true}, false, rows.length?"ok":undefined);
     reload().then(()=>{
-      if(top && top.region && gRegions().includes(top.region)){
-        S.region=top.region; syncEd();
-        const eds=gEditions(top.region);
-        const ed=(top.editions||[]).find(e=>eds.includes(e)); if(ed) S.ed=ed;
-        const ks=gKinds(top.region);   // tinh SAU khi đã chọn xong "bản": mỗi bản có bộ loại riêng
-        const kd=(top.kinds||[]).find(k=>ks.includes(k)); if(kd) S.kind=kd;
-        S.area="";
-      }
+      if(top && top.region && gRegions().includes(top.region)){ S.region=top.region; syncEd(); S.area=""; }
       render();
     });
     return r;
@@ -1764,6 +1840,7 @@ if(API){
     });
   });
   document.addEventListener("keydown",e=>{
+    if(e.key==="Escape" && $("toolSw") && $("toolSw").classList.contains("open")){ closeToolPop(); return; }
     if(e.key==="Escape" && S.pickOpen){ S.pickOpen=false; render(); return; }
     // màn tải file không còn là .modal nữa -> Escape đóng bảng chọn vùng nhanh trước, rồi mới đóng màn tải
     if(e.key==="Escape" && syncOpen()){ if(SY.isRailOpen && SY.isRailOpen()){ SY.closeRail(false, true); return; } closeSync(); return; }
@@ -1828,7 +1905,8 @@ if(API){
     }
   });
   if(API.onAppUpdate){ API.onAppUpdate(auEvent); API.appUpdateState().then(auEvent); }
-  $("gear").hidden=false; API.uniGet().then(u=>{ UNI=u; if(!u.exists) openSetup(); }); }
+  syncToolSw();
+  $("gear").hidden=false; API.uniGet().then(u=>{ UNI=u; if(!u.exists && TOOL!=="anti") openSetup(); }); }
 render();
 if(window.splashLog){ if(!API) splashLog("launcher api","n/a"); splashLog("build ui"); }
 if(!API && window.splashHide) splashHide();
@@ -1838,7 +1916,7 @@ document.addEventListener("keydown",e=>{
   if(e.defaultPrevented || (e.key!=="ArrowUp" && e.key!=="ArrowDown") || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
   const t=e.target;
   if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||""))) return;   // đang gõ / kéo thanh trượt / chọn trong danh sách
-  if(document.querySelector(".modal:not([hidden]),#syncView:not([hidden]),#ecPick:not([hidden]),#themePanel:not([hidden]),#langPop:not([hidden]),.ddp") || document.getElementById("splash") || S.pickOpen || S.regsBusy) return;
+  if(document.querySelector(".modal:not([hidden]),#syncView:not([hidden]),#ecPick:not([hidden]),#themePanel:not([hidden]),#langPop:not([hidden]),#toolPop:not([hidden]),.ddp") || document.getElementById("splash") || S.pickOpen || S.regsBusy) return;
   const list=[...document.querySelectorAll("#regs .reg"), $("unoff")].filter(b=>b && !b.hidden && b.offsetParent);
   if(list.length<2 || (S.regsCollapsed && !window.matchMedia("(max-width:760px)").matches)) return;   // danh sách đang thu gọn thì để phím cuộn trang như cũ
   e.preventDefault();
@@ -1859,7 +1937,7 @@ document.addEventListener("keydown",e=>{
   if(e.defaultPrevented || (e.key!=="ArrowLeft" && e.key!=="ArrowRight") || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
   const t=e.target;
   if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||""))) return;
-  if(document.querySelector(".modal:not([hidden]),#syncView:not([hidden]),#ecPick:not([hidden]),#themePanel:not([hidden]),#langPop:not([hidden]),.ddp") || document.getElementById("splash") || S.pickOpen) return;
+  if(document.querySelector(".modal:not([hidden]),#syncView:not([hidden]),#ecPick:not([hidden]),#themePanel:not([hidden]),#langPop:not([hidden]),#toolPop:not([hidden]),.ddp") || document.getElementById("splash") || S.pickOpen) return;
   const gm=ISGR(S.region), list=[...document.querySelectorAll(gm ? "#kfilter button[data-k]" : "#tabs > button[data-k]")];
   if(list.length<2) return;
   e.preventDefault();

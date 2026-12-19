@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { REGION_IDS, LANG_DIRS, kindsForRegion, UNOFFICIAL_ID, NAME_RE } = require('../regions');
 const { OTHER_ID, OTHER_KINDS, README_RE } = require('../importer');
-const { scanVerified } = require('../integrity');
+const { scanVerified, scanCollabVerified } = require('../integrity');
 const { safeWrite, listDir, packDirName } = require('./fs-utils');
 
 // Tên hiển thị gợi ý (lấy từ tên thư mục trong zip khi zip chỉ có 1 waypoint tên chung): lưu cạnh dữ liệu trong _titles.meta = { "file.json": "tên" }.
@@ -282,6 +282,7 @@ function createScanner({
     for (const rd of listDir(gachaRoot)) {
       if (!rd.isDirectory() || !NAME_RE.test(rd.name)) continue;
       const rDir = path.join(gachaRoot, rd.name);
+      const collabTrusted = scanCollabVerified(rDir, rd.name);
       gFiles[rd.name] = {};
       for (const ed of listDir(rDir)) {
         if (!ed.isDirectory() || !safeSeg(ed.name)) continue;
@@ -291,7 +292,8 @@ function createScanner({
           if (!kd.isDirectory() || !GACHA_KIND_RE.test(kd.name)) continue;
           await slice();
           const kdir = path.join(eDir, kd.name);
-          gFiles[rd.name][ed.name][kd.name] = await scanKind(kdir, true, slice);
+          const allRows = await scanKind(kdir, true, slice);
+          gFiles[rd.name][ed.name][kd.name] = allRows.filter((r) => collabTrusted.has(`${ed.name}/${kd.name}/${r.file}`.toLowerCase()));
           const rm = findReadme(kdir); if (rm) gReadmes[`${rd.name}|${ed.name}|${kd.name}`] = rm;
         }
       }
