@@ -45,6 +45,8 @@ const KIND_DIRS = {
 // Mục đặc biệt, mục không chính thức, đặc sản địa phương và khuôn tên hợp lệ
 const SPECIAL_KINDS = ['tele', 'oculi'];
 const UNOFFICIAL_ID = 'Unofficial';
+const UNOFFICIAL_AA_ID = 'Unofficial_AA';
+const isUnoffId = (r) => r === UNOFFICIAL_ID || r === UNOFFICIAL_AA_ID;
 const LOCAL_KIND = 'local';
 const NAME_RE = /^[A-Za-z0-9_-]+$/;
 
@@ -66,6 +68,8 @@ module.exports = {
   KIND_DIRS,
   SPECIAL_KINDS,
   UNOFFICIAL_ID,
+  UNOFFICIAL_AA_ID,
+  isUnoffId,
   LOCAL_KIND,
   NAME_RE,
   CU_DIR_NAMES,

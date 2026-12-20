@@ -1,7 +1,7 @@
 // main/scanner.js - quét thư mục dữ liệu, cache số điểm, cache xác minh và metadata hiển thị
 const fs = require('fs');
 const path = require('path');
-const { REGION_IDS, LANG_DIRS, kindsForRegion, UNOFFICIAL_ID, NAME_RE } = require('../regions');
+const { REGION_IDS, LANG_DIRS, kindsForRegion, UNOFFICIAL_ID, UNOFFICIAL_AA_ID, NAME_RE } = require('../regions');
 const { OTHER_ID, OTHER_KINDS, README_RE } = require('../importer');
 const { scanVerified, scanCollabVerified } = require('../integrity');
 const { safeWrite, listDir, packDirName } = require('./fs-utils');
@@ -247,11 +247,12 @@ function createScanner({
   async function doScan() {
     const slice = makeSlicer();
     const files = {}, readmes = {}; // readmes: "Vùng|lang|loại" -> tên file README
-    const unoffDir = path.join(dataDir, UNOFFICIAL_ID);
-    if (fs.existsSync(unoffDir)) {
-      files[UNOFFICIAL_ID] = { _: {} };
+    for (const uid of [UNOFFICIAL_ID, UNOFFICIAL_AA_ID]) {
+      const unoffDir = path.join(dataDir, uid);
+      if (!fs.existsSync(unoffDir)) continue;
+      files[uid] = { _: {} };
       for (const l of listDir(unoffDir)) {
-        if (l.isDirectory() && NAME_RE.test(l.name)) { await slice(); files[UNOFFICIAL_ID]._[l.name] = await scanKind(path.join(unoffDir, l.name), true, slice); }
+        if (l.isDirectory() && NAME_RE.test(l.name)) { await slice(); files[uid]._[l.name] = await scanKind(path.join(unoffDir, l.name), true, slice); }
       }
     }
     const otherDir = path.join(dataDir, OTHER_ID);

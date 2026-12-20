@@ -7,19 +7,23 @@ const favSort = a => FAV.size ? a.map((f,i)=>[f,i]).sort((x,y)=>((FAV.has(y[0].k
 const isUsed = f => !!f.key && USEDS.length>0 && USEDS[USEDS.length-1]===f.key;
 /* Tìm kiếm + sắp xếp danh sách */
 const TOOL_L = {
-  vi: { hd: "CÔNG CỤ", uniSub: "waypoints.json · Ghi đè nhanh", antiSub: "Thư mục split · Copy đường dẫn", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (copy đường dẫn thư mục)", bundle: "Gộp bộ", bundleTip: "Gộp {n} bộ đang hiện vào 1 thư mục cho Antiaddict", bundled: "Gộp {s} bộ ({c} {p})", skipped: " (bỏ qua {k})" },
-  en: { hd: "TOOL", uniSub: "waypoints.json · Quick overwrite", antiSub: "Split folder · Copy path", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (copy folder path)", bundle: "Bundle", bundleTip: "Bundle {n} visible packs into 1 folder for Antiaddict", bundled: "Bundled {s} packs ({c} {p})", skipped: " (skipped {k})" },
-  ru: { hd: "ИНСТРУМЕНТ", uniSub: "waypoints.json · Быстрая перезапись", antiSub: "Папка split · Копировать путь", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (копировать путь к папке)", bundle: "Объединить", bundleTip: "Объединить {n} наборов в 1 папку для Antiaddict", bundled: "Объединено {s} наборов ({c} {p})", skipped: " (пропущено {k})" },
-  pt: { hd: "FERRAMENTA", uniSub: "waypoints.json · Substituição rápida", antiSub: "Pasta split · Copiar caminho", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (copiar caminho da pasta)", bundle: "Agrupar", bundleTip: "Agrupar {n} pacotes visíveis em 1 pasta para Antiaddict", bundled: "{s} pacotes agrupados ({c} {p})", skipped: " ({k} ignorados)" },
-  zh: { hd: "工具", uniSub: "waypoints.json · 快速覆盖", antiSub: "拆分文件夹 · 复制路径", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (复制文件夹路径)", bundle: "打包", bundleTip: "将当前显示的 {n} 个包合并为 1 个文件夹（Antiaddict）", bundled: "已合并 {s} 个包（{c} {p}）", skipped: "（跳过 {k} 个）" },
-  ja: { hd: "ツール", uniSub: "waypoints.json · 高速上書き", antiSub: "分割フォルダ · パスをコピー", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (フォルダパスをコピー)", bundle: "まとめる", bundleTip: "表示中の {n} 件を Antiaddict 用に 1 フォルダへまとめる", bundled: "{s} 件をまとめました ({c} {p})", skipped: "（{k} 件スキップ）" },
+  vi: { hd: "CÔNG CỤ", uniSub: "waypoints.json · Ghi đè nhanh", antiSub: "Thư mục split · Copy đường dẫn", wakuSub: "teleports · Ghi đè nhanh", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (copy đường dẫn thư mục)", wakuNote: "Waku (teleports/waypoints.json)", wakuTitle: "Chọn thư mục teleports (Waku)", wakuDesc: "Thư mục teleports nằm cạnh file WakuLauncher để app ghi đè waypoints.json.", wakuAuto: "Đã tự tìm thấy thư mục teleports tại {d}", wakuNone: "Chưa tự tìm thấy thư mục teleports — bấm Chọn thư mục khác bên dưới.", bundle: "Gộp bộ", bundleTip: "Gộp {n} bộ đang hiện vào 1 thư mục cho Antiaddict", bundled: "Gộp {s} bộ ({c} {p})", skipped: " (bỏ qua {k})" },
+  en: { hd: "TOOL", uniSub: "waypoints.json · Quick overwrite", antiSub: "Split folder · Copy path", wakuSub: "teleports · Quick overwrite", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (copy folder path)", wakuNote: "Waku (teleports/waypoints.json)", wakuTitle: "Select teleports folder (Waku)", wakuDesc: "The teleports folder next to WakuLauncher where Electro Cat writes waypoints.json.", wakuAuto: "Found teleports folder automatically at {d}", wakuNone: "Couldn't find teleports folder automatically — click Browse below.", bundle: "Bundle", bundleTip: "Bundle {n} visible packs into 1 folder for Antiaddict", bundled: "Bundled {s} packs ({c} {p})", skipped: " (skipped {k})" },
+  ru: { hd: "ИНСТРУМЕНТ", uniSub: "waypoints.json · Быстрая перезапись", antiSub: "Папка split · Копировать путь", wakuSub: "teleports · Быстрая перезапись", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (копировать путь к папке)", wakuNote: "Waku (teleports/waypoints.json)", wakuTitle: "Выберите папку teleports (Waku)", wakuDesc: "Папка teleports рядом с WakuLauncher, куда приложение записывает waypoints.json.", wakuAuto: "Папка teleports найдена автоматически: {d}", wakuNone: "Не удалось найти папку teleports — выберите вручную ниже.", bundle: "Объединить", bundleTip: "Объединить {n} наборов в 1 папку для Antiaddict", bundled: "Объединено {s} наборов ({c} {p})", skipped: " (пропущено {k})" },
+  pt: { hd: "FERRAMENTA", uniSub: "waypoints.json · Substituição rápida", antiSub: "Pasta split · Copiar caminho", wakuSub: "teleports · Substituição rápida", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (copiar caminho da pasta)", wakuNote: "Waku (teleports/waypoints.json)", wakuTitle: "Selecionar pasta teleports (Waku)", wakuDesc: "A pasta teleports ao lado do WakuLauncher onde o app grava waypoints.json.", wakuAuto: "Pasta teleports encontrada automaticamente em {d}", wakuNone: "Pasta teleports não encontrada — clique em Procurar abaixo.", bundle: "Agrupar", bundleTip: "Agrupar {n} pacotes visíveis em 1 pasta para Antiaddict", bundled: "{s} pacotes agrupados ({c} {p})", skipped: " ({k} ignorados)" },
+  zh: { hd: "工具", uniSub: "waypoints.json · 快速覆盖", antiSub: "拆分文件夹 · 复制路径", wakuSub: "teleports · 快速覆盖", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (复制文件夹路径)", wakuNote: "Waku (teleports/waypoints.json)", wakuTitle: "选择 teleports 文件夹 (Waku)", wakuDesc: "位于 WakuLauncher 同级的 teleports 文件夹，用于写入 waypoints.json。", wakuAuto: "已在 {d} 自动找到 teleports 文件夹", wakuNone: "未能自动找到 teleports 文件夹 — 请点击下方手动选择。", bundle: "打包", bundleTip: "将当前显示的 {n} 个包合并为 1 个文件夹（Antiaddict）", bundled: "已合并 {s} 个包（{c} {p}）", skipped: "（跳过 {k} 个）" },
+  ja: { hd: "ツール", uniSub: "waypoints.json · 高速上書き", antiSub: "分割フォルダ · パスをコピー", wakuSub: "teleports · 高速上書き", uniNote: "Unicore (waypoints.json)", antiNote: "Antiaddict (フォルダパスをコピー)", wakuNote: "Waku (teleports/waypoints.json)", wakuTitle: "teleports フォルダを選択 (Waku)", wakuDesc: "WakuLauncher と同じ場所にある teleports フォルダ（waypoints.json を上書き）。", wakuAuto: "{d} に teleports フォルダを自動検出しました", wakuNone: "teleports フォルダが見つかりません — 下から手動で選択してください。", bundle: "まとめる", bundleTip: "表示中の {n} 件を Antiaddict 用に 1 フォルダへまとめる", bundled: "{s} 件をまとめました ({c} {p})", skipped: "（{k} 件スキップ）" },
 };
 const toolL = () => TOOL_L[S.lang] || TOOL_L.vi;
 const TOOL_META = {
   uni: { name: "Unicore", icon: "img/tool-uni.png", cls: "uni", noteKey: "uniNote", subKey: "uniSub" },
   anti: { name: "Antiaddict", icon: "img/tool-anti.png", cls: "anti", noteKey: "antiNote", subKey: "antiSub" },
+  waku: { name: "Waku", icon: "img/tool-waku.png", cls: "waku", noteKey: "wakuNote", subKey: "wakuSub" },
 };
-let Q="", SORT=lsGet("ecSort","def"), TOOL=lsGet("ecTool","uni")==="anti"?"anti":"uni", CURALL=[];
+const _savedTool = lsGet("ecTool", "uni");
+let Q="", SORT=lsGet("ecSort","def"), TOOL=TOOL_META[_savedTool]?_savedTool:"uni", CURALL=[];
+const DIRS = { uni: { dir: null, exists: false }, waku: { dir: null, exists: false } };
+const dirTool = () => (TOOL === "waku" ? "waku" : "uni");
 function closeToolPop(){
   const w=$("toolSw"), p=$("toolPop"), b=$("toolBtn");
   if(w) w.classList.remove("open");
@@ -95,7 +99,7 @@ const crossHits = () => {
   const q = Q.trim(); if(q.length < 2) return [];
   const out = [];
   /* GachaTool: mỗi vùng có bộ "bản" riêng -> dò trong bản đang chọn, vùng không có bản đó thì lấy bản đầu */
-  const regs = ISG() ? gRegions().map(id=>({id, n:{[S.lang]: regionName(id)}})) : REGIONS.concat([OTHER,UNOFFICIAL]);
+  const regs = ISG() ? gRegions().map(id=>({id, n:{[S.lang]: regionName(id)}})) : REGIONS.concat([OTHER,UNOFFICIAL,UNOFFICIAL_AA]);
   regs.forEach(R=>{
     const dk = ISG() ? gEdOf(R.id) : S.lang;
     if(!dk) return;
@@ -112,7 +116,7 @@ const crossHtml = t => {
   const T = TL[S.lang]||TL.vi, MAX = 12, total = hits.reduce((a,h)=>a+h.n,0);
   return `<div class="xh"><h6>${esc(T.xo)} · ${total} ${esc(t.files)}</h6>`+hits.slice(0,MAX).map(h=>`<button class="xhit" data-xgo="${esc(h.r)}|${esc(h.k)}"><span class="xp">${esc(h.rn)} › ${esc(kindText(h.r,h.k))}</span><span class="xs">${h.names.map(esc).join(", ")}${h.n>h.names.length?"…":""}</span><span class="xn">${h.n}</span></button>`).join("")+`</div>`;
 };
-const rname = () => REGIONS.concat([SPECIAL,OTHER,UNOFFICIAL]).find(x=>x.id===S.region).n[S.lang];
+const rname = () => { const f = REGIONS.concat([SPECIAL,OTHER,UNOFFICIAL,UNOFFICIAL_AA]).find(x=>x.id===S.region); return f ? f.n[S.lang] : S.region; };
 const $ = id => document.getElementById(id);
 const ecOpen = el => { if(!el) return; window.ecMotion ? window.ecMotion.openEl(el) : (el.hidden = false); };
 const ecClose = (el, cb) => { if(!el) return; window.ecMotion ? window.ecMotion.closeEl(el, cb) : (el.hidden = true, cb && cb()); };
@@ -161,7 +165,9 @@ const REGION_KINDS = {
 /* Đặc sản địa phương: tab luôn nằm CUỐI (sát phải), chỉ thêm cho vùng thật sự có đặc sản (tránh tab rỗng) */
 const LOCAL_REGIONS = ["Mondstadt","Liyue","Inazuma","Sumeru","Fontaine","Natlan","NodKrai","Snezhnaya","WindrestPeak","ChenyuVale","FrostMoon","Enkanomiya","Chasm","SeaOfBygoneEras","AncientSacredMountain","TempleOfSpace"];
 LOCAL_REGIONS.forEach(r => { REGION_KINDS[r] = (REGION_KINDS[r] || KINDS).concat("local"); });
-const isSpecial = r => r===SPECIAL.id, isUnofficial = r => r===UNOFFICIAL.id, isOther = r => r===OTHER.id;
+const UNOFFICIAL_AA = { id: "Unofficial_AA", n: UNOFFICIAL.n };
+const unoffId = () => TOOL==="anti" ? UNOFFICIAL_AA.id : UNOFFICIAL.id;
+const isSpecial = r => r===SPECIAL.id, isUnofficial = r => r===UNOFFICIAL.id || r===UNOFFICIAL_AA.id, isOther = r => r===OTHER.id;
 const isFlat = r => isSpecial(r) || isOther(r) || isUnofficial(r);   // các mục lớn này không chia theo ngôn ngữ
 /* ── Bảng loại của GachaTool ─────────────────────────────────────────────────────────────
    Một "bản" có đủ loại (nhiệm vụ, rương, giải đố…), khác hẳn 6 tab tong/le/tele/oculi/mora/local.
@@ -318,11 +324,26 @@ function setWorlds(x){
   const gacha = (x && x.worlds && x.worlds.gacha) || {files:{},readmes:{}};
   const mine = (x && x.worlds && x.worlds.mine) || {files:(x&&x.files)||{},readmes:(x&&x.readmes)||{}};
   // Giữ chung mục File Không Chính Thức ở cả hai thế giới để người dùng truy cập mọi lúc
-  if(mine.files && mine.files[UNOFFICIAL.id]) gacha.files = Object.assign({}, gacha.files, {[UNOFFICIAL.id]: mine.files[UNOFFICIAL.id]});
+  if(mine.files){
+    const cp = {};
+    if(mine.files[UNOFFICIAL.id]) cp[UNOFFICIAL.id] = mine.files[UNOFFICIAL.id];
+    if(mine.files[UNOFFICIAL_AA.id]) cp[UNOFFICIAL_AA.id] = mine.files[UNOFFICIAL_AA.id];
+    if(Object.keys(cp).length) gacha.files = Object.assign({}, gacha.files, cp);
+  }
   WORLDS = {mine, gacha};
   pickWorld();
 }
-function pickWorld(){ SCAN = (WORLDS && WORLDS[ISG()?"gacha":"mine"]) || {files:{},readmes:{}}; lockLang(); return SCAN; }
+let _lastWorld = "";
+function pickWorld(){
+  const w = ISG() ? "gacha" : "mine";
+  SCAN = (WORLDS && WORLDS[w]) || {files:{},readmes:{}};
+  lockLang();
+  if(w === "gacha" && _lastWorld !== "gacha" && TOOL !== "uni"){
+    TOOL = "uni"; lsSet("ecTool", "uni"); syncToolSw();
+  }
+  _lastWorld = w;
+  return SCAN;
+}
 const reload = () => API ? API.scan().then(x=>{ _lastScanAt = Date.now(); x=normScan(x); const k=JSON.stringify(x); if(SCAN && k===_scanKey) return; _scanKey=k; setWorlds(x); ensureSel(); render(); }) : Promise.resolve();
 const hasAnyFile = () => !!(SCAN && Object.values(SCAN.files).some(r=>Object.values(r).some(l=>l && typeof l==="object" && Object.values(l).some(a=>Array.isArray(a) && a.length))));
 const ICON = '<svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>';
@@ -475,9 +496,9 @@ function render(tabOnly){
     const zoneUn = isUnofficial(S.region);
     document.body.dataset.zone = zoneUn ? "unof" : "off";
     renderSide();
-    const un = $("unoff"), nn = countAll(UNOFFICIAL.id,S.lang);
-    un.hidden = !API; un.dataset.r = UNOFFICIAL.id; un.className = "sechead unoffbtn" + (S.region===UNOFFICIAL.id?" on":"");
-    un.innerHTML = FOLDERPLUS + `<span class="ut"><b>${esc(UNOFFICIAL.n[S.lang])}</b><small>${esc(t.selfSort)}</small></span><span>${nn||"-"}</span>`;
+    const uid = unoffId(), un = $("unoff"), nn = countAll(uid,S.lang);
+    un.hidden = !API; un.dataset.r = uid; un.className = "sechead unoffbtn" + (isUnofficial(S.region)?" on":"");
+    un.innerHTML = FOLDERPLUS + `<span class="ut"><b>${esc(UNOFFICIAL.n[S.lang])}${TOOL==="anti"?" (AA)":""}</b><small>${esc(t.selfSort)}</small></span><span>${nn||"-"}</span>`;
     const bd = $("badge"); bd.className = "badge " + (zoneUn ? "unof" : "off");
     const bh = zoneUn ? esc(t.selfAdded) : "";
     if(bd._h!==bh){ bd._h=bh; bd.innerHTML=bh; }
@@ -535,10 +556,11 @@ function render(tabOnly){
     const rdName = rdOf(f);
     const pinned=FAV.has(f.key), used=isUsed(f);
     const subFile = gMode ? (f.area || kindText(S.region, f.kind || S.kind)) : (/\.json$/i.test(f.file) ? "waypoints.json" : f.file.replace(/^\d+\.\s*/,""));
+    const canUse = f.points!=null || (TOOL==="anti" && isUnofficial(S.region) && /\.zip$/i.test(f.file));
     return `<div class="row${used?" inuse":""}${pinned?" pinned":""}"><div class="ico">${ICON}</div>
       <div class="info"><b>${esc(f.name)}${used?`<em class="uset">✓ ${t.inUse}</em>`:""}</b><small><span class="fn">${esc(subFile)}</span>${f.points==null?"":`<span class="pt"><i class="dot"> · </i>${f.points} ${t.pts}</span>`}</small></div>
       ${API&&rdName?`<button class="btn" data-rd="${idx}" title="${esc(rdName)}">${isUnofficial(S.region)?t.read:t.readme}</button>`:""}
-      ${API?`${f.key?`<button class="btn ren favb${pinned?" on":""}" data-fav="${idx}" title="${pinned?t.unpin:t.pin}">${STAR(pinned)}</button>`:""}${f.points==null?"":`<button class="btn pri" data-use="${idx}">${t.use}</button>`}<button class="btn ren" data-ren="${idx}" title="${t.rename}"><svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"/></svg></button>${isUnofficial(S.region)?`<button class="btn ren" data-mv="${idx}" title="${t.move}"><svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3"/></svg></button>`:""}<button class="btn del" data-del="${idx}" title="${t.del}"><svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg></button>`:`<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${t.view}</a><a class="btn pri" href="${esc(href)}" download="${esc(f.file.split("/").pop())}">${t.dl}</a>`}</div>`;
+      ${API?`${f.key?`<button class="btn ren favb${pinned?" on":""}" data-fav="${idx}" title="${pinned?t.unpin:t.pin}">${STAR(pinned)}</button>`:""}${canUse?`<button class="btn pri" data-use="${idx}">${t.use}</button>`:""}<button class="btn ren" data-ren="${idx}" title="${t.rename}"><svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"/></svg></button>${isUnofficial(S.region)?`<button class="btn ren" data-mv="${idx}" title="${t.move}"><svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3"/></svg></button>`:""}<button class="btn del" data-del="${idx}" title="${t.del}"><svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg></button>`:`<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${t.view}</a><a class="btn pri" href="${esc(href)}" download="${esc(f.file.split("/").pop())}">${t.dl}</a>`}</div>`;
   }).join("") : (allItems.length ? noMatchHtml(t) : emptyHtml(t, true));
 if(allItems.length && Q.trim()) LH += crossHtml(t);
   $("path").textContent = `${t.folder}: ${rname()} / ${langTxt.replace(" · "," / ")}${kindText(S.region,S.kind)}`;
@@ -620,9 +642,22 @@ function askConfirm(msg, okText, cancelText){
     setTimeout(()=>{ const y=b.querySelector("[data-dno]"); if(y) y.focus(); },30);
   });
 }
-function openSetup(){
-  ecOpen($("modal")); SETUP.chosen = UNI.exists ? UNI : null; SETUP.auto = false; SETUP.scanning = true; renderModal();
-  API.uniDetect().then(c=>{ SETUP.scanning = false; SETUP.cands=c; if(UNI.exists && !c.some(x=>x.dir===UNI.dir)) c.unshift(UNI); if(!SETUP.chosen && c.length===1) SETUP.chosen=c[0]; SETUP.auto = !UNI.exists && !!SETUP.chosen; renderModal(); }).catch(()=>{ SETUP.scanning = false; renderModal(); });
+function autoLinkDir(tool){
+  return API.uniDetect(tool).then(c=>{
+    if(!c || !c.length){ openSetup(tool); return; }
+    const pick = c.length===1 ? c[0] : (c.find(x=>x.hasTarget) || null);
+    if(!pick){ openSetup(tool); return; }
+    return API.uniSet(pick.dir, tool).then(r=>{
+      if(r.error){ openSetup(tool); return; }
+      DIRS[tool]=r; if(tool==="uni") UNI=r;
+      toast(`${toolL()[TOOL_META[tool].noteKey]}\n→ ${r.dir}`, false, "info");
+    });
+  }).catch(()=>openSetup(tool));
+}
+function openSetup(tool=dirTool()){
+  const cur=DIRS[tool]||UNI;
+  ecOpen($("modal")); SETUP.tool=tool; SETUP.chosen = cur.exists ? cur : null; SETUP.auto = false; SETUP.scanning = true; renderModal();
+  API.uniDetect(tool).then(c=>{ SETUP.scanning = false; SETUP.cands=c; if(cur.exists && !c.some(x=>x.dir===cur.dir)) c.unshift(cur); if(!SETUP.chosen && c.length===1) SETUP.chosen=c[0]; SETUP.auto = !cur.exists && !!SETUP.chosen; renderModal(); }).catch(()=>{ SETUP.scanning = false; renderModal(); });
 }
 /* Màn nối thư mục uni: đường dẫn chỉ nói MỘT lần ngay trên thẻ (bỏ hộp "Đang chọn" lặp lại như trước),
    trạng thái đẩy thành pill cho dễ thấy, "Chọn thư mục khác" thành ô nét đứt để không nhầm với ứng viên.
@@ -631,7 +666,8 @@ const UNI_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const UNI_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.75 6 6 9-13.5"/></svg>';
 const UNI_ADD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>';
 function renderModal(){
-  const t=UI[S.lang], c=SETUP.chosen, using=!!(UNI&&UNI.exists&&c&&c.dir===UNI.dir);
+  const t=UI[S.lang], L=toolL(), wk=SETUP.tool==="waku", cur=DIRS[SETUP.tool||"uni"]||UNI;
+  const c=SETUP.chosen, using=!!(cur&&cur.exists&&c&&c.dir===cur.dir);
   const row=x=>{ const sel=!!c&&c.dir===x.dir, nf=x.jsonFiles&&x.jsonFiles.length;
     return `<button type="button" class="unirow${sel?" on":""}" data-pick="${esc(x.dir)}">`
       +`<i class="uniic">${UNI_IC}</i><span class="unip"><span class="unipath">${esc(x.dir)}</span>`
@@ -640,16 +676,16 @@ function renderModal(){
       +(sel&&nf?`<span class="unifiles">${esc(x.jsonFiles.join(" · "))}</span>`:"")+`</span>`
       +(sel?`<span class="unibadge${using?"":" ghost"}">${esc(using?t.uniOn:t.cur)}</span>`:"")+`</button>`;
   };
-  const seg=String(t.uniAuto||"").split("{d}");
-  $("mbody").innerHTML = `<h2>${t.uniTitle}</h2><p class="mute">${t.uniDesc}</p>`
+  const seg=String((wk?L.wakuAuto:t.uniAuto)||"").split("{d}");
+  $("mbody").innerHTML = `<h2>${wk?L.wakuTitle:t.uniTitle}</h2><p class="mute">${wk?L.wakuDesc:t.uniDesc}</p>`
     +(SETUP.auto&&c?`<div class="uninote">${UNI_OK}<span>${esc(seg[0])}<b>${esc(c.dir)}</b>${esc(seg[1]||"")}</span></div>`:"")
     +`<h6>${t.found}</h6><div class="unilist">`
-    +(SETUP.cands.map(row).join("")||`<p class="uninone">${esc(t.uniNone)}</p>`)
+    +(SETUP.cands.map(row).join("")||`<p class="uninone">${esc(wk?L.wakuNone:t.uniNone)}</p>`)
     +`<button type="button" class="unibrowse${SETUP.cands.length?"":" only"}" data-browse="1">${UNI_ADD}<span>${t.browse}</span></button></div>`
     +`<div class="mact"><button class="btn" data-mclose="1">${t.later}</button><button class="btn pri" data-msave="1" ${c?"":"disabled"}>${t.save}</button></div>`;
 }
 function useBundle(){
-  const list = CUR.filter(f => f.points != null).map(f => ({ file: f.file, label: f.name || f.file }));
+  const list = CUR.filter(f => f.points != null || (TOOL === "anti" && isUnofficial(S.region) && /\.zip$/i.test(f.file))).map(f => ({ file: f.file, label: f.name || f.file }));
   if(!list.length) return;
   const q = Q.trim();
   const group = `${rname()} - ${kindText(S.region, S.kind)}${q ? ` (${q})` : ""}`;
@@ -675,15 +711,16 @@ function useFile(i){
     });
     return;
   }
-  if(!UNI.exists){ openSetup(); return; }
-  API.uniUse(S.region,DKEY(),S.kind,f.file).then(r=>{
+  const dt=dirTool(), cur=DIRS[dt];
+  if(!cur.exists){ openSetup(dt); return; }
+  API.uniUse(S.region,DKEY(),S.kind,f.file,dt).then(r=>{
     if(r.error){ toastErr(r.error); return; }
     if(f.key){ USEDS.push(f.key); USEDS=USEDS.slice(-20); lsSet("ecUsed",USEDS); render(); }
     if(window.ecMotion && window.ecMotion.pulseRow){
       const L=$("list"), row=L && (L.querySelector(".row.inuse") || (!f.key && L.querySelector(`button[data-use="${i}"]`)?.closest(".row")));
       if(row) window.ecMotion.pulseRow(row);
     }
-    toast(`${UI[S.lang].used}: ${f.name}${f.points==null?"":` (${f.points} ${UI[S.lang].pts})`} → ${UNI.dir}`, true);
+    toast(`${UI[S.lang].used}: ${f.name}${f.points==null?"":` (${f.points} ${UI[S.lang].pts})`} → ${cur.dir}`, true);
   });
 }
 function doDelete(kind, files, msg){
@@ -738,7 +775,7 @@ function openMove(f){
 }
 function doMove(to){
   const t=UI[S.lang];
-  API.move(S.kind,to,MV.files).then(r=>{
+  API.move(S.kind,to,MV.files,S.region).then(r=>{
     ecClose($("modal"));
     if(r.error){ toastErr(r.error); return; }
     const m=[], dest=kindText(S.region,to);
@@ -1603,9 +1640,15 @@ function uiClick(b){
     return true;
   }
   if(d.tool!==undefined){
-    const nt=d.tool==="anti"?"anti":"uni";
+    const nt=TOOL_META[d.tool]?d.tool:"uni";
     closeToolPop();
-    if(nt!==TOOL){ TOOL=nt; lsSet("ecTool",TOOL); syncToolSw(); render(); toast(toolL()[TOOL_META[TOOL].noteKey],false,"info"); }
+    if(nt!==TOOL){
+      TOOL=nt; lsSet("ecTool",TOOL); USEDS=[]; lsSet("ecUsed",USEDS);
+      if(isUnofficial(S.region)) S.region = unoffId();
+      syncToolSw(); render();
+      if(nt!=="anti" && !DIRS[nt].exists) autoLinkDir(nt);
+      else toast(`${toolL()[TOOL_META[TOOL].noteKey]}${nt!=="anti"&&DIRS[nt].dir?`\n→ ${DIRS[nt].dir}`:""}`,false,"info");
+    }
     return true;
   }
   if(b.id==="aaBundle"){ useBundle(); return true; }
@@ -1613,8 +1656,8 @@ function uiClick(b){
   if(b.id==="gear"){ openSetup(); return true; }
   if(b.id==="openData"){ API.openData(ISGR(S.region)); return true; }   // đang ở nguồn nào thì mở đúng gốc thư mục của nguồn ấy
   if(d.pick!==undefined){ SETUP.chosen=SETUP.cands.find(x=>x.dir===d.pick); SETUP.auto=false; renderModal(); return true; }
-  if(d.browse){ API.uniBrowse().then(i=>{ if(!i) return; if(!SETUP.cands.some(x=>x.dir===i.dir)) SETUP.cands.push(i); SETUP.chosen=i; SETUP.auto=false; renderModal(); }); return true; }
-  if(d.msave){ API.uniSet(SETUP.chosen.dir).then(r=>{ if(r.error){ toastErr(r.error); return; } UNI=r; ecClose($("modal")); toast(UI[S.lang].saved+": "+r.dir); }); return true; }
+  if(d.browse){ API.uniBrowse(SETUP.tool||dirTool()).then(i=>{ if(!i) return; if(!SETUP.cands.some(x=>x.dir===i.dir)) SETUP.cands.push(i); SETUP.chosen=i; SETUP.auto=false; renderModal(); }); return true; }
+  if(d.msave){ const st=SETUP.tool||dirTool(); API.uniSet(SETUP.chosen.dir,st).then(r=>{ if(r.error){ toastErr(r.error); return; } DIRS[st]=r; if(st==="uni") UNI=r; ecClose($("modal")); toast(UI[S.lang].saved+": "+r.dir); }); return true; }
   if(d.mclose){ ecClose($("modal")); return true; }
   if(d.undo){ API.uniUndo().then(r=>{ if(!r.error){ USEDS.pop(); lsSet("ecUsed",USEDS); render(); } toast(r.error||UI[S.lang].undone); }); return true; }
   return false;
@@ -1813,7 +1856,7 @@ if(API){
     if(ISGR(S.region)){ gachaIngest(paths); return; }
     API.importFiles(S.region,S.lang,dropKind(),paths).then(r=>{
       if(r.error){ toastErr(r.error); return; }
-      const t=UI[S.lang], all=REGIONS.concat([SPECIAL,OTHER,UNOFFICIAL]);
+      const t=UI[S.lang], all=REGIONS.concat([SPECIAL,OTHER,UNOFFICIAL,UNOFFICIAL_AA]);
       const cut=(arr,n)=>arr.slice(0,n).join(", ")+(arr.length>n?` +${arr.length-n}`:"");
       // Mỗi gói 1 dòng: tên file zip (để nhận ra file nào) + nơi nó được xếp vào (vùng › ngôn ngữ › loại) + số file thêm / cập nhật
       const rows=(r.zips||[]).map(z=>{
@@ -1906,7 +1949,7 @@ if(API){
   });
   if(API.onAppUpdate){ API.onAppUpdate(auEvent); API.appUpdateState().then(auEvent); }
   syncToolSw();
-  $("gear").hidden=false; API.uniGet().then(u=>{ UNI=u; if(!u.exists && TOOL!=="anti") openSetup(); }); }
+  $("gear").hidden=false; Promise.all([API.uniGet("uni"), API.uniGet("waku")]).then(([u,w])=>{ UNI=u; DIRS.uni=u; DIRS.waku=w; if(TOOL!=="anti" && !DIRS[TOOL].exists) autoLinkDir(TOOL); }); }
 render();
 if(window.splashLog){ if(!API) splashLog("launcher api","n/a"); splashLog("build ui"); }
 if(!API && window.splashHide) splashHide();

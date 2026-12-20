@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const { pathToFileURL, fileURLToPath } = require('url');
 const {
   REGION_IDS, LANG_DIRS, REGION_DIRS, KIND_DIRS, SPECIAL_KINDS,
-  UNOFFICIAL_ID, LOCAL_KIND, NAME_RE, kindsForRegion,
+  UNOFFICIAL_ID, UNOFFICIAL_AA_ID, isUnoffId, LOCAL_KIND, NAME_RE, kindsForRegion,
 } = require('./regions');
 const { SPECIAL_ID, OTHER_ID, README_RE, classifyZipName, readZip, extractZip, extractRar } = require('./importer');
 const { needsMigration, markMigrated, resolveZip } = require('./trust');
@@ -62,7 +62,7 @@ function kindDirOf(region, lang, kind) {
   if (!NAME_RE.test(String(region))) return null;
   if (region === SPECIAL_ID) return SPECIAL_KINDS.includes(kind) ? path.join(DATA_DIR, region, kind) : null;
   if (region === OTHER_ID) return NAME_RE.test(String(kind)) ? path.join(DATA_DIR, OTHER_ID, kind) : null;
-  if (region === UNOFFICIAL_ID) return NAME_RE.test(String(kind)) ? path.join(DATA_DIR, region, kind) : null;
+  if (isUnoffId(region)) return NAME_RE.test(String(kind)) ? path.join(DATA_DIR, region, kind) : null;
   // Thế giới GachaTool: `lang` là tên "bản" (5.0 / Narukami / Toàn vùng), chỉ nhận khi thư mục đã tồn tại.
   if (!/^[a-z]{2}$/.test(String(lang)) && safeSeg(lang) && GACHA_KIND_RE.test(String(kind))) {
     const g = path.join(GACHA_ROOT, region, lang, kind);
@@ -212,7 +212,8 @@ function importPaths(region, lang, kind, paths, opts = {}) {
   const res = { added: [], updated: [], failed: [], zips: [], zipFailed: [], bundled: [] };
   let migrationUsed = false;
   const list = Array.isArray(paths) ? paths : [];
-  const manual = region === UNOFFICIAL_ID;
+  const manual = isUnoffId(region);
+  const unoffDest = manual ? region : UNOFFICIAL_ID;
   const hasLoose = manual || list.some((p) => !/\.zip$/i.test(String(p)));
   const looseDir = kindDirOf(region, lang, kind);
   if (hasLoose && !looseDir) return { error: 'Tham số không hợp lệ.' };
@@ -258,7 +259,7 @@ function importPaths(region, lang, kind, paths, opts = {}) {
           if (dest.error) { res.zipFailed.push({ zip: name, code: 'read_error' }); continue; }
           if (!dest.official && opts.officialOnly) { res.zipFailed.push({ zip: name, code: 'unsigned' }); continue; }
           if (!dest.official) {
-            c = { region: UNOFFICIAL_ID, lang: null, kind: manual ? kind : 'Other' };
+            c = { region: unoffDest, lang: null, kind: manual ? kind : 'Other' };
             asManual = true;
           } else if (!dest.migrated) {
             if (dest.special) { c = { other: dest.special }; }
@@ -267,10 +268,17 @@ function importPaths(region, lang, kind, paths, opts = {}) {
           }
         }
 
-        const destDir = asManual ? (kindDirOf(UNOFFICIAL_ID, '', c.kind || 'Other') || looseDir)
+        const destDir = asManual ? (kindDirOf(unoffDest, '', c.kind || 'Other') || looseDir)
           : c.special ? kindDirOf(OTHER_ID, '', c.special)
           : c.other   ? kindDirOf(OTHER_ID, '', c.other)
           : kindDirOf(c.region, c.lang, c.kind);
+
+        // Antiaddict Unofficial: giữ nguyên .zip split để không làm phẳng 100 điểm lẻ thành 100 dòng
+        if (asManual && unoffDest === UNOFFICIAL_AA_ID && destDir) {
+          const st = writeInto(destDir, name, fs.readFileSync(p));
+          res.zips.push({ zip: name, region: unoffDest, lang: null, kind: c.kind || 'Other', added: st === 'added' ? 1 : 0, updated: st === 'updated' ? 1 : 0, redirected: !!c.redirected });
+          continue;
+        }
 
         // Tái sử dụng payload đã giải nén trong resolveZip (tránh giải nén & JSON.parse lại lần 2 cho zip chính thức)
         let ex;
@@ -316,7 +324,7 @@ function importPaths(region, lang, kind, paths, opts = {}) {
       let looseRedirected = false;
       if (!manual) {
         const unoffKind = (region && NAME_RE.test(region) && region !== SPECIAL_ID && region !== OTHER_ID) ? region : 'Other';
-        targetDir = kindDirOf(UNOFFICIAL_ID, '', unoffKind);
+        targetDir = kindDirOf(unoffDest, '', unoffKind);
         looseRedirected = true;
       }
       if (!targetDir) { res.failed.push(name); continue; }
@@ -325,7 +333,7 @@ function importPaths(region, lang, kind, paths, opts = {}) {
         try { JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '')); } catch { res.failed.push(name); continue; }
       }
       const st = writeInto(targetDir, name, fs.readFileSync(p));
-      res[st].push(looseRedirected ? (name + ' -> Unofficial/' + ((region && NAME_RE.test(region) && region !== SPECIAL_ID && region !== OTHER_ID) ? region : 'Other')) : name);
+      res[st].push(looseRedirected ? (name + ' -> ' + unoffDest + '/' + ((region && NAME_RE.test(region) && region !== SPECIAL_ID && region !== OTHER_ID) ? region : 'Other')) : name);
     } catch { res.failed.push(name); }
   }
   for (const r of tmpRoots) { try { fs.rmSync(r, { recursive: true, force: true }); } catch {} }
@@ -337,12 +345,13 @@ async function importRarFile(res, region, lang, kind, p) {
   const name = path.basename(String(p));
   try {
     if (!fs.statSync(p).isFile()) { res.failed.push(name); return; }
-    const manual = region === UNOFFICIAL_ID;
+    const manual = isUnoffId(region);
+    const unoffDest = manual ? region : UNOFFICIAL_ID;
     const c = classifyZipName(name);
     // File .rar KHÔNG THỂ có chữ ký Ed25519 hợp lệ -> luôn đưa vào mục Unofficial
     const unoffKind = (c.region && NAME_RE.test(c.region) && c.region !== SPECIAL_ID && c.region !== OTHER_ID)
       ? c.region : (manual ? kind : 'Other');
-    const destDir = kindDirOf(UNOFFICIAL_ID, '', unoffKind);
+    const destDir = kindDirOf(unoffDest, '', unoffKind);
     if (!destDir) { res.zipFailed.push({ zip: name, code: 'bad' }); return; }
 
     let ex;
@@ -350,7 +359,7 @@ async function importRarFile(res, region, lang, kind, p) {
     catch (err) { console.error('[rar]', name, err); res.zipFailed.push({ zip: name, code: err.code || 'bad' }); return; }
     if (!ex.jsons.length) { res.zipFailed.push({ zip: name, code: 'empty' }); return; }
 
-    const r = { zip: name, region: UNOFFICIAL_ID, lang: null, kind: unoffKind, added: 0, updated: 0, redirected: !manual };
+    const r = { zip: name, region: unoffDest, lang: null, kind: unoffKind, added: 0, updated: 0, redirected: !manual };
     for (const f of ex.jsons) r[writeInto(destDir, f.name, f.data)]++;
     if (ex.readme) {
       for (const e of listDir(destDir)) if (e.isFile() && README_RE.test(e.name)) { try { fs.rmSync(path.join(destDir, e.name), { force: true }); } catch {} }
@@ -478,7 +487,7 @@ ipcMain.handle('data:delete', async (_e, region, lang, kind, files) => {
       await shell.trashItem(full);
       res.deleted.push(name);
       if (parts.length === 2) removeEmptyPack(path.dirname(full));
-      const canon = (region === SPECIAL_ID || region === OTHER_ID || region === UNOFFICIAL_ID)
+      const canon = (region === SPECIAL_ID || region === OTHER_ID || isUnoffId(region))
         ? `${region}/${kind}/${name}` : `${region}/${lang}/${kind}/${name}`;
       dropAlias(full, canon);
     } catch { res.failed.push(name); }
@@ -500,8 +509,9 @@ ipcMain.handle('data:delete', async (_e, region, lang, kind, files) => {
   return res;
 });
 
-ipcMain.handle('data:move', (_e, fromKind, toKind, files) => {
-  const from = kindDirOf(UNOFFICIAL_ID, '', fromKind), to = kindDirOf(UNOFFICIAL_ID, '', toKind);
+ipcMain.handle('data:move', (_e, fromKind, toKind, files, region) => {
+  const uid = isUnoffId(region) ? region : UNOFFICIAL_ID;
+  const from = kindDirOf(uid, '', fromKind), to = kindDirOf(uid, '', toKind);
   const sameDir = from && to && (process.platform === 'win32' ? from.toLowerCase() === to.toLowerCase() : from === to);
   if (!from || !to || sameDir || !Array.isArray(files) || files.length > 1000) return { error: 'Tham số không hợp lệ.' };
   const res = { moved: [], exists: [], failed: [] };

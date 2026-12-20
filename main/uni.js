@@ -1,7 +1,9 @@
-// main/uni.js - quản lý thư mục uni + nút "Dùng" / "Hoàn tác" (IPC uni:*)
+// main/uni.js - quản lý thư mục uni / teleports (Waku) + nút "Dùng" / "Hoàn tác" (IPC uni:*)
 const fs = require('fs');
 const path = require('path');
-const { UNOFFICIAL_ID } = require('../regions');
+const { execFileSync } = require('child_process');
+const { isUnoffId, UNOFFICIAL_AA_ID } = require('../regions');
+const { readZip } = require('../importer');
 const { isInside, safeCopy, safeWrite, relPackFile } = require('./fs-utils');
 
 function registerUniHandlers({
@@ -20,6 +22,10 @@ function registerUniHandlers({
   readCollabTrusted,
   getWin,
 }) {
+  const normTool = (t) => (t === 'waku' ? 'waku' : 'uni');
+  const settingKey = (t) => (normTool(t) === 'waku' ? 'wakuDir' : 'uniDir');
+  const toolLabel = (t) => (normTool(t) === 'waku' ? 'teleports (Waku)' : 'uni');
+
   function dirInfo(dir) {
     let exists = false, hasTarget = false, jsonFiles = [];
     try {
@@ -33,32 +39,82 @@ function registerUniHandlers({
     return { dir, exists, hasTarget, jsonFiles, target: targetName() };
   }
 
-  ipcMain.handle('uni:get', () => { const s = loadSettings(); return s.uniDir ? dirInfo(s.uniDir) : { dir: null, exists: false }; });
+  function detectWakuDirs() {
+    const found = new Set();
+    const addLauncherDir = (dir) => { if (dir) found.add(path.join(dir, 'teleports')); };
+    if (process.platform === 'win32') {
+      // 1. Registry: các bản WakuLauncher*.exe đã từng chạy trên máy (bất kể nằm ở thư mục nào)
+      const regKeys = [
+        'HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Compatibility Assistant\\Store',
+        'HKCU\\Software\\Classes\\Local Settings\\Software\\Windows\\Shell\\MuiCache',
+      ];
+      for (const k of regKeys) {
+        try {
+          const out = execFileSync('reg', ['query', k], { encoding: 'utf8', windowsHide: true, timeout: 2000 });
+          for (const line of out.split(/\r?\n/)) {
+            const m = line.match(/([A-Za-z]:\\[^\r\n]*?WakuLauncher[^\r\n\\/:*?"<>|]*\.exe)/i);
+            if (m) addLauncherDir(path.dirname(m[1]));
+          }
+        } catch {}
+      }
+      // 2. Tiến trình Waku đang chạy (nếu đọc được ExecutablePath)
+      try {
+        const out = execFileSync('powershell', [
+          '-NoProfile', '-Command',
+          "Get-CimInstance Win32_Process -Filter \"Name LIKE '%Waku%'\" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty ExecutablePath"
+        ], { encoding: 'utf8', windowsHide: true, timeout: 2500 });
+        for (const line of out.split(/\r?\n/)) {
+          const p = line.trim();
+          if (p) addLauncherDir(path.dirname(p));
+        }
+      } catch {}
+    }
+    // 3. Quét nông các thư mục quen thuộc + gốc ổ đĩa và 1 tầng thư mục con
+    const roots = [];
+    for (const k of ['downloads', 'desktop', 'documents', 'home']) { try { roots.push(app.getPath(k)); } catch {} }
+    if (process.platform === 'win32') for (let c = 67; c <= 90; c++) roots.push(String.fromCharCode(c) + ':\\');
+    for (const r of roots) {
+      try {
+        if (!fs.statSync(r).isDirectory()) continue;
+        found.add(path.join(r, 'teleports'));
+        for (const ent of fs.readdirSync(r, { withFileTypes: true })) {
+          if (ent.isDirectory()) found.add(path.join(r, ent.name, 'teleports'));
+        }
+      } catch {}
+    }
+    return [...found].map(dirInfo).filter((i) => i.exists);
+  }
 
-  // Tự tìm thư mục tên "uni" ở các ổ đĩa và thư mục quen thuộc
-  ipcMain.handle('uni:detect', () => {
+  ipcMain.handle('uni:get', (_e, tool) => {
+    const s = loadSettings(), dir = s[settingKey(tool)];
+    return dir ? dirInfo(dir) : { dir: null, exists: false };
+  });
+
+  // Tự tìm thư mục "uni" hoặc "teleports" (Waku)
+  ipcMain.handle('uni:detect', (_e, tool) => {
+    if (normTool(tool) === 'waku') return detectWakuDirs();
     const found = new Set();
     if (process.platform === 'win32') for (let c = 67; c <= 90; c++) found.add(String.fromCharCode(c) + ':\\uni');
     for (const k of ['home', 'desktop', 'documents', 'downloads']) { try { found.add(path.join(app.getPath(k), 'uni')); } catch {} }
     return [...found].map(dirInfo).filter((i) => i.exists);
   });
 
-  ipcMain.handle('uni:browse', async () => {
+  ipcMain.handle('uni:browse', async (_e, tool) => {
     const r = await dialog.showOpenDialog(getWin(), {
-      title: 'Chọn thư mục uni', properties: ['openDirectory'],
+      title: `Chọn thư mục ${toolLabel(tool)}`, properties: ['openDirectory'],
       defaultPath: process.platform === 'win32' ? 'C:\\' : app.getPath('home')
     });
     if (r.canceled || !r.filePaths[0]) return null;
     return dirInfo(r.filePaths[0]);
   });
 
-  ipcMain.handle('uni:set', (_e, dir) => {
+  ipcMain.handle('uni:set', (_e, dir, tool) => {
     dir = String(dir);
     const info = dirInfo(dir);
     if (!info.exists) return { error: 'Thư mục không tồn tại.' };
     try { fs.accessSync(dir, fs.constants.W_OK); }
     catch { return { error: 'Không có quyền ghi vào thư mục này (thử mở launcher bằng Run as administrator).' }; }
-    const st = loadSettings(); st.uniDir = dir; saveSettings(st);
+    const st = loadSettings(); st[settingKey(tool)] = dir; saveSettings(st);
     return info;
   });
 
@@ -75,7 +131,7 @@ function registerUniHandlers({
     const parts = relPackFile(file);
     if (!parts) return { error: 'Tham số không hợp lệ.' };
     const base = parts[parts.length - 1];
-    if (!/\.json$/i.test(base)) return { error: 'Chỉ file .json mới dùng được làm waypoint.' };
+    if (!/\.json$/i.test(base) && !(region === UNOFFICIAL_AA_ID && /\.zip$/i.test(base))) return { error: 'Chỉ file .json mới dùng được làm waypoint.' };
     const pdir = path.join(kdir, ...parts.slice(0, -1));
     const src = path.join(pdir, base);
     if (!isInside(kdir, src) || !fs.existsSync(src)) return { error: 'Không tìm thấy file: ' + src };
@@ -87,7 +143,7 @@ function registerUniHandlers({
       const rel = `${path.basename(path.dirname(kdir))}/${path.basename(kdir)}/${base}`;
       trustedBuf = typeof readCollabTrusted === 'function' ? readCollabTrusted(rDir, rel, region) : null;
       if (!trustedBuf) return { error: 'File chưa được xác minh (không khớp chữ ký chính thức).' };
-    } else if (region !== UNOFFICIAL_ID) {
+    } else if (!isUnoffId(region)) {
       trustedBuf = readTrusted(pdir, base, targetOfPackDir(pdir));
       if (!trustedBuf) return { error: 'File chưa được xác minh (không khớp chữ ký chính thức).' };
     }
@@ -140,18 +196,18 @@ function registerUniHandlers({
     return count;
   }
 
-  // "Dùng": sao lưu waypoint cũ trong uni rồi thay bằng file đã chọn
-  ipcMain.handle('uni:use', (_e, region, lang, kind, file) => {
-    const st = loadSettings();
-    if (!st.uniDir) return { error: 'Chưa chọn thư mục uni.' };
+  // "Dùng": sao lưu waypoint cũ trong uni / teleports rồi thay bằng file đã chọn
+  ipcMain.handle('uni:use', (_e, region, lang, kind, file, tool) => {
+    const st = loadSettings(), destDir = st[settingKey(tool)], lbl = toolLabel(tool);
+    if (!destDir) return { error: `Chưa chọn thư mục ${lbl}.` };
     const r = resolveAndRead(region, lang, kind, file);
     if (r.error) return r;
-    if (!dirInfo(st.uniDir).exists) return { error: 'Thư mục uni không còn tồn tại.' };
-    const targetPath = path.join(st.uniDir, targetName());
+    if (!dirInfo(destDir).exists) return { error: `Thư mục ${lbl} không còn tồn tại.` };
+    const targetPath = path.join(destDir, targetName());
     try {
       let backup = null;
       if (fs.existsSync(targetPath)) {
-        const bdir = path.join(st.uniDir, '_electrocat_backup');
+        const bdir = path.join(destDir, '_electrocat_backup');
         fs.mkdirSync(bdir, { recursive: true });
         backup = path.join(bdir, new Date().toISOString().replace(/[:.]/g, '-') + '_' + targetName());
         fs.copyFileSync(targetPath, backup);
@@ -163,16 +219,35 @@ function registerUniHandlers({
     } catch (err) { return { error: 'Lỗi: ' + err.message }; }
   });
 
+  function extractAaZip(zipPath, destDir) {
+    const entries = readZip(zipPath);
+    let count = 0;
+    fs.mkdirSync(destDir, { recursive: true });
+    for (const e of entries) {
+      if (e.isDir) continue;
+      const rel = String(e.name || '').replace(/\\/g, '/').replace(/^\/+/, '');
+      if (!rel || !/\.json$/i.test(rel) || rel.split('/').some((seg) => !seg || seg === '.' || seg === '..')) continue;
+      const parts = rel.split('/').map((seg, i, a) => i < a.length - 1 ? cleanFolder(seg) : safeName(seg.replace(/\.json$/i, ''), 'waypoint') + '.json');
+      const out = path.join(destDir, ...parts);
+      if (!isInside(destDir, out)) continue;
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      fs.writeFileSync(out, e.read(20 * 1024 * 1024));
+      count++;
+    }
+    if (!count) throw new Error('Không tìm thấy file .json hợp lệ trong .zip.');
+    return count;
+  }
+
   // Antiaddict: convert bộ đang chọn sang thư mục split tạm trong %TEMP%\electrocat-aa và copy đường dẫn vào clipboard
   ipcMain.handle('aa:use', (_e, region, lang, kind, file, label) => {
     const r = resolveAndRead(region, lang, kind, file);
     if (r.error) return r;
     try {
-      const buf = r.trustedBuf || fs.readFileSync(r.src);
       const aaRoot = path.join(app.getPath('temp'), 'electrocat-aa');
       fs.rmSync(aaRoot, { recursive: true, force: true });
-      const destDir = path.join(aaRoot, cleanFolder(label || r.packStem));
-      const count = writeSplitWaypoints(buf, destDir);
+      const isZip = /\.zip$/i.test(r.base);
+      const destDir = path.join(aaRoot, cleanFolder(label || (isZip ? r.base.replace(/\.zip$/i, '') : r.packStem)));
+      const count = isZip ? extractAaZip(r.src, destDir) : writeSplitWaypoints(r.trustedBuf || fs.readFileSync(r.src), destDir);
       if (clipboard && typeof clipboard.writeText === 'function') clipboard.writeText(destDir);
       return { ok: true, dir: destDir, count };
     } catch (err) { return { error: 'Lỗi: ' + err.message }; }
@@ -192,13 +267,13 @@ function registerUniHandlers({
         const r = resolveAndRead(region, lang, kind, item.file);
         if (r.error) { skipped++; continue; }
         try {
-          const buf = r.trustedBuf || fs.readFileSync(r.src);
-          const base = cleanFolder(item.label || r.packStem);
+          const isZip = /\.zip$/i.test(r.base);
+          const base = cleanFolder(item.label || (isZip ? r.base.replace(/\.zip$/i, '') : r.packStem));
           let dirName = base, n = 2;
           while (seenSets.has(dirName.toLowerCase())) { dirName = `${base} (${n})`; n++; }
           seenSets.add(dirName.toLowerCase());
           const setDir = path.join(groupDir, dirName);
-          count += writeSplitWaypoints(buf, setDir);
+          count += isZip ? extractAaZip(r.src, setDir) : writeSplitWaypoints(r.trustedBuf || fs.readFileSync(r.src), setDir);
           sets++;
         } catch { skipped++; }
       }
@@ -217,11 +292,11 @@ function registerUniHandlers({
     } catch (err) { return { error: err.message }; }
   });
 
-  ipcMain.handle('uni:open', () => {
-    const st = loadSettings();
-    if (!st.uniDir || !dirInfo(st.uniDir).exists) return { error: 'Chưa chọn thư mục uni.' };
-    if (shell && typeof shell.openPath === 'function') shell.openPath(st.uniDir);
-    return { ok: true, dir: st.uniDir };
+  ipcMain.handle('uni:open', (_e, tool) => {
+    const st = loadSettings(), destDir = st[settingKey(tool)], lbl = toolLabel(tool);
+    if (!destDir || !dirInfo(destDir).exists) return { error: `Chưa chọn thư mục ${lbl}.` };
+    if (shell && typeof shell.openPath === 'function') shell.openPath(destDir);
+    return { ok: true, dir: destDir };
   });
 
   return { dirInfo, pruneBackups };

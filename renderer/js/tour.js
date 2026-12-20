@@ -47,7 +47,7 @@ vi:{title:"Chào mừng đến với Electro Cat",sub:"Lần đầu mở app h�
  uDoneH:"Thử bấm thoải mái nhé",uDoneD:"Mỗi lần bấm Dùng là app tự thay waypoints.json trong thư mục uni và cất bản cũ vào _electrocat_backup. Cứ bấm thử thoải mái các nút Dùng xem góc Explorer đổi theo, xong thì bấm Sang bước 5 nhé.",
  uDone1D:"Nhìn góc File Explorer bên dưới là thấy waypoints.json đã nằm sẵn trong thư mục uni rồi đó. Cứ bấm thử tiếp nút Dùng nếu thích, xong thì bấm Sang bước 5 nhé.",
  u4next:"Sang bước 5",
- dpWebHero:"Tàng Thư File Tele Của ",dpWebSub:"File tele cho tool Unicore (Genshin) trên server Electro Cat. Toàn bộ file do pxtk.08 làm, tải miễn phí tại đây.",dpWebGo:"Vào kho file",dpWebFiles:"Kho File",dpWebGuide:"Hướng dẫn",dpWebDl:"Tải",dpWebDlDone:"Đã tải xong",dpWebStat:"Hiện có 693 file ở 16 mục, cập nhật gần nhất 15/12/2026.",dpWebAll:"Tất cả các mục →",dpWebFSub:"File tele dùng cho tool Unicore trên Electro Cat. Chọn một mục bên dưới để xem và tải file.",
+ dpWebHero:"Tàng Thư File Tele Của ",dpWebSub:"File tele cho tool Unicore, Antiaddict và Waku (Genshin) trên server Electro Cat. Toàn bộ file do pxtk.08 làm, tải miễn phí tại đây.",dpWebGo:"Vào kho file",dpWebFiles:"Kho File",dpWebGuide:"Hướng dẫn",dpWebDl:"Tải",dpWebDlDone:"Đã tải xong",dpWebStat:"Hiện có 693 file ở 16 mục, cập nhật gần nhất 15/12/2026.",dpWebAll:"Tất cả các mục →",dpWebFSub:"File tele dùng cho tool Unicore, Antiaddict và Waku trên Electro Cat. Chọn một mục bên dưới để xem và tải file.",
  dpIntroH:"Tải từ web & kéo thả vào app",dpIntroD:"Tiếp theo mình sẽ hướng dẫn bạn cách tải file từ website Electro Cat rồi kéo thả vào app, phòng trường hợp mục tải file trong app đang bị lỗi.",
  dpTip1H:"1/4 · Mở kho file trên web",dpTip1D:"Từ trang chủ Electro Cat, bấm vào nút **Vào kho file** ngay đây để xem toàn bộ các vùng bản đồ.",
  dpTip2H:"2/4 · Chọn vùng cần tải",dpTip2D:"Chọn vùng bản đồ bạn muốn tải (ví dụ **{reg}**) để mở các gói file bên trong.",
@@ -122,7 +122,7 @@ en:{title:"Welcome to Electro Cat",sub:"First time here? Let me walk you through
  uDoneH:"Try clicking around",uDoneD:"Every time you click Use, the app replaces waypoints.json in your uni folder and backs up the previous copy into _electrocat_backup. Feel free to keep clicking Use to watch File Explorer update live, then move on to Step 5.",
  uDone1D:"As shown in the bottom-left corner, waypoints.json is now inside your uni folder. Feel free to click Use again if you like, then move on to Step 5.",
  u4next:"Step 5",
- dpWebHero:"The Teleport Files Archive of ",dpWebSub:"Tele files for the Unicore tool (Genshin) on the Electro Cat server. All files are made by pxtk.08 and free to download here.",dpWebGo:"Browse files",dpWebFiles:"File Library",dpWebGuide:"Guide",dpWebDl:"Download",dpWebDlDone:"Downloaded",dpWebStat:"693 files in 16 sections, last updated 15/12/2026.",dpWebAll:"All sections →",dpWebFSub:"Tele files for Unicore on Electro Cat. Pick a section below to browse and download.",
+ dpWebHero:"The Teleport Files Archive of ",dpWebSub:"Tele files for Unicore, Antiaddict and Waku (Genshin) on the Electro Cat server. All files are made by pxtk.08 and free to download here.",dpWebGo:"Browse files",dpWebFiles:"File Library",dpWebGuide:"Guide",dpWebDl:"Download",dpWebDlDone:"Downloaded",dpWebStat:"693 files in 16 sections, last updated 15/12/2026.",dpWebAll:"All sections →",dpWebFSub:"Tele files for Unicore, Antiaddict and Waku on Electro Cat. Pick a section below to browse and download.",
  dpIntroH:"Download from web & drag into app",dpIntroD:"Next I'll show you how to download files from the Electro Cat website and drop them into the app, in case the built-in download library has an error.",
  dpTip1H:"1/4 · Open the web file library",dpTip1D:"On the Electro Cat homepage, click **Browse files** right here to open the region catalog.",
  dpTip2H:"2/4 · Pick a region",dpTip2D:"Choose the map region you need (for example **{reg}**) to open its packs.",
@@ -194,7 +194,7 @@ ru:{title:"Добро пожаловать в Electro Cat",sub:"Первый р�
  uDoneH:"Попробуйте ещё",uDoneD:"При каждом нажатии «Применить» приложение обновляет waypoints.json и сохраняет старый файл в _electrocat_backup. Можете ещё покликать «Применить», а потом перейти к шагу 5.",
  uDone1D:"Как видно в мини-проводнике внизу, waypoints.json уже в папке uni. Переходите к шагу 5, когда будете готовы.",
  u4next:"К шагу 5",
- dpWebHero:"Архив вэйпоинтов ",dpWebSub:"Файлы телепорта для Unicore (Genshin) от pxtk.08, бесплатная загрузка.",dpWebGo:"Открыть каталог",dpWebFiles:"Каталог файлов",dpWebGuide:"Гид",dpWebDl:"Скачать",dpWebDlDone:"Скачано",dpWebStat:"693 файла в 16 разделах · обновлено 15/12/2026.",dpWebAll:"Все разделы →",dpWebFSub:"Выберите регион ниже, чтобы открыть и скачать .zip файлы.",
+ dpWebHero:"Архив вэйпоинтов ",dpWebSub:"Файлы телепорта для Unicore, Antiaddict и Waku (Genshin) от pxtk.08, бесплатная загрузка.",dpWebGo:"Открыть каталог",dpWebFiles:"Каталог файлов",dpWebGuide:"Гид",dpWebDl:"Скачать",dpWebDlDone:"Скачано",dpWebStat:"693 файла в 16 разделах · обновлено 15/12/2026.",dpWebAll:"Все разделы →",dpWebFSub:"Выберите регион ниже, чтобы открыть и скачать .zip файлы.",
  dpIntroH:"Загрузка с сайта и перетаскивание",dpIntroD:"Далее покажу, как скачать файлы с сайта Electro Cat и перетащить их в приложение, если встроенный каталог временно не работает.",
  dpTip1H:"1/4 · Откройте каталог на сайте",dpTip1D:"На главной странице сайта нажмите **Открыть каталог** прямо здесь.",
  dpTip2H:"2/4 · Выберите регион",dpTip2D:"Выберите нужный регион (например, **{reg}**), чтобы открыть его архивы.",
@@ -266,7 +266,7 @@ pt:{title:"Bem-vindo ao Electro Cat",sub:"Primeira vez por aqui? Em um minutinho
  uDoneH:"Teste à vontade",uDoneD:"Sempre que você clicar em Usar, o app troca o waypoints.json na pasta uni e salva o anterior em _electrocat_backup. Teste quantos quiser e clique em Passo 5 quando terminar.",
  uDone1D:"Como mostra a prévia abaixo, o waypoints.json já está dentro da pasta uni. Avance para o Passo 5 quando quiser.",
  u4next:"Passo 5",
- dpWebHero:"Arquivo de teleporte ",dpWebSub:"Arquivos de teleporte para Unicore (Genshin) feitos por pxtk.08, download gratuito.",dpWebGo:"Abrir biblioteca",dpWebFiles:"Biblioteca",dpWebGuide:"Guia",dpWebDl:"Baixar",dpWebDlDone:"Baixado",dpWebStat:"693 arquivos em 16 seções · atualizado em 15/12/2026.",dpWebAll:"Todas as seções →",dpWebFSub:"Escolha uma região abaixo para ver e baixar os arquivos .zip.",
+ dpWebHero:"Arquivo de teleporte ",dpWebSub:"Arquivos de teleporte para Unicore, Antiaddict e Waku (Genshin) feitos por pxtk.08, download gratuito.",dpWebGo:"Abrir biblioteca",dpWebFiles:"Biblioteca",dpWebGuide:"Guia",dpWebDl:"Baixar",dpWebDlDone:"Baixado",dpWebStat:"693 arquivos em 16 seções · atualizado em 15/12/2026.",dpWebAll:"Todas as seções →",dpWebFSub:"Escolha uma região abaixo para ver e baixar os arquivos .zip.",
  dpIntroH:"Baixar do site e arrastar para o app",dpIntroD:"A seguir vou mostrar como baixar arquivos do site Electro Cat e arrastá-los para o app, caso a biblioteca de downloads interna esteja com erro.",
  dpTip1H:"1/4 · Abra a biblioteca no site",dpTip1D:"Na página inicial do site Electro Cat, clique em **Abrir biblioteca** bem aqui.",
  dpTip2H:"2/4 · Escolha uma região",dpTip2D:"Escolha a região que precisa (por exemplo **{reg}**) para abrir os pacotes.",
@@ -338,7 +338,7 @@ zh:{title:"欢迎使用 Electro Cat",sub:"第一次用吗？花一分钟带你�
  uDoneH:"随便多点几次试试",uDoneD:"每次点“使用”都会自动替换 uni 里的 waypoints.json 并把旧版存进 _electrocat_backup。可以多点几次看左下角的变化，试好了点“进入第 5 步”。",
  uDone1D:"像左下角窗口展示的那样，waypoints.json 已经放进 uni 文件夹了。准备好后点“进入第 5 步”。",
  u4next:"进入第 5 步",
- dpWebHero:"传送文件藏书阁 ",dpWebSub:"Electro Cat 服务器 Unicore (原神) 传送文件库，pxtk.08 制作并免费下载。",dpWebGo:"进入文件库",dpWebFiles:"文件库",dpWebGuide:"指南",dpWebDl:"下载",dpWebDlDone:"下载完成",dpWebStat:"共 693 个文件、16 个分区 · 更新于 15/12/2026。",dpWebAll:"全部分区 →",dpWebFSub:"选择下方任意地区查看并下载对应的 .zip 文件。",
+ dpWebHero:"传送文件藏书阁 ",dpWebSub:"Electro Cat 服务器 Unicore、Antiaddict 和 Waku (原神) 传送文件库，pxtk.08 制作并免费下载。",dpWebGo:"进入文件库",dpWebFiles:"文件库",dpWebGuide:"指南",dpWebDl:"下载",dpWebDlDone:"下载完成",dpWebStat:"共 693 个文件、16 个分区 · 更新于 15/12/2026。",dpWebAll:"全部分区 →",dpWebFSub:"选择下方任意地区查看并下载对应的 .zip 文件。",
  dpIntroH:"从网页下载并拖入应用",dpIntroD:"接下来演示如何从 Electro Cat 网站下载文件并直接拖进应用，方便在内置下载库异常时备用。",
  dpTip1H:"1/4 · 打开网页文件库",dpTip1D:"在 Electro Cat 首页点击旁边的**进入文件库**按钮查看所有地区。",
  dpTip2H:"2/4 · 选择需要的地区",dpTip2D:"点选你要下载的地图地区（例如 **{reg}**）进入文件列表。",
@@ -410,7 +410,7 @@ ja:{title:"Electro Cat へようこそ",sub:"初めてですか？1分ほどで 
  uDoneH:"自由に試してみましょう",uDoneD:"「使用」を押すたびに uni 内の waypoints.json を自動更新し、前の版は _electrocat_backup に残します。好きなだけ試したら「ステップ 5 へ」を押してください。",
  uDone1D:"左下のプレビューの通り、waypoints.json が uni フォルダに入りました。準備ができたら「ステップ 5 へ」を押してください。",
  u4next:"ステップ 5 へ",
- dpWebHero:"ワープファイル庫 ",dpWebSub:"Electro Cat の Unicore (原神) 用ワープファイル集。pxtk.08 制作、無料ダウンロード。",dpWebGo:"ファイル庫へ",dpWebFiles:"ファイル庫",dpWebGuide:"ガイド",dpWebDl:"DL",dpWebDlDone:"完了",dpWebStat:"16 セクション・693 ファイル · 15/12/2026 更新。",dpWebAll:"すべて表示 →",dpWebFSub:"下の地域を選んで .zip ファイルをダウンロードします。",
+ dpWebHero:"ワープファイル庫 ",dpWebSub:"Electro Cat の Unicore・Antiaddict・Waku (原神) 用ワープファイル集。pxtk.08 制作、無料ダウンロード。",dpWebGo:"ファイル庫へ",dpWebFiles:"ファイル庫",dpWebGuide:"ガイド",dpWebDl:"DL",dpWebDlDone:"完了",dpWebStat:"16 セクション・693 ファイル · 15/12/2026 更新。",dpWebAll:"すべて表示 →",dpWebFSub:"下の地域を選んで .zip ファイルをダウンロードします。",
  dpIntroH:"Web から落としてドラッグ＆ドロップ",dpIntroD:"アプリ内のダウンロード機能が使えないときのために、Electro Cat 公式サイトから落としてアプリへ入れる手順を案内します。",
  dpTip1H:"1/4 · Web のファイル庫を開く",dpTip1D:"トップページからすぐ横の**ファイル庫へ**を押して地域一覧を開きます。",
  dpTip2H:"2/4 · 地域を選ぶ",dpTip2D:"必要な地域（例：**{reg}**）を選ぶとパック一覧が開きます。",
@@ -448,7 +448,298 @@ const REGH = {vi:"Chọn vùng đất",en:"Pick a region",ru:"Выбор рег�
 const LANG = () => (typeof S !== "undefined" && S.lang) || "vi";
 const esc2 = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const T = s => esc2(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-const L = () => STR[LANG()] || STR.vi;
+const isAntiTool = () => typeof TOOL !== "undefined" && TOOL === "anti";
+const appDirTool = () => (typeof TOOL !== "undefined" && TOOL === "waku") ? "waku" : "uni";
+const curDirObj = () => isAntiTool() ? null : ((typeof DIRS !== "undefined" && DIRS[appDirTool()]) || (typeof UNI !== "undefined" ? UNI : null));
+const ANTI_STR = {
+  vi: {
+    sub: "Lần đầu mở app hả? Để mình dẫn nhanh qua vài bước tải dữ liệu, bấm Dùng/Gộp bộ rồi Import thẳng vào Antiaddict nhé - mất tầm một phút thôi.",
+    g1h: "Đang ở chế độ Antiaddict",
+    g1d: "Nút này dùng để chuyển qua lại giữa các tool. Với **Antiaddict**, app sẽ tự tách file và copy sẵn đường dẫn vào clipboard để bạn dán thẳng vào tool. Tới bước 4 mình sẽ dẫn cả **file lẻ** lẫn **gộp bộ** nhé.",
+    u1D: "Bắt đầu với **file lẻ**: bấm thử nút **Dùng** đang sáng để app tách file và copy sẵn đường dẫn thư mục vào clipboard.",
+    u1DNoRd: "Nhớ đọc README nếu có nhé. Bắt đầu với **file lẻ**: bấm thử nút **Dùng** đang sáng để copy đường dẫn thư mục.",
+    u1W: "Bấm nút Dùng đang sáng (file lẻ).",
+    aaColH: "1/4 · Mở mục My Collections",
+    aaColD: "Qua cửa sổ Antiaddict bên dưới: bấm vào tab **My Collections** đang sáng (hoặc bấm **Tiếp**) để mở danh sách bộ waypoint.",
+    aaImpH: "2/4 · Bấm nút Import",
+    aaImpD: "Bấm nút **Import** màu tím đang sáng để mở hộp thoại chọn thư mục **Select Folder**.",
+    aaPasteH: "3/4 · Bấm Ctrl+V để dán đường dẫn",
+    aaPasteD: "App **đã copy sẵn đường dẫn vào clipboard** rồi đó! Ở hộp thoại Windows **Select Folder** vừa hiện ra, hãy bấm phím **Ctrl+V** trên bàn phím để dán thẳng vào ô **Folder:** nhé.",
+    aaSelH: "4/4 · Bấm Select Folder",
+    aaSelD: "Đường dẫn đã nằm gọn trong ô **Folder:** rồi. Bấm **Select Folder** để Antiaddict nhập ngay bộ waypoint vào danh sách.",
+    aaOk1H: "Nhập xong 1 file lẻ!",
+    aaOk1D: "Thấy thẻ **1 set** vừa hiện ra trong Antiaddict chưa? Giờ mình qua thử cách **Gộp bộ** nhiều file cùng lúc nhé.",
+    aaBdlBtn: "Thử Gộp bộ →",
+    u2H: "Giờ thử cách Gộp bộ nhé",
+    u2D: "Bấm nút **Gộp bộ** đang sáng trên thanh tìm kiếm để app gộp tất cả các bộ đang hiện vào 1 thư mục cha (mỗi bộ là 1 set) và copy sẵn đường dẫn.",
+    u2W: "Bấm nút Gộp bộ đang sáng trên thanh tìm kiếm.",
+    aaBImpH: "1/3 · Bấm Import lần nữa",
+    aaBImpD: "Vẫn ở **My Collections**, bấm **Import** để mở hộp thoại chọn thư mục.",
+    aaBPasteH: "2/3 · Bấm Ctrl+V dán đường dẫn Gộp bộ",
+    aaBPasteD: "Đường dẫn thư mục cha **đã được copy sẵn vào clipboard**! Hãy bấm phím **Ctrl+V** trên bàn phím để dán vào ô **Folder:**.",
+    aaBSelH: "3/3 · Bấm Select Folder",
+    aaBSelD: "Bấm **Select Folder** — Antiaddict sẽ gom hết thành **1 collection** có nhiều set bên trong!",
+    uDoneH: "Nắm gọn cả 2 cách rồi đó!",
+    uDoneD: "Cần chạy lẻ thì bấm **Dùng**, cần cả cụm nhiều bộ thì bấm **Gộp bộ**, rồi vào Antiaddict **My Collections → Import → Ctrl+V → Select Folder**. Xem xong bấm **Sang bước 5** nhé.",
+    uDone1D: "Giờ bạn cứ bấm thử **Dùng** hoặc **Gộp bộ** thoải mái xem khung Antiaddict cập nhật theo, xong thì bấm **Sang bước 5** nhé.",
+    doneD: "Bạn đã nắm gọn cách tải file, Import file lẻ & Gộp bộ vào Antiaddict, kéo thả .zip và tùy biến giao diện rồi. Giờ mở game và trải nghiệm nhé.",
+    aaSingleTag: "File lẻ",
+    aaBundleTag: "Gộp bộ",
+    aaNoCol: "Chưa có collection nào",
+    aaNoColSub: "Bấm My Collections ở trên để bắt đầu",
+    aaSet1: "1 set · {n} waypoints",
+    aaSetN: "{s} sets · {n} waypoints",
+    aaFootIdle: "Chọn nút đang sáng bên trên",
+    aaFootCol: "Bấm tab My Collections",
+    aaFootImp: "Bấm nút Import màu tím",
+    aaFootPaste: "Đường dẫn đã copy vào clipboard — bấm phím Ctrl+V",
+    aaFootSel: "Bấm Select Folder để nhập",
+    aaFootDone: "✓ Đã nhập xong vào My Collections!",
+  },
+  en: {
+    sub: "First time here? Let me walk you through downloading packs, using single files or Bundle, and importing straight into Antiaddict - takes about a minute.",
+    g1h: "You're in Antiaddict mode",
+    g1d: "Use this dropdown to switch tools anytime. For **Antiaddict**, Electro Cat automatically prepares your pack and copies its folder path to your clipboard. At Step 4 I'll walk you through both **single pack** and **Bundle**.",
+    u1D: "Start with a **single pack**: click the highlighted **Use** button to split the file and copy its folder path to your clipboard.",
+    u1DNoRd: "Check the README when available. Start with a **single pack**: click the highlighted **Use** button to copy its folder path.",
+    u1W: "Click the highlighted Use button (single pack).",
+    aaColH: "1/4 · Open My Collections",
+    aaColD: "In the mini Antiaddict window below, click the glowing **My Collections** tab (or press **Next**) to open your collections.",
+    aaImpH: "2/4 · Click Import",
+    aaImpD: "Click the glowing purple **Import** button to open the **Select Folder** picker.",
+    aaPasteH: "3/4 · Press Ctrl+V to paste path",
+    aaPasteD: "The folder path is **already copied to your clipboard**! In the Windows **Select Folder** dialog below, press **Ctrl+V** on your keyboard to paste it into the **Folder:** box.",
+    aaSelH: "4/4 · Click Select Folder",
+    aaSelD: "Now click **Select Folder** — Antiaddict imports your pack right into the list.",
+    aaOk1H: "Single pack imported!",
+    aaOk1D: "See the **1 set** card inside Antiaddict? Next, let's try **Bundle** to import multiple packs at once.",
+    aaBdlBtn: "Try Bundle →",
+    u2H: "Now try Bundle",
+    u2D: "Click the highlighted **Bundle** button on the toolbar to pack every visible row into one parent folder (each row becomes a set) and copy its path.",
+    u2W: "Click the highlighted Bundle button on the toolbar.",
+    aaBImpH: "1/3 · Click Import again",
+    aaBImpD: "Still inside **My Collections**, click **Import** to open the folder picker.",
+    aaBPasteH: "2/3 · Press Ctrl+V to paste Bundle path",
+    aaBPasteD: "The bundled folder path is **already copied to your clipboard**! Press **Ctrl+V** on your keyboard to paste it into **Folder:**.",
+    aaBSelH: "3/3 · Click Select Folder",
+    aaBSelD: "Click **Select Folder** — Antiaddict imports everything as **1 collection** with multiple sets inside!",
+    uDoneH: "You've got both flows!",
+    uDoneD: "Use **Use** for a single pack or **Bundle** for multiple packs, then in Antiaddict: **My Collections → Import → Ctrl+V → Select Folder**. Ready? Click **Step 5**.",
+    uDone1D: "Feel free to click **Use** or **Bundle** to watch the preview update, then click **Step 5**.",
+    doneD: "You've covered downloading packs, single & Bundle imports into Antiaddict, dragging .zip files, and customizing the look. Enjoy!",
+    aaSingleTag: "Single",
+    aaBundleTag: "Bundle",
+    aaNoCol: "No recent collections",
+    aaNoColSub: "Click My Collections above to start",
+    aaSet1: "1 set · {n} waypoints",
+    aaSetN: "{s} sets · {n} waypoints",
+    aaFootIdle: "Click the glowing button above",
+    aaFootCol: "Click the My Collections tab",
+    aaFootImp: "Click the purple Import button",
+    aaFootPaste: "Copied to clipboard — press Ctrl+V on keyboard",
+    aaFootSel: "Click Select Folder to import",
+    aaFootDone: "✓ Imported into My Collections!",
+  },
+  ru: {
+    sub: "Первый раз здесь? За минуту покажу, как скачать наборы, использовать одиночный файл или Объединить и импортировать прямо в Antiaddict.",
+    g1h: "Вы в режиме Antiaddict",
+    g1d: "Этой кнопкой можно в любой момент сменить инструмент. Для **Antiaddict** приложение само готовит файлы и копирует путь к папке в буфер обмена. На шаге 4 покажу **одиночный файл** и **объединённый набор**.",
+    u1D: "Начнём с **одиночного файла**: нажмите **Применить**, чтобы скопировать путь к папке.",
+    u1DNoRd: "Читайте README при наличии. Нажмите **Применить**, чтобы скопировать путь к папке.",
+    u1W: "Нажмите «Применить» (одиночный файл).",
+    aaColH: "1/4 · Откройте My Collections",
+    aaColD: "В окне Antiaddict внизу нажмите вкладку **My Collections** (или **Далее**).",
+    aaImpH: "2/4 · Нажмите Import",
+    aaImpD: "Нажмите фиолетовую кнопку **Import**, чтобы открыть выбор папки.",
+    aaPasteH: "3/4 · Нажмите Ctrl+V",
+    aaPasteD: "Путь к папке **уже скопирован в буфер обмена**! В окне Windows **Select Folder** ниже нажмите **Ctrl+V** на клавиатуре, чтобы вставить его в поле **Folder:**.",
+    aaSelH: "4/4 · Нажмите Select Folder",
+    aaSelD: "Нажмите **Select Folder** — набор сразу появится в списке.",
+    aaOk1H: "Одиночный набор добавлен!",
+    aaOk1D: "Теперь попробуем **Объединить** сразу несколько наборов.",
+    aaBdlBtn: "Попробовать Объединить →",
+    u2H: "Теперь попробуйте Объединить",
+    u2D: "Нажмите кнопку **Объединить** на панели поиска, чтобы собрать все видимые наборы в одну папку.",
+    u2W: "Нажмите кнопку «Объединить».",
+    aaBImpH: "1/3 · Снова нажмите Import",
+    aaBImpD: "В **My Collections** нажмите **Import**.",
+    aaBPasteH: "2/3 · Нажмите Ctrl+V (набор)",
+    aaBPasteD: "Путь к объединённой папке **уже в буфере обмена**! Нажмите **Ctrl+V** на клавиатуре для вставки в поле **Folder:**.",
+    aaBSelH: "3/3 · Нажмите Select Folder",
+    aaBSelD: "Antiaddict импортирует всё как **1 collection** с несколькими sets!",
+    uDoneH: "Оба способа готовы!",
+    uDoneD: "Для одного набора — **Применить**, для нескольких — **Объединить**, затем в Antiaddict: **My Collections → Import → Ctrl+V → Select Folder**.",
+    uDone1D: "Можете ещё покликать **Применить** / **Объединить** или перейти к шагу 5.",
+    doneD: "Вы освоили загрузку, одиночный и групповой импорт в Antiaddict, .zip и настройку темы.",
+    aaSingleTag: "1 файл",
+    aaBundleTag: "Набор",
+    aaNoCol: "Коллекций пока нет",
+    aaNoColSub: "Нажмите My Collections выше",
+    aaSet1: "1 set · {n} waypoints",
+    aaSetN: "{s} sets · {n} waypoints",
+    aaFootIdle: "Нажмите подсвеченную кнопку",
+    aaFootCol: "Нажмите вкладку My Collections",
+    aaFootImp: "Нажмите кнопку Import",
+    aaFootPaste: "Путь в буфере — нажмите Ctrl+V",
+    aaFootSel: "Нажмите Select Folder",
+    aaFootDone: "✓ Импортировано в My Collections!",
+  },
+  pt: {
+    sub: "Primeira vez por aqui? Em um minutinho te mostro como baixar pacotes, usar arquivo único ou Agrupar e importar direto no Antiaddict.",
+    g1h: "Você está no modo Antiaddict",
+    g1d: "Use este menu para trocar de ferramenta quando quiser. No **Antiaddict**, o app prepara os arquivos e copia o caminho da pasta para a área de transferência. No Passo 4 mostro **arquivo único** e **Agrupar**.",
+    u1D: "Comece com **arquivo único**: clique em **Usar** para copiar o caminho da pasta.",
+    u1DNoRd: "Leia o README se houver. Clique em **Usar** para copiar o caminho da pasta.",
+    u1W: "Clique em Usar (arquivo único).",
+    aaColH: "1/4 · Abra My Collections",
+    aaColD: "Na janela do Antiaddict abaixo, clique na aba **My Collections** (ou **Próximo**).",
+    aaImpH: "2/4 · Clique em Import",
+    aaImpD: "Clique no botão roxo **Import** para abrir o seletor de pasta.",
+    aaPasteH: "3/4 · Pressione Ctrl+V",
+    aaPasteD: "O caminho **já foi copiado para a área de transferência**! Na janela do Windows **Select Folder** abaixo, pressione **Ctrl+V** no teclado para colar em **Folder:**.",
+    aaSelH: "4/4 · Clique em Select Folder",
+    aaSelD: "Clique em **Select Folder** — o pacote entra direto na lista.",
+    aaOk1H: "Pacote único importado!",
+    aaOk1D: "Agora vamos testar **Agrupar** vários pacotes de uma vez.",
+    aaBdlBtn: "Testar Agrupar →",
+    u2H: "Agora teste Agrupar",
+    u2D: "Clique em **Agrupar** na barra de busca para juntar todos os pacotes visíveis em uma única pasta.",
+    u2W: "Clique no botão Agrupar.",
+    aaBImpH: "1/3 · Clique em Import de novo",
+    aaBImpD: "Em **My Collections**, clique em **Import**.",
+    aaBPasteH: "2/3 · Pressione Ctrl+V (Agrupar)",
+    aaBPasteD: "O caminho da pasta agrupada **já está na área de transferência**! Pressione **Ctrl+V** no teclado para colar em **Folder:**.",
+    aaBSelH: "3/3 · Clique em Select Folder",
+    aaBSelD: "O Antiaddict importa tudo como **1 collection** com vários sets!",
+    uDoneH: "Você dominou os 2 jeitos!",
+    uDoneD: "Para um pacote use **Usar**, para vários use **Agrupar**, e no Antiaddict faça **My Collections → Import → Ctrl+V → Select Folder**.",
+    uDone1D: "Clique à vontade em **Usar** / **Agrupar** ou avance para o Passo 5.",
+    doneD: "Você já domina downloads, importação única e Agrupar no Antiaddict, .zip e temas!",
+    aaSingleTag: "Único",
+    aaBundleTag: "Agrupar",
+    aaNoCol: "Nenhuma coleção ainda",
+    aaNoColSub: "Clique em My Collections acima",
+    aaSet1: "1 set · {n} waypoints",
+    aaSetN: "{s} sets · {n} waypoints",
+    aaFootIdle: "Clique no botão destacado",
+    aaFootCol: "Clique em My Collections",
+    aaFootImp: "Clique no botão Import",
+    aaFootPaste: "Copiado — pressione Ctrl+V no teclado",
+    aaFootSel: "Clique em Select Folder",
+    aaFootDone: "✓ Importado em My Collections!",
+  },
+  zh: {
+    sub: "第一次用吗？花一分钟带你快速走一遍下载数据、使用/打包并直接导入 Antiaddict 的流程。",
+    g1h: "当前为 Antiaddict 模式",
+    g1d: "点这个按钮可以随时切换工具。在 **Antiaddict** 模式下，应用会自动准备文件并把文件夹路径复制到剪贴板。第 4 步会分别演示**单个文件**和**打包**导入。",
+    u1D: "先试**单个文件**：点击亮起的 **使用** 复制文件夹路径。",
+    u1DNoRd: "有 README 记得先看。点击亮起的 **使用** 复制文件夹路径。",
+    u1W: "点击亮起的“使用”（单个文件）。",
+    aaColH: "1/4 · 打开 My Collections",
+    aaColD: "在下方 Antiaddict 窗口中点击 **My Collections** 标签（或点 **下一步**）。",
+    aaImpH: "2/4 · 点击 Import",
+    aaImpD: "点击紫色的 **Import** 按钮打开文件夹选择窗口。",
+    aaPasteH: "3/4 · 按 Ctrl+V 粘贴路径",
+    aaPasteD: "路径**已自动复制到剪贴板**！在下方的 Windows **Select Folder** 窗口中，按键盘上的 **Ctrl+V** 粘贴到 **Folder:** 框里。",
+    aaSelH: "4/4 · 点击 Select Folder",
+    aaSelD: "点击 **Select Folder**，数据包就会立即导入列表。",
+    aaOk1H: "单个文件已导入！",
+    aaOk1D: "接下来试试 **打包** 一次导入多个数据包。",
+    aaBdlBtn: "试试打包 →",
+    u2H: "现在试试打包",
+    u2D: "点击工具栏的 **打包** 按钮，把当前显示的所有包合并到一个文件夹并复制路径。",
+    u2W: "点击亮起的“打包”按钮。",
+    aaBImpH: "1/3 · 再次点击 Import",
+    aaBImpD: "在 **My Collections** 中点击 **Import**。",
+    aaBPasteH: "2/3 · 按 Ctrl+V 粘贴打包路径",
+    aaBPasteD: "打包文件夹路径**已复制到剪贴板**！请按键盘 **Ctrl+V** 粘贴到 **Folder:** 框。",
+    aaBSelH: "3/3 · 点击 Select Folder",
+    aaBSelD: "Antiaddict 会把所有包合并成 **1 个 collection**（含多个 set）！",
+    uDoneH: "两种方式都学会啦！",
+    uDoneD: "单个用 **使用**，多个用 **打包**，然后在 Antiaddict：**My Collections → Import → Ctrl+V → Select Folder**。",
+    uDone1D: "可以继续点击 **使用** / **打包** 预览，准备好后点 **进入第 5 步**。",
+    doneD: "你已熟悉 Antiaddict 的下载、单个与打包导入、拖入 .zip 和主题自定义！",
+    aaSingleTag: "单个",
+    aaBundleTag: "打包",
+    aaNoCol: "暂无集合",
+    aaNoColSub: "点击上方 My Collections 开始",
+    aaSet1: "1 set · {n} waypoints",
+    aaSetN: "{s} sets · {n} waypoints",
+    aaFootIdle: "点击上方高亮按钮",
+    aaFootCol: "点击 My Collections 标签",
+    aaFootImp: "点击 Import 按钮",
+    aaFootPaste: "已复制到剪贴板 — 请按键盘 Ctrl+V",
+    aaFootSel: "点击 Select Folder 导入",
+    aaFootDone: "✓ 已导入 My Collections！",
+  },
+  ja: {
+    sub: "初めてですか？1分ほどでデータのダウンロード、使用/まとめる、Antiaddict へのインポート方法を案内します。",
+    g1h: "Antiaddict モードです",
+    g1d: "このボタンでいつでもツールを切り替えられます。**Antiaddict** ではファイルを展開し、フォルダパスをクリップボードへ自動コピーします。ステップ 4 で **単体** と **まとめる** の両方を実演します。",
+    u1D: "まずは **単体ファイル**：光っている **使用** を押してパスをコピーします。",
+    u1DNoRd: "README があれば先に確認。**使用** を押してパスをコピーします。",
+    u1W: "「使用」ボタンを押してください（単体）。",
+    aaColH: "1/4 · My Collections を開く",
+    aaColD: "下の Antiaddict ウィンドウで **My Collections** タブ（または **次へ**）を押します。",
+    aaImpH: "2/4 · Import を押す",
+    aaImpD: "紫の **Import** ボタンを押してフォルダ選択を開きます。",
+    aaPasteH: "3/4 · Ctrl+V でパスを貼り付け",
+    aaPasteD: "パスは**すでにクリップボードにコピー済み**です！下の Windows **Select Folder** ウィンドウで、キーボードの **Ctrl+V** を押して **Folder:** 欄に貼り付けてください。",
+    aaSelH: "4/4 · Select Folder を押す",
+    aaSelD: "**Select Folder** を押すとすぐリストに追加されます。",
+    aaOk1H: "単体インポート完了！",
+    aaOk1D: "次は **まとめる** で複数パックを一括インポートしてみましょう。",
+    aaBdlBtn: "まとめるを試す →",
+    u2H: "次は「まとめる」を試す",
+    u2D: "ツールバーの **まとめる** を押すと表示中の全パックを 1 フォルダにまとめてパスをコピーします。",
+    u2W: "「まとめる」ボタンを押してください。",
+    aaBImpH: "1/3 · もう一度 Import",
+    aaBImpD: "**My Collections** 内の **Import** を押します。",
+    aaBPasteH: "2/3 · Ctrl+V でまとめパスを貼り付け",
+    aaBPasteD: "まとめたフォルダのパスも**クリップボードにコピー済み**です！キーボードの **Ctrl+V** を押して **Folder:** 欄に貼り付けてください。",
+    aaBSelH: "3/3 · Select Folder を押す",
+    aaBSelD: "複数の set を含む **1 つの collection** としてまとめて追加されます！",
+    uDoneH: "2 つの手順をマスター！",
+    uDoneD: "単体は **使用**、一括は **まとめる** → Antiaddict で **My Collections → Import → Ctrl+V → Select Folder**。",
+    uDone1D: "自由に **使用** / **まとめる** を試したら **ステップ 5 へ** を押してください。",
+    doneD: "ダウンロード、単体・まとめインポート、.zip ドロップ、テーマ設定まで完了です！",
+    aaSingleTag: "単体",
+    aaBundleTag: "まとめ",
+    aaNoCol: "コレクションなし",
+    aaNoColSub: "上の My Collections を押して開始",
+    aaSet1: "1 set · {n} waypoints",
+    aaSetN: "{s} sets · {n} waypoints",
+    aaFootIdle: "光っているボタンを押してください",
+    aaFootCol: "My Collections タブを押す",
+    aaFootImp: "紫の Import ボタンを押す",
+    aaFootPaste: "コピー済み — キーボードで Ctrl+V",
+    aaFootSel: "Select Folder を押す",
+    aaFootDone: "✓ My Collections に追加完了！",
+  },
+};
+const WAKU_L_CACHE = {}, ANTI_L_CACHE = {};
+const L = () => {
+  const lg = LANG(), base = STR[lg] || STR.vi;
+  if (isAntiTool()) {
+    if (ANTI_L_CACHE[lg]) return ANTI_L_CACHE[lg];
+    const ov = ANTI_STR[lg] || ANTI_STR.vi;
+    const o = Object.assign({}, base, ov);
+    return (ANTI_L_CACHE[lg] = o);
+  }
+  if (appDirTool() !== "waku") return base;
+  if (WAKU_L_CACHE[lg]) return WAKU_L_CACHE[lg];
+  const o = {};
+  for (const k in base) {
+    const v = base[k];
+    o[k] = typeof v === "string" && k !== "dpWebSub" && k !== "dpWebFSub" ? v.replace(/\buni\b/g, "teleports").replace(/\bUnicore\b/g, "Waku") : v;
+  }
+  const tl = typeof TOOL_L !== "undefined" && (TOOL_L[lg] || TOOL_L.vi);
+  if (tl) {
+    if (tl.wakuDesc) o.g1d = tl.wakuDesc;
+    if (tl.wakuNone) o.g1none = tl.wakuNone;
+  }
+  return (WAKU_L_CACHE[lg] = o);
+};
 const vis = el => {
   if (!el || el.hidden) return false;
   const cs = getComputedStyle(el);
@@ -569,7 +860,7 @@ function endPick() {
 /* ---------- 2. hướng dẫn tương tác trực tiếp (8 bước: Cài đặt uni -> Kho tải -> Sidebar -> Giao diện & Dùng -> Kéo thả .zip -> Không Chính Thức -> Giao diện -> Hỗ trợ Discord & Website) ---------- */
 const TOTAL_STEPS = 8;
 let phase = "", el = null, timer = 0, stepT = 0, cardT = 0, subIdx = 0, mainPaused = false;
-let gearManual = false, gearWaitReady = false, hidModal = false, dlSeenBusy = false, usedIdx1 = "", usedSingle = false, rdOpened = false, closingStaged = false, syncOpenAt = 0, syncReadyScheduled = false, syncDemoTick = null, syncDemoT = 0, syncDemoT2 = 0;
+let gearManual = false, gearWaitReady = false, hidModal = false, dlSeenBusy = false, usedIdx1 = "", usedSingle = false, rdOpened = false, closingStaged = false, syncOpenAt = 0, syncReadyScheduled = false, syncDemoTick = null, syncDemoT = 0, syncDemoT2 = 0, syncExitAt = 0;
 let uniPopState = null, demoActive = false, demoUsed = -1, demoMode = "off", dropTimers = [], dropTargetReg = "", dropStage = 0, dropBusy = false, dropCtx = null;
 let unoffReturn = null, unoffWasCollapsed = null, unoffSimTimers = [], unoffSimStage = "", unoffSimRunning = false, themeSnap = null, themeIdx = 1, wpDemoOn = false, thBarSwapT = 0, activeVt = null;
 let collabTaps = 0, collabTapAt = 0, collabTapT = 0, collabAutoRunning = false;
@@ -637,17 +928,378 @@ function readUseInfo(btn, idxStr) {
   const nm = row && row.querySelector(".fn") ? row.querySelector(".fn").textContent.trim() : "waypoints";
   return { name: nm || "waypoints", points: null };
 }
-function showUniPop(info, isReplace, animate = true) {
+let aaStage = "", aaMode = "single", aaInfo = null;
+function readAaBundleInfo() {
+  const list = (typeof CUR !== "undefined" && Array.isArray(CUR)) ? CUR.filter(f => f && f.points != null) : [];
+  if (list.length) {
+    const sets = list.length;
+    const points = list.reduce((a, f) => a + Number(f.points || 0), 0);
+    const items = list.slice(0, 3).map(f => ({ name: String(f.name || f.file || "Set"), points: Number(f.points || 0) }));
+    const reg = (typeof rname === "function" ? rname() : "Region");
+    const kind = (typeof kindText === "function" && typeof S !== "undefined" ? kindText(S.region, S.kind) : "Split");
+    return { name: reg + " - " + kind, sets, points, items };
+  }
+  const t = L();
+  return { name: "Mondstadt - Split", sets: 2, points: 362, items: [{ name: t.dm1, points: 263 }, { name: t.dm2, points: 99 }] };
+}
+function renderAaPop(animate = true) {
   const u = uniPop(), t = L();
-  u.classList.remove("dlmode");
-  const dirRaw = (typeof UNI !== "undefined" && UNI && UNI.dir) ? String(UNI.dir) : "C:\\uni";
-  const target = (typeof UNI !== "undefined" && UNI && UNI.target) ? String(UNI.target) : "waypoints.json";
+  u.classList.remove("dlmode", "wkmode");
+  u.classList.add("aamode");
+  const info = aaInfo || { name: t.dm1, sets: 1, points: 263, items: [{ name: t.dm1, points: 263 }] };
+  const safeNm = String(info.name || "Pack").replace(/[<>:"/\\|?*]/g, "_").trim();
+  const pastePath = "%TEMP%\\electrocat-aa\\" + safeNm;
+  const inCol = aaStage !== "col" && aaStage !== "";
+  const isIdle = !aaStage;
+  const setsCount = info.sets > 1 ? (info.sets + " sets") : "1 set";
+  const wpsCount = info.points + " waypoints";
+
+  const IC = {
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 4 5.8 4 9s-1.5 6.3-4 9c-2.5-2.7-4-5.8-4-9s1.5-6.3 4-9Z"/></svg>',
+    pad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="3"/><path d="M7 12h4M9 10v4M16 11h.01M18 13h.01" stroke-linecap="round"/></svg>',
+    cmd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 9H6a3 3 0 1 1 3-3v12a3 3 0 1 1-3-3h12a3 3 0 1 1-3 3V6a3 3 0 1 1 3 3h-3Z"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke-linecap="round"/></svg>',
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+    compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z" stroke-linejoin="round"/></svg>',
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>',
+    drive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 13h16v6H4z"/><path d="M6 13l2-7h8l2 7"/><circle cx="8" cy="16" r=".8" fill="currentColor"/></svg>',
+  };
+
+  let bodyHtml = "";
+  if (isIdle || aaStage === "col") {
+    bodyHtml = '<div class="ecaa-empty"><div><b style="color:#e5e6f2;display:block;margin-bottom:2px">' + esc2(t.aaNoCol || "No recent collections") + '</b>' + esc2(t.aaNoColSub || "") + '</div></div>';
+  } else if (aaStage === "imp") {
+    bodyHtml = '<div class="ecaa-act"><button type="button" class="ecaa-btn">+ Create</button>'
+      + '<button type="button" class="ecaa-btn pri hot" data-aa-act="imp">Import</button></div>'
+      + '<div class="ecaa-empty">' + esc2(t.aaFootImp || "Click Import") + '</div>';
+  } else if (aaStage === "paste" || aaStage === "sel") {
+    const pasted = aaStage === "sel";
+    bodyHtml = '<div class="ecaa-wdlg">'
+      + '<div class="ecaa-wbar"><span>Select Folder</span><span style="opacity:.6">×</span></div>'
+      + '<div class="ecaa-waddr"><span>← → ↑</span><span>This PC › Documents</span></div>'
+      + '<div class="ecaa-wbody">'
+      + '<div class="ecaa-wside"><span>Desktop</span><span>Downloads</span><span class="on">Documents</span><span>Pictures</span></div>'
+      + '<div class="ecaa-wmain">' + (pasted ? esc2(t.aaFootSel || "Click Select Folder") : '<span class="ecaa-wkbd">Ctrl + V</span>') + '</div>'
+      + '</div>'
+      + '<div class="ecaa-wfoot">'
+      + '<div class="ecaa-wrow"><label>Folder:</label><div class="ecaa-winp' + (pasted ? '' : ' hot') + '">' + esc2(pasted ? pastePath : "Press Ctrl+V…") + '</div></div>'
+      + '<div class="ecaa-dlg-act"><button type="button" class="ecaa-btn' + (pasted ? ' pri hot" data-aa-act="sel' : '') + '">Select Folder</button><span class="ecaa-btn" style="opacity:.65">Cancel</span></div>'
+      + '</div></div>';
+  } else {
+    const subRows = (info.items || []).slice(0, 3).map(it =>
+      '<div class="ecaa-set"><span>' + esc2(it.name) + '</span><span>' + esc2(it.points) + ' pts</span></div>'
+    ).join("");
+    bodyHtml = '<div class="ecaa-card">'
+      + '<div class="ecaa-card-hd"><b>' + IC.drive + esc2(info.name) + '</b><span>' + esc2(setsCount) + '</span></div>'
+      + '<div class="ecaa-card-sub"><em>Imported waypoint set!</em><span>' + esc2(wpsCount) + '</span></div>'
+      + (subRows && info.sets > 1 ? '<div class="ecaa-sets">' + subRows + '</div>' : '')
+      + '</div>';
+  }
+
+  const footTxt = aaStage === "col" ? t.aaFootCol
+    : aaStage === "imp" ? t.aaFootImp
+    : aaStage === "paste" ? t.aaFootPaste
+    : aaStage === "sel" ? t.aaFootSel
+    : aaStage === "done" ? t.aaFootDone
+    : t.aaFootIdle;
+
+  u.innerHTML = '<div class="ecaa-shell">'
+    + '<div class="ecaa-rail"><img src="img/tool-anti.png" alt="">'
+    + '<div class="ecaa-ric">' + IC.user + '</div>'
+    + '<div class="ecaa-ric">' + IC.globe + '</div>'
+    + '<div class="ecaa-ric">' + IC.pad + '</div>'
+    + '<div class="ecaa-ric">' + IC.cmd + '</div>'
+    + '<div class="ecaa-ric on" title="Waypoints">' + IC.pin + '</div>'
+    + '<div class="ecaa-ric">' + IC.gear + '</div>'
+    + '<div class="ecaa-ric bot">' + IC.key + '</div>'
+    + '</div>'
+    + '<div class="ecaa-main">'
+    + '<div class="ecaa-top"><b>Waypoints</b><div class="ecaa-tbtns" aria-hidden="true"><span class="ecaa-tbtn">' + IC.search + 'Search</span><span class="ecaa-tbtn save">Save</span></div></div>'
+    + '<div class="ecaa-panel">'
+    + '<div class="ecaa-crumb">' + IC.home + '<span>Home</span></div>'
+    + '<div class="ecaa-tabs">'
+    + '<div class="ecaa-tab">' + IC.gear + '<span>Settings</span></div>'
+    + '<div class="ecaa-tab">' + IC.compass + '<span>Browse</span></div>'
+    + '<button type="button" class="ecaa-tab' + (inCol ? ' on' : '') + (aaStage === "col" ? ' hot" data-aa-act="col' : '') + '">' + IC.file + '<span>My Collections</span></button>'
+    + '</div>'
+    + '<div class="ecaa-body">' + bodyHtml + '</div>'
+    + '</div>'
+    + '<div class="ecaa-foot"><span class="' + (aaStage === "done" ? 'ok' : '') + '">' + esc2(footTxt || "") + '</span></div>'
+    + '</div></div>';
+  fade(u, true);
+  if (animate && !noMotion()) {
+    u.classList.remove("pasting");
+    void u.offsetWidth;
+    u.classList.add("pasting");
+    clearTimeout(u._pt);
+    u._pt = setTimeout(() => u.classList.remove("pasting"), 520);
+  }
+}
+function enterAaStep(mode, stage) {
+  clearTimeout(stepT); showWait("");
+  aaMode = mode; aaStage = stage;
+  phase = mode === "bundle" ? "aaFlow2" : "aaFlow1";
+  mainPaused = false; el = null;
+  ringShow(false, false);
+  renderAaPop(true);
+  const t = L();
+  const isB = mode === "bundle";
+  let h, d, actAttr = "data-aanext", actLabel = t.next, dotIdx = 0, dotTot = isB ? 3 : 4;
+  if (!isB) {
+    if (stage === "col") { h = t.aaColH; d = t.aaColD; dotIdx = 0; }
+    else if (stage === "imp") { h = t.aaImpH; d = t.aaImpD; dotIdx = 1; }
+    else if (stage === "paste") { h = t.aaPasteH; d = t.aaPasteD; dotIdx = 2; }
+    else if (stage === "sel") { h = t.aaSelH; d = t.aaSelD; dotIdx = 3; }
+    else { h = t.aaOk1H; d = t.aaOk1D; dotIdx = 3; actLabel = t.aaBdlBtn || t.next; }
+  } else {
+    if (stage === "imp") { h = t.aaBImpH; d = t.aaBImpD; dotIdx = 0; }
+    else if (stage === "paste") { h = t.aaBPasteH; d = t.aaBPasteD; dotIdx = 1; }
+    else if (stage === "sel") { h = t.aaBSelH; d = t.aaBSelD; dotIdx = 2; }
+    else { enterUseDone(false); return; }
+  }
+  dockCard({
+    step: t.of.replace("{a}", 4).replace("{b}", TOTAL_STEPS),
+    h, d, chip: "",
+    dots: { idx: dotIdx, total: dotTot },
+    prev: false, actAttr, actLabel,
+  });
+}
+function advanceAaStep() {
+  if (aaMode === "single") {
+    if (aaStage === "col") enterAaStep("single", "imp");
+    else if (aaStage === "imp") enterAaStep("single", "paste");
+    else if (aaStage === "paste") enterAaStep("single", "sel");
+    else if (aaStage === "sel") enterAaStep("single", "done");
+    else {
+      const bdl = $("aaBundle");
+      if (bdl && vis(bdl)) enterUseIntro2(bdl, false);
+      else { aaInfo = readAaBundleInfo(); enterAaStep("bundle", "imp"); }
+    }
+  } else {
+    if (aaStage === "imp") enterAaStep("bundle", "paste");
+    else if (aaStage === "paste") enterAaStep("bundle", "sel");
+    else enterUseDone(false);
+  }
+}
+let wkPendingReload = false, wkLastInfo = null;
+function renderWakuPop(info, isReplace, animate = true, fromReload = false) {
+  const u = uniPop(), isVi = LANG() === "vi";
+  u.classList.remove("dlmode", "aamode");
+  u.classList.add("wkmode");
+  const isEmpty = !info || info.empty;
+  if (isEmpty) { wkPendingReload = false; wkLastInfo = null; }
+  else if (!fromReload) { wkPendingReload = true; wkLastInfo = info; }
+  const pts = !isEmpty && info && info.points != null ? Number(info.points) : 0;
+  const nm = !isEmpty && info && info.name ? String(info.name) : "waypoints";
+  const dObj = curDirObj();
+  const dirRaw = (dObj && dObj.dir) ? String(dObj.dir) : "C:\\WakuLauncher\\teleports";
+  uniPopState = isEmpty ? { empty: true } : { name: nm, points: pts, kbNum: Math.max(1, Math.round(pts * 0.085)), time: (info && info.time) || fmtExDate(new Date()), bakTime: (info && info.time) || fmtExDate(new Date()), isReplace: !!isReplace };
+  const loaded = !isEmpty && !wkPendingReload;
+  const IC = {
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke-linecap="round"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M15 4l5 5-4 2-3 3v4l-3-3-4 4 4-4-3-3h4l3-3 2-4Z"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M6.5 6.8C4.4 8.2 3 10 3 12c1.8 4 5.5 6.5 9 6.5 1.8 0 3.5-.6 5-1.6M9.9 5.6c.7-.1 1.4-.1 2.1-.1 3.5 0 7.2 2.5 9 6.5-.5 1.2-1.3 2.3-2.2 3.2"/></svg>',
+  };
+  const nav = [
+    [isVi ? "Trang chủ" : "Home", false],
+    [isVi ? "Người chơi" : "Player", false],
+    [isVi ? "Chiến đấu" : "Combat", false],
+    [isVi ? "Thế giới" : "World", false],
+    ["ESP", false],
+    [isVi ? "Dịch chuyển" : "Teleport", true],
+    [isVi ? "Hiển thị" : "Visual", false],
+    [isVi ? "Bản đồ" : "Map", false],
+  ].map(([lb, on]) => '<div class="ecwk-nav' + (on ? ' on' : '') + '">' + esc2(lb) + '</div>').join("");
+  const toastHtml = loaded ? '<div class="ecwk-toast"><i>✓</i><span>' + esc2(isVi ? ("Đã nạp lộ trình: waypoints (" + pts + " điểm)") : ("Route loaded: waypoints (" + pts + " pts)")) + '</span></div>' : "";
+  const listHtml = !loaded
+    ? '<div class="ecwk-empty">' + esc2(wkPendingReload ? (isVi ? "Bấm \"Nạp lộ trình\" bên trái để nạp file mới" : "Click \"Load route\" on the left") : (isVi ? "Chưa có điểm TP" : "No TP points")) + '</div>'
+    : [1, 2, 3, 4].map(i =>
+        '<div class="ecwk-item' + (i === 1 ? ' on' : '') + '"><div><b>#' + i + ' (' + (264 + i) + ') ' + esc2(nm) + '</b><small>' + (1417 - i * 149) + ', ' + (318 - i * 59) + ', ' + (-1968 + i * 285) + '</small></div>'
+        + '<span class="ecwk-ib"><i class="skip">' + (isVi ? "Chưa" : "Skip") + '</i><em>TP</em></span></div>'
+      ).join("");
+  const parts = dirRaw.split(/[\\/]+/).filter(Boolean);
+  const tabName = parts[parts.length - 1] || "teleports";
+  const rawSegs = parts.length ? parts : ["C:", "WakuLauncher", "teleports"];
+  const shownSegs = rawSegs.length > 4 ? [rawSegs[0], "…", ...rawSegs.slice(-2)] : rawSegs;
+  const exCrumbs = shownSegs.map((seg, i, arr) => (i > 0 ? "<i>›</i>" : "") + (i === arr.length - 1 ? "<b>" + esc2(seg) + "</b>" : "<span>" + esc2(seg) + "</span>")).join("");
+  const kbNum = Math.max(1, Math.round(pts * 0.085));
+  const nowStr = (info && info.time) || fmtExDate(new Date());
+  const exRows = isEmpty
+    ? '<div class="ecwk-exemp">' + esc2(isVi ? "Chưa có waypoints.json" : "No waypoints.json yet") + '</div>'
+    : '<div class="ecwk-exrow"><span>📁 _electrocat_backup</span><em>' + esc2(isVi ? "Thư mục" : "Folder") + '</em></div>'
+      + '<div class="ecwk-exrow hot"><span>📄 waypoints.json</span><em>' + kbNum + ' KB</em></div>'
+      + '<div class="ecwk-exmeta">' + esc2(nowStr) + '</div>';
+  const expHtml = '<div class="ecwk-exp">'
+    + '<div class="ecwk-exbar"><span>📁 ' + esc2(tabName) + '</span><i style="opacity:.55">×</i></div>'
+    + '<div class="ecwk-exaddr" title="' + esc2(dirRaw) + '">' + exCrumbs + '</div>'
+    + '<div class="ecwk-exhd"><span>Name</span><span>Size</span></div>'
+    + '<div class="ecwk-exbd">' + exRows + '</div>'
+    + '<div class="ecwk-exft">' + (isEmpty ? (isVi ? "0 mục" : "0 items") : (isVi ? "2 mục · " + kbNum + " KB" : "2 items · " + kbNum + " KB")) + '</div>'
+    + '</div>';
+  u.innerHTML = '<div class="ecwk-duo">' + expHtml + '<div class="ecwk-shell">'
+    + '<div class="ecwk-hd"><div class="ecwk-brand"><img src="img/tool-waku.png" alt=""><b>WAKU</b><span class="al">ALPHA</span><span class="vr">v1.7.1</span></div>'
+    + '<div class="ecwk-hdr"><span class="ecwk-uid" title="' + esc2(dirRaw) + '">' + (isVi ? "Hồ sơ" : "Profile") + ': •••••••• <i>▾</i></span>'
+    + '<span class="ecwk-wico">' + IC.gear + '</span><span class="ecwk-wico">' + IC.pin + '</span><span class="ecwk-wico">' + IC.eye + '</span></div></div>'
+    + '<div class="ecwk-bd">'
+    + '<div class="ecwk-side">' + nav + '<div class="ecwk-stat"><small>' + (isVi ? "TRẠNG THÁI" : "STATUS") + '</small><b>' + (isVi ? "Đang chơi" : "In game") + '</b></div></div>'
+    + '<div class="ecwk-wrap">' + toastHtml
+    + '<div class="ecwk-wh"><b>' + (isVi ? "Dịch chuyển tuỳ chỉnh" : "Custom Teleport") + '</b><span>' + (loaded ? "1 / " + pts : "0 / 0") + '</span></div>'
+    + '<div class="ecwk-main">'
+    + '<div class="ecwk-col ecwk-ctl">'
+    + '<div class="ecwk-selrow"><div class="ecwk-sel">waypoints<span>▾</span></div><button type="button" class="ecwk-sm" data-wk-reload="1">' + (isVi ? "Tải lại" : "Reload") + '</button></div>'
+    + '<div class="ecwk-acts"><span>' + (isVi ? "Nhập JSON" : "Import JSON") + '</span><span>' + (isVi ? "Nhập thư mục" : "Import folder") + '</span><span>' + (isVi ? "Mở thư mục" : "Open folder") + '</span></div>'
+    + '<div class="ecwk-cur">' + (loaded ? ('<b>1 / ' + pts + '</b> · ' + esc2(nm)) : (wkPendingReload ? (isVi ? "File mới sẵn sàng…" : "New file ready…") : (isVi ? "Chưa nạp lộ trình" : "No route loaded"))) + '</div>'
+    + '<div class="ecwk-r3"><button type="button" class="ecwk-load' + (wkPendingReload ? " hot" : "") + '" data-wk-reload="1">' + (isVi ? "Nạp lộ trình" : "Load route") + '</button><span>' + (isVi ? "Sắp xếp" : "Sort") + '</span><span>' + (isVi ? "Xoá lộ trình" : "Clear") + '</span></div>'
+    + '<div class="ecwk-play"><kbd>U</kbd><span>' + (isVi ? "Trước" : "Prev") + '</span><kbd>R</kbd><span>' + (isVi ? "TP hiện tại" : "TP now") + '</span><kbd>I</kbd><span class="' + (loaded ? "on" : "") + '">' + (isVi ? "Tiếp theo" : "Next") + '</span></div>'
+    + '<div class="ecwk-tog"><span>' + (isVi ? "Tự động dịch chuyển" : "Auto teleport") + '</span><i class="' + (loaded ? "on" : "") + '"></i></div>'
+    + '</div>'
+    + '<div class="ecwk-col ecwk-lst">'
+    + '<div class="ecwk-ch"><b>' + (isVi ? "Danh sách điểm TP" : "TP Points") + '</b><div class="ecwk-chp"><em>' + (isVi ? "Chưa nhặt" : "Uncollected") + '</em><span>' + (loaded ? "0 / " + pts : "0 / 0") + '</span></div></div>'
+    + '<div class="ecwk-items">' + listHtml + '</div>'
+    + '</div></div></div></div></div></div>';
+  fade(u, true);
+  if (animate && !noMotion()) {
+    u.classList.remove("pasting");
+    void u.offsetWidth;
+    u.classList.add("pasting");
+    clearTimeout(u._pt);
+    u._pt = setTimeout(() => u.classList.remove("pasting"), 520);
+  }
+}
+function renderUniSideBySide(info, isReplace, animate = true, fromReload = false) {
+  const u = uniPop(), t = L(), isVi = LANG() === "vi";
+  u.classList.remove("dlmode", "aamode", "wkmode");
+  u.classList.add("unimode");
+  const isEmpty = !info || info.empty;
+  if (isEmpty) { wkPendingReload = false; wkLastInfo = null; }
+  else if (!fromReload) { wkPendingReload = true; wkLastInfo = info; }
+  const loaded = !isEmpty && !wkPendingReload;
+  const dObj = curDirObj();
+  const dirRaw = (dObj && dObj.dir) ? String(dObj.dir) : "C:\\uni";
+  const target = (dObj && dObj.target) ? String(dObj.target) : "waypoints.json";
   const parts = dirRaw.split(/[\\/]+/).filter(Boolean);
   const tabName = parts[parts.length - 1] || "uni";
-  const crumbs = (parts.length ? parts : ["C:", "uni"]).slice(-3).map((seg, i, arr) =>
+  const rawSegs = parts.length ? parts : ["C:", "uni"];
+  const shownSegs = rawSegs.length > 4 ? [rawSegs[0], "…", ...rawSegs.slice(-2)] : rawSegs;
+  const exCrumbs = shownSegs.map((seg, i, arr) => (i > 0 ? "<i>›</i>" : "") + (i === arr.length - 1 ? "<b>" + esc2(seg) + "</b>" : "<span>" + esc2(seg) + "</span>")).join("");
+  const nowStr = (info && info.time) || fmtExDate(new Date());
+  const pts = !isEmpty && info && info.points != null ? Number(info.points) : 0;
+  const nm = !isEmpty && info && info.name ? String(info.name) : target;
+  const kbNum = pts > 0 ? Math.max(1, Math.round(pts * 0.085)) : (8 + (nm.length * 3) % 24);
+  const prevBakTime = (uniPopState && uniPopState.bakTime) || nowStr;
+  const bakTime = isReplace ? nowStr : prevBakTime;
+  uniPopState = isEmpty ? { empty: true } : { name: nm, points: pts, kbNum, time: nowStr, bakTime, isReplace: !!isReplace };
+  const exRows = isEmpty
+    ? '<div class="ecwk-exemp">' + esc2(t.exEmpty) + '</div>'
+    : '<div class="ecwk-exrow"><span>📁 _electrocat_backup</span><em>' + esc2(t.exFolder) + '</em></div>'
+      + '<div class="ecwk-exrow uni"><span>📄 ' + esc2(target) + '</span><em>' + kbNum + ' KB</em></div>'
+      + '<div class="ecwk-exmeta">' + esc2(nowStr) + '</div>';
+  const expHtml = '<div class="ecwk-exp">'
+    + '<div class="ecwk-exbar"><span>📁 ' + esc2(tabName) + '</span><i style="opacity:.55">×</i></div>'
+    + '<div class="ecwk-exaddr" title="' + esc2(dirRaw) + '">' + exCrumbs + '</div>'
+    + '<div class="ecwk-exhd"><span>Name</span><span>Size</span></div>'
+    + '<div class="ecwk-exbd">' + exRows + '</div>'
+    + '<div class="ecwk-exft">' + (isEmpty ? esc2(t.exItems.replace("{n}", 0)) : esc2(t.exItems.replace("{n}", 2) + " · " + kbNum + " KB")) + '</div>'
+    + '</div>';
+  const uRows = !loaded
+    ? '<div class="ecwk-empty">' + esc2(wkPendingReload ? (isVi ? "Bấm Load Items để nạp file mới" : "Click Load Items to load") : (isVi ? "Chưa có waypoint" : "No items loaded")) + '</div>'
+    : ['(1) ' + nm, '(2) Wiii - ' + nm, '(3) ' + nm, '(4) ' + nm].map((lb, i) =>
+        '<div class="ecun-row' + (i === 0 ? ' on' : '') + '"><b>' + (i === 0 ? '✓ ' : '') + esc2(lb) + '</b></div>'
+      ).join("");
+  const UIC = {
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    sword: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m14.5 17.5 3 3M4 20l4-4M14 4l6 6-9.5 9.5L4.5 13.5 14 4Z"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-4 3.1-6 7-6s7 2 7 6"/></svg>',
+    tp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="7" r="3"/><path d="M7 20l2-7h6l2 7M9 13l-2 2M15 13l2 2"/></svg>',
+    pad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="3"/><path d="M7 12h4M9 10v4M16 11h.01M18 13h.01" stroke-linecap="round"/></svg>',
+    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke-linecap="round"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    pts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l7 15-7 3-7-3L12 3Z"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>',
+  };
+  const sideNav = [
+    [UIC.eye, 'Visuals', false],
+    [UIC.pin, 'Map', false],
+    [UIC.sword, 'Combat', false],
+    [UIC.user, 'Player', false],
+    [UIC.tp, 'Teleports', true],
+    [UIC.pad, 'Utility', false],
+    [UIC.folder, 'Configs', false],
+  ].map(([ic, lb, on]) => '<span' + (on ? ' class="on"' : '') + '>' + ic + '<i>' + lb + '</i></span>').join("");
+  const uniHtml = '<div class="ecun-shell">'
+    + '<div class="ecun-hd"><div class="ecun-br"><img src="img/tool-uni.png" alt=""><b>UNICORE</b></div>'
+    + '<div class="ecun-tabs"><span>Warning</span><span>Main</span><span>Entities</span><span class="on">Custom</span></div>'
+    + '<div class="ecun-hico">' + UIC.gear + UIC.search + '</div></div>'
+    + '<div class="ecun-bd">'
+    + '<div class="ecun-side">' + sideNav + '</div>'
+    + '<div class="ecun-grid">'
+    + '<div class="ecun-pane">'
+    + '<div class="ecun-ph">' + UIC.gear + '<span>Settings</span></div>'
+    + '<div class="ecun-col">'
+    + '<div class="ecun-sec"><span>General</span><span class="ecun-secr"><i class="ecun-tog on"></i>' + UIC.chev + '</span></div>'
+    + '<div class="ecun-kv"><span>Draw Points</span><i class="ecun-tog"></i></div>'
+    + '<div class="ecun-kv"><span>Loop Mode</span><i class="ecun-tog"></i></div>'
+    + '<div class="ecun-kv"><span>Delay Between</span><span class="ecun-sl"><i><b></b></i><em>4.0</em></span></div>'
+    + '<div class="ecun-kv"><span>Rapid Teleport</span><i class="ecun-tog"></i></div>'
+    + '<div class="ecun-btn">Start From First</div>'
+    + '<div class="ecun-btn">Start From Selected</div>'
+    + '</div>'
+    + '<div class="ecun-col">'
+    + '<div class="ecun-sec"><span>Config</span></div>'
+    + '<div class="ecun-btn">Save Items</div>'
+    + '<button type="button" class="ecun-btn load' + (wkPendingReload ? ' hot' : '') + '" data-wk-reload="1">Load Items</button>'
+    + '</div></div>'
+    + '<div class="ecun-pane">'
+    + '<div class="ecun-ph">' + UIC.pts + '<span>Points</span></div>'
+    + '<div class="ecun-col ecun-grow">'
+    + '<div class="ecun-sec"><span>List</span><span class="ecun-secr"><em>' + (loaded ? pts + ' pts' : '0 pts') + '</em>' + UIC.chev + '</span></div>'
+    + '<div class="ecun-list">' + uRows + '</div>'
+    + '<div class="ecun-btn">Create New</div>'
+    + '<div class="ecun-btn">Teleport</div>'
+    + '<div class="ecun-btn">Previous Point</div>'
+    + '<div class="ecun-btn">Next Point</div>'
+    + '</div></div></div></div></div>';
+  u.innerHTML = '<div class="ecwk-duo">' + expHtml + uniHtml + '</div>';
+  fade(u, true);
+  if (animate && !noMotion()) {
+    u.classList.remove("pasting");
+    void u.offsetWidth;
+    u.classList.add("pasting");
+    clearTimeout(u._pt);
+    u._pt = setTimeout(() => u.classList.remove("pasting"), 520);
+  }
+}
+function showUniPop(info, isReplace, animate = true) {
+  if (isAntiTool()) {
+    if (!info || info.empty) { aaStage = ""; aaMode = "single"; aaInfo = null; }
+    else { aaMode = info.sets > 1 ? "bundle" : "single"; aaStage = "done"; aaInfo = { name: info.name || "Pack", sets: info.sets || 1, points: info.points || 24, items: info.items || [{ name: info.name || "Pack", points: info.points || 24 }] }; }
+    renderAaPop(animate);
+    return;
+  }
+  if (appDirTool() === "waku") { renderWakuPop(info, isReplace, animate); return; }
+  renderUniSideBySide(info, isReplace, animate);
+  return;
+  const u = uniPop(), t = L();
+  u.classList.remove("dlmode", "aamode", "wkmode", "unimode");
+  const isWk = appDirTool() === "waku";
+  const isEmpty = !info || info.empty;
+  const dObj = curDirObj();
+  const dirRaw = (dObj && dObj.dir) ? String(dObj.dir) : (isWk ? "C:\\WakuLauncher\\teleports" : "C:\\uni");
+  const target = (dObj && dObj.target) ? String(dObj.target) : "waypoints.json";
+  const defTab = isWk ? "teleports" : "uni";
+  const parts = dirRaw.split(/[\\/]+/).filter(Boolean);
+  const tabName = parts[parts.length - 1] || defTab;
+  const rawSegs = parts.length ? parts : (isWk ? ["C:", "WakuLauncher", "teleports"] : ["C:", "uni"]);
+  const shownSegs = rawSegs.length > 5 ? [rawSegs[0], "…", ...rawSegs.slice(-3)] : rawSegs;
+  const crumbs = shownSegs.map((seg, i, arr) =>
     (i > 0 ? "<i>›</i>" : "") + (i === arr.length - 1 ? "<b>" + esc2(seg) + "</b>" : "<span>" + esc2(seg) + "</span>")
   ).join("");
-  const isEmpty = !info || info.empty;
   let rowsHtml = "", footHtml = "";
   if (isEmpty) {
     uniPopState = { empty: true };
@@ -658,11 +1310,11 @@ function showUniPop(info, isReplace, animate = true) {
     const prevBakTime = (uniPopState && uniPopState.bakTime) || nowStr;
     const bakTime = isReplace ? nowStr : prevBakTime;
     const pts = info && info.points != null ? Number(info.points) : null;
-    const srcName = info && info.name ? info.name : target;
-    let kbNum = pts != null && pts > 0 ? Math.max(1, Math.round(pts * 0.085)) : (8 + (srcName.length * 3) % 24);
+    const nm = info && info.name ? info.name : target;
+    let kbNum = pts != null && pts > 0 ? Math.max(1, Math.round(pts * 0.085)) : (8 + (nm.length * 3) % 24);
     if (isReplace && uniPopState && uniPopState.kbNum === kbNum) kbNum += 2;
     const kb = kbNum + " KB";
-    uniPopState = { name: srcName, points: pts, kbNum, time: nowStr, bakTime, isReplace: !!isReplace };
+    uniPopState = { name: nm, points: pts, kbNum, time: nowStr, bakTime, isReplace: !!isReplace };
     rowsHtml =
       '<div class="ecux-row bak' + (isReplace && animate ? " flash" : "") + '"><div class="ecux-name">' + EX_FOLDER_SVG + '<span class="ecux-fn">_electrocat_backup</span></div><span class="ecux-dt">' + esc2(bakTime) + '</span><span class="ecux-tp">' + esc2(t.exFolder) + '</span><span class="ecux-sz"></span></div>'
       + '<div class="ecux-row file"><div class="ecux-name">' + EX_FILE_SVG + '<span class="ecux-fn">' + esc2(target) + '</span></div><span class="ecux-dt">' + esc2(nowStr) + '</span><span class="ecux-tp">' + esc2(t.exJson) + '</span><span class="ecux-sz">' + esc2(kb) + "</span></div>";
@@ -675,7 +1327,7 @@ function showUniPop(info, isReplace, animate = true) {
     + "</div>"
     + '<div class="ecux-nav">'
     + '<div class="ecux-arr" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M10.5 3.5 6 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16"><path d="M5.5 3.5 10 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16"><path d="M3.5 10.5 8 6l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.3-3.4M13 3.2v2.4h-2.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
-    + '<div class="ecux-addr">' + EX_FOLDER_SVG + '<div class="ecux-crumbs">' + crumbs + '</div><i class="ecux-prog" aria-hidden="true"></i></div>'
+    + '<div class="ecux-addr" title="' + esc2(dirRaw) + '">' + EX_FOLDER_SVG + '<div class="ecux-crumbs">' + crumbs + '</div><i class="ecux-prog" aria-hidden="true"></i></div>'
     + "</div>"
     + '<div class="ecux-body">'
     + '<div class="ecux-head"><span>' + esc2(t.exName) + "</span><span>" + esc2(t.exMod) + "</span><span>" + esc2(t.exType) + "</span><span>" + esc2(t.exSize) + "</span></div>"
@@ -913,7 +1565,7 @@ function renderCard(cfg) {
     + dots
     + '<div class="tcact">'
     + (cfg.leftAttr ? '<button type="button" class="btn" ' + cfg.leftAttr + '>' + esc2(cfg.leftLabel) + '</button>' : cfg.prev ? '<button type="button" class="btn" data-tprev>' + esc2(t.prev) + '</button>' : '<span></span>')
-    + '<button type="button" class="btn pri" ' + cfg.actAttr + '>' + esc2(cfg.actLabel) + '</button></div>';
+    + (cfg.actAttr ? '<button type="button" class="btn pri" ' + cfg.actAttr + '>' + esc2(cfg.actLabel) + '</button>' : '') + '</div>';
   if (!noMotion()) { c.classList.remove("anim"); void c.offsetWidth; c.classList.add("anim"); }
 }
 
@@ -923,6 +1575,7 @@ function dockCard(cfg) {
   const place = () => {
     if (!live() || phase !== snapP || unoffSimStage !== snapS) return;
     c.classList.add("dock-tr");
+    c.classList.toggle("above-wk", !!cfg.aboveWk);
     c.style.transform = ""; c._x = ""; c._y = "";
     renderCard(cfg);
     cardShow(true, false);
@@ -954,7 +1607,7 @@ function landCard(cfg, instant, ringMode, delayMs, flyMs) {
     cardHold = 0;
     if (!live() || mainPaused || (phase !== "syncDetail" && (isAnyModal() || isSyncPresent()))) return;
     if (phase === "syncDetail" && !isSyncOpen()) return;
-    c.classList.remove("dock-tr");
+    c.classList.remove("dock-tr", "above-wk");
     renderCard(cfg);
     const t = aim();
     if (t) { cgeo = { x: t.cx, y: t.cy }; paint(1); }
@@ -979,7 +1632,8 @@ function syncGearModal() {
   const cands = (typeof SETUP !== "undefined" && Array.isArray(SETUP.cands)) ? SETUP.cands : [];
   const chosen = typeof SETUP !== "undefined" ? SETUP.chosen : null;
   const isAuto = typeof SETUP !== "undefined" && !!SETUP.auto;
-  const alreadySet = typeof UNI !== "undefined" && UNI && UNI.exists && chosen && chosen.dir === UNI.dir;
+  const activeDir = (typeof DIRS !== "undefined" && DIRS[(typeof SETUP !== "undefined" && SETUP.tool) || appDirTool()]) || (typeof UNI !== "undefined" ? UNI : null);
+  const alreadySet = !!(activeDir && activeDir.exists && chosen && chosen.dir === activeDir.dir);
 
   if (saveBtn && !saveBtn.disabled && chosen) {
     setWRing(saveBtn);
@@ -1211,7 +1865,8 @@ function watchSync(on) {
 /* ---------- chuyển trạng thái ---------- */
 function enterGearIntro(instant, delayMs) {
   clearTimeout(stepT); watchModal(false); watchSync(false); clearWRing(); showWait("");
-  const g = $("gear");
+  const isAA = isAntiTool();
+  const g = isAA ? ($("toolBtn") || $("gear")) : $("gear");
   if (!g || !vis(g)) { enterSyncIntro(true, delayMs); return; }
   phase = "gearIntro"; el = g; gearManual = false;
   const t = L();
@@ -1219,7 +1874,7 @@ function enterGearIntro(instant, delayMs) {
     step: t.of.replace("{a}", 1).replace("{b}", TOTAL_STEPS),
     h: t.g1h, d: t.g1d, chip: labelOf(g),
     dots: { idx: 0, total: TOTAL_STEPS },
-    prev: false, actAttr: "data-tgot", actLabel: t.got,
+    prev: false, actAttr: isAA ? "data-tnext" : "data-tgot", actLabel: isAA ? t.next : t.got,
   }, instant, false, delayMs);
 }
 function enterGearWait() {
@@ -1410,6 +2065,7 @@ function preStageRing(target, mode) {
   r._raf = requestAnimationFrame(() => { r._raf = 0; r.classList.add("vis"); });
 }
 function exitSyncToSide() {
+  syncExitAt = Date.now();
   clearTimeout(stepT); rafOff(); onLand = null; cardHold = 0; watchSync(false); clearWRing(); clearSyncDemoTick(); showWait("");
   cardShow(false);
   const closeBtn = document.querySelector("#syncView [data-syncclose]");
@@ -1690,6 +2346,31 @@ function enterUseWait1() {
   fly(160);
   showWait(L().u1W);
 }
+function enterWakuReload(round) {
+  clearTimeout(stepT); showWait("");
+  phase = round === 1 ? "wkReload1" : "wkReload2";
+  mainPaused = false; el = null;
+  ringShow(false, false);
+  const t = L(), isVi = LANG() === "vi", isWk = appDirTool() === "waku";
+  const toolName = isWk ? "Waku" : "Unicore";
+  const btnName = isWk ? (isVi ? "Nạp lộ trình" : "Load route") : "Load Items";
+  const dirLbl = isWk ? "teleports" : "uni";
+  dockCard({
+    step: t.of.replace("{a}", 4).replace("{b}", TOTAL_STEPS),
+    h: round === 1
+      ? (isVi ? ("Bấm " + btnName + " trong " + toolName) : ("Click " + btnName + " in " + toolName))
+      : (isVi ? ("Đổi file vẫn phải " + btnName + "!") : ("Click " + btnName + " after every switch!")),
+    d: round === 1
+      ? (isVi ? ("App đã chép file mới vào **" + dirLbl + "**, nhưng bạn **phải bấm nút " + btnName + "** đang sáng trong " + toolName + " thì nó mới nhận file mới nhé.") : ("Electro Cat updated **waypoints.json**, now **click " + btnName + "** inside " + toolName + " so it loads the new route."))
+      : (isVi ? ("Cứ mỗi lần bấm **Dùng** sang bộ khác, bạn **vẫn phải bấm " + btnName + "** trong " + toolName + " để nạp lộ trình mới nhé.") : ("Every time you click **Use** on a different pack, you still need to click **" + btnName + "** in " + toolName + ".")),
+    chip: "",
+    dots: { idx: round === 1 ? 0 : 1, total: 2 },
+    prev: false,
+    aboveWk: true,
+    actAttr: "",
+    actLabel: "",
+  });
+}
 function handleFirstUseDone(btn, idxStr) {
   clearTimeout(stepT);
   usedIdx1 = String(idxStr || "");
@@ -1698,14 +2379,21 @@ function handleFirstUseDone(btn, idxStr) {
   cardShow(false); showWait("");
   stepT = setTimeout(() => {
     if (phase !== "useAfter1") return;
-    /* Nếu chưa nối thư mục uni (với file thật), app tự mở modal cài đặt -> chờ đóng rồi mới tính */
-    if (!demoActive && (isAnyModal() || (typeof UNI !== "undefined" && UNI && !UNI.exists))) {
+    /* Nếu chưa nối thư mục tool (với file thật), app tự mở modal cài đặt -> chờ đóng rồi mới tính */
+    const dObj = curDirObj();
+    if (!demoActive && (isAnyModal() || (dObj && !dObj.exists))) {
       if (isAnyModal()) { phase = "useIntro1"; mainPaused = true; ringShow(false, false); cardShow(false); }
       else enterUseIntro1(true);
       return;
     }
-    /* Hiện góc mô phỏng File Explorer của thư mục uni ngay trong cửa sổ app (không bị che mất màn hình) */
+    /* Hiện góc mô phỏng File Explorer / Antiaddict ngay trong cửa sổ app */
+    if (isAntiTool()) {
+      aaInfo = { name: info.name || "Pack", sets: 1, points: info.points || 24, items: [{ name: info.name || "Pack", points: info.points || 24 }] };
+      enterAaStep("single", "col");
+      return;
+    }
     showUniPop(info, false, true);
+    enterWakuReload(1); return;
     stepT = setTimeout(() => {
       if (phase !== "useAfter1") return;
       const btn2 = pickUseBtn(usedIdx1);
@@ -1731,6 +2419,16 @@ function enterUseIntro2(btn2, instant, delayMs) {
   }, instant, false, delayMs);
 }
 function enterUseWait2() {
+  const bdl = isAntiTool() ? $("aaBundle") : null;
+  if (bdl && vis(bdl)) {
+    phase = "useWait2"; el = bdl;
+    cardShow(false);
+    ringShow(true, "wait");
+    fly(160);
+    const up = $("ecUniPop");
+    showWait((up && !up.hidden) ? "" : L().u2W);
+    return;
+  }
   if (!pickUseBtn(usedIdx1) && !pickUseBtn("")) ensureStep4Content();
   const b = (el && vis(el)) ? el : pickUseBtn(usedIdx1);
   if (!b) { enterUseDone(true); return; }
@@ -1751,6 +2449,7 @@ function handleSecondUseDone(btn, idxStr) {
   stepT = setTimeout(() => {
     if (phase !== "useAfter2") return;
     showUniPop(info, true, true);
+    enterWakuReload(2); return;
     stepT = setTimeout(() => {
       if (phase !== "useAfter2") return;
       enterUseDone(false);
@@ -3311,14 +4010,14 @@ function start() {
   const w = $("ecWelcome");
   if (w && !w.hidden) {
     phase = "welcomeClosing";
-    preStageRing($("gear"), false);
+    preStageRing(isAntiTool() ? ($("toolBtn") || $("gear")) : $("gear"), false);
     return;
   }
   enterGearIntro(true);
 }
 function stop(restoreModal = true) {
   phase = ""; el = null; subIdx = 0; mainPaused = false; gearManual = false; gearWaitReady = false; dlSeenBusy = false;
-  usedIdx1 = ""; usedSingle = false; rdOpened = false; closingStaged = false; syncReadyScheduled = false; uniPopState = null;
+  usedIdx1 = ""; usedSingle = false; rdOpened = false; closingStaged = false; syncReadyScheduled = false; uniPopState = null; aaStage = ""; aaMode = "single"; aaInfo = null;
   clearInterval(timer); timer = 0; clearTimeout(stepT); stepT = 0; clearTimeout(thBarSwapT); thBarSwapT = 0; clearTimeout(collabTapT); collabTapT = 0; collabTaps = 0; collabTapAt = 0; collabAutoRunning = false;
   clearSyncDemoTick(); clearDropDemo(); clearUnoffSim();
   if (activeVt && activeVt.skipTransition) { try { activeVt.skipTransition(); } catch { } activeVt = null; }
@@ -3339,11 +4038,11 @@ function stop(restoreModal = true) {
   clearDemoRows();
   ["ecRing", "ecTour", "ecWait", "ecUniPop", "ecThBar"].forEach(id => {
     const x = $(id);
-    if (x) { x.classList.remove("vis", "anim", "waitclick", "side", "top", "pop", "in-sync", "pasting", "dock-tr", "dlmode", "pill"); clearTimeout(x._ft); clearTimeout(x._pt); if (x._raf) cancelAnimationFrame(x._raf); x.hidden = true; }
+    if (x) { x.classList.remove("vis", "anim", "waitclick", "side", "top", "pop", "in-sync", "pasting", "dock-tr", "dlmode", "aamode", "pill"); clearTimeout(x._ft); clearTimeout(x._pt); if (x._raf) cancelAnimationFrame(x._raf); x.hidden = true; }
   });
   if (restoreModal && hidModal) {
     hidModal = false;
-    try { if (typeof UNI !== "undefined" && UNI && !UNI.exists && typeof openSetup === "function" && !isSetupOpen() && !isSyncOpen()) openSetup(); } catch { }
+    try { const dObj = curDirObj(); if (dObj && !dObj.exists && typeof openSetup === "function" && !isSetupOpen() && !isSyncOpen()) openSetup(appDirTool()); } catch { }
   } else {
     hidModal = false;
   }
@@ -3377,11 +4076,49 @@ function mountHelp() {
   fr.insertBefore(b, vb || fr.firstChild);
 }
 document.addEventListener("click", e => {
-  const b = e.target && e.target.closest ? e.target.closest("[data-wgo],[data-wlater],[data-wdone],[data-wcollab],[data-tcollabgo],[data-tcollabend],[data-tgot],[data-tnext],[data-tprev],[data-tskip],[data-tfinish],[data-todrop],[data-dpnext],[data-dropreplay],[data-tounoff],[data-unsimrun],[data-unsimnext],[data-totheme],[data-thwp],[data-thwptog],[data-thshow],[data-thpick],[data-thkeep],[data-thnext],[data-pkeep],#ecPick [data-l]") : null;
+  if (!phase) return;
+  const sc = e.target && e.target.closest ? e.target.closest("#syncView [data-syncclose], #syncView .syx") : null;
+  if (sc) { syncExitAt = Date.now(); return; }
+  if (Date.now() - syncExitAt < 500 && e.target && e.target.closest && e.target.closest("#gear, #syncBtn, #openData, #themeBtn, #toolBtn")) {
+    e.preventDefault(); e.stopPropagation();
+  }
+}, true);
+document.addEventListener("click", e => {
+  const b = e.target && e.target.closest ? e.target.closest("[data-wk-reload],[data-aanext],[data-aa-act],[data-wgo],[data-wlater],[data-wdone],[data-wcollab],[data-tcollabgo],[data-tcollabend],[data-tgot],[data-tnext],[data-tprev],[data-tskip],[data-tfinish],[data-todrop],[data-dpnext],[data-dropreplay],[data-tounoff],[data-unsimrun],[data-unsimnext],[data-totheme],[data-thwp],[data-thwptog],[data-thshow],[data-thpick],[data-thkeep],[data-thnext],[data-pkeep],#ecPick [data-l]") : null;
   if (b) {
     const d = b.dataset;
     /* Chặn click trên nút của chính tour (trừ ô chọn ngôn ngữ [data-l]) nổi xuống app.js gây render() thừa xóa dòng minh họa */
     if (d.l === undefined) e.stopPropagation();
+    if (d.wkReload !== undefined) {
+      if (wkLastInfo) {
+        wkPendingReload = false;
+        if (appDirTool() === "waku") renderWakuPop(wkLastInfo, false, true, true);
+        else renderUniSideBySide(wkLastInfo, false, true, true);
+      }
+      if (phase === "wkReload1") {
+        clearTimeout(stepT);
+        stepT = setTimeout(() => {
+          if (phase !== "wkReload1") return;
+          const btn2 = pickUseBtn(usedIdx1);
+          if (btn2) enterUseIntro2(btn2, false);
+          else enterUseDone(true);
+        }, noMotion() ? 0 : 520);
+      } else if (phase === "wkReload2") {
+        clearTimeout(stepT);
+        stepT = setTimeout(() => { if (phase === "wkReload2") enterUseDone(false); }, noMotion() ? 0 : 560);
+      }
+      return;
+    }
+    if (d.aanext !== undefined) { advanceAaStep(); return; }
+    if (d.aaAct !== undefined) {
+      if (phase === "aaFlow1" || phase === "aaFlow2") advanceAaStep();
+      else if (phase === "useDone") {
+        if (d.aaAct === "imp") { aaStage = "paste"; renderAaPop(true); }
+        else if (d.aaAct === "paste") { aaStage = "sel"; renderAaPop(true); }
+        else if (d.aaAct === "sel") { aaStage = "done"; renderAaPop(true); }
+      }
+      return;
+    }
     if (d.pkeep !== undefined) { endPick(); return; }
     if (d.l !== undefined) {
       if (pickLock) return;
@@ -3426,7 +4163,8 @@ document.addEventListener("click", e => {
       return;
     }
     if (d.tnext !== undefined) {
-      if (phase === "syncDetail") enterSyncDetail(subIdx + 1, false);
+      if (phase === "gearIntro") enterSyncIntro(false);
+      else if (phase === "syncDetail") enterSyncDetail(subIdx + 1, false);
       else if (phase === "sideIntro") enterMainDetail(0, false, 90, 440);
       else if (phase === "mainDetail") enterMainDetail(subIdx + 1, false);
       else if (phase === "unoffIntro") enterUnoffOpen();
@@ -3568,6 +4306,13 @@ document.addEventListener("click", e => {
     return;
   }
   if ((phase === "useIntro1" || phase === "useWait1" || phase === "useIntro2" || phase === "useWait2" || phase === "useDone") && e.target && e.target.closest) {
+    const ab = isAntiTool() ? e.target.closest("#aaBundle") : null;
+    if (ab && (phase === "useIntro2" || phase === "useWait2" || phase === "useDone")) {
+      aaInfo = readAaBundleInfo();
+      if (phase === "useDone") { aaMode = "bundle"; aaStage = "done"; renderAaPop(true); }
+      else enterAaStep("bundle", "imp");
+      return;
+    }
     const ub = e.target.closest("#list button[data-use]");
     if (ub) {
       if (phase === "useIntro1" || phase === "useWait1") handleFirstUseDone(ub, ub.dataset.use);
@@ -3584,6 +4329,12 @@ document.addEventListener("click", e => {
 }, true);
 
 document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && String(e.key || "").toLowerCase() === "v" && (phase === "aaFlow1" || phase === "aaFlow2" || phase === "useDone") && aaStage === "paste") {
+    e.preventDefault(); e.stopPropagation();
+    if (phase === "useDone") { aaStage = "sel"; renderAaPop(true); }
+    else advanceAaStep();
+    return;
+  }
   if (e.key === "Escape") {
     const pk = $("ecPick");
     if (pk && !pk.hidden) { endPick(); e.stopPropagation(); return; }
