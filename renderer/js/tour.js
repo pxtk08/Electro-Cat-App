@@ -1215,55 +1215,57 @@ function renderUniSideBySide(info, isReplace, animate = true, fromReload = false
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
     sword: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m14.5 17.5 3 3M4 20l4-4M14 4l6 6-9.5 9.5L4.5 13.5 14 4Z"/></svg>',
     user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-4 3.1-6 7-6s7 2 7 6"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>',
     tp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="7" r="3"/><path d="M7 20l2-7h6l2 7M9 13l-2 2M15 13l2 2"/></svg>',
+    puzzle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 3a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v2a2 2 0 1 1-4 0v-2H6v-4h2a2 2 0 1 0 0-4H6V5h4V3Z"/></svg>',
     pad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="3"/><path d="M7 12h4M9 10v4M16 11h.01M18 13h.01" stroke-linecap="round"/></svg>',
     folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke-linecap="round"/></svg>',
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     pts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l7 15-7 3-7-3L12 3Z"/></svg>',
     chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>',
+    rchev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg>',
   };
   const sideNav = [
-    [UIC.eye, 'Visuals', false],
-    [UIC.pin, 'Map', false],
-    [UIC.sword, 'Combat', false],
-    [UIC.user, 'Player', false],
-    [UIC.tp, 'Teleports', true],
-    [UIC.pad, 'Utility', false],
-    [UIC.folder, 'Configs', false],
-  ].map(([ic, lb, on]) => '<span' + (on ? ' class="on"' : '') + '>' + ic + '<i>' + lb + '</i></span>').join("");
+    [UIC.eye, 'Visuals', false, false],
+    [UIC.pin, 'Map', false, false],
+    [UIC.sword, 'Combat', false, false],
+    [UIC.user, 'Player', false, false],
+    [UIC.bolt, 'Automation', false, true],
+    [UIC.tp, 'Teleports', true, false],
+    [UIC.puzzle, 'Puzzles', false, false],
+    [UIC.pad, 'Utility', false, false],
+  ].map(([ic, lb, on, sub]) => '<span' + (on ? ' class="on"' : '') + '>' + (sub ? '<em class="sc">' + UIC.rchev + '</em>' : '') + ic + '<i>' + lb + '</i></span>').join("");
   const uniHtml = '<div class="ecun-shell">'
-    + '<div class="ecun-hd"><div class="ecun-br"><img src="img/tool-uni.png" alt=""><b>UNICORE</b></div>'
-    + '<div class="ecun-tabs"><span>Warning</span><span>Main</span><span>Entities</span><span class="on">Custom</span></div>'
+    + '<div class="ecun-side">'
+    + '<div class="ecun-br"><img src="img/tool-uni.png" alt=""><b>UNICORE</b></div>'
+    + '<div class="ecun-nav">' + sideNav + '</div></div>'
+    + '<div class="ecun-main">'
+    + '<div class="ecun-hd"><div class="ecun-cfg">' + UIC.folder + '<span>New Config</span>' + UIC.chev + '</div>'
     + '<div class="ecun-hico">' + UIC.gear + UIC.search + '</div></div>'
-    + '<div class="ecun-bd">'
-    + '<div class="ecun-side">' + sideNav + '</div>'
     + '<div class="ecun-grid">'
     + '<div class="ecun-pane">'
-    + '<div class="ecun-ph">' + UIC.gear + '<span>Settings</span></div>'
+    + '<div class="ecun-ph">' + UIC.gear + '<span>SETTINGS</span></div>'
     + '<div class="ecun-col">'
-    + '<div class="ecun-sec"><span>General</span><span class="ecun-secr"><i class="ecun-tog on"></i>' + UIC.chev + '</span></div>'
-    + '<div class="ecun-kv"><span>Draw Points</span><i class="ecun-tog"></i></div>'
-    + '<div class="ecun-kv"><span>Loop Mode</span><i class="ecun-tog"></i></div>'
+    + '<div class="ecun-sec"><span>General ' + UIC.info + '</span><span class="ecun-secr"><i class="ecun-tog on"></i>' + UIC.chev + '</span></div>'
+    + '<div class="ecun-kv"><span>Mode</span><span class="ecun-seg"><b class="on">Normal</b><b>Loop</b></span></div>'
     + '<div class="ecun-kv"><span>Delay Between</span><span class="ecun-sl"><i><b></b></i><em>4.0</em></span></div>'
-    + '<div class="ecun-kv"><span>Rapid Teleport</span><i class="ecun-tog"></i></div>'
     + '<div class="ecun-btn">Start From First</div>'
-    + '<div class="ecun-btn">Start From Selected</div>'
     + '</div>'
     + '<div class="ecun-col">'
-    + '<div class="ecun-sec"><span>Config</span></div>'
+    + '<div class="ecun-sec"><span>Config ' + UIC.info + '</span><span class="ecun-secr"><i class="ecun-tog on"></i>' + UIC.chev + '</span></div>'
     + '<div class="ecun-btn">Save Items</div>'
     + '<button type="button" class="ecun-btn load' + (wkPendingReload ? ' hot' : '') + '" data-wk-reload="1">Load Items</button>'
     + '</div></div>'
     + '<div class="ecun-pane">'
-    + '<div class="ecun-ph">' + UIC.pts + '<span>Points</span></div>'
+    + '<div class="ecun-ph">' + UIC.pts + '<span>POINTS</span></div>'
     + '<div class="ecun-col ecun-grow">'
-    + '<div class="ecun-sec"><span>List</span><span class="ecun-secr"><em>' + (loaded ? pts + ' pts' : '0 pts') + '</em>' + UIC.chev + '</span></div>'
+    + '<div class="ecun-sec"><span>List ' + UIC.info + '</span><span class="ecun-secr"><em>' + (loaded ? pts + ' pts' : '0 pts') + '</em>' + UIC.chev + '</span></div>'
     + '<div class="ecun-list">' + uRows + '</div>'
     + '<div class="ecun-btn">Create New</div>'
     + '<div class="ecun-btn">Teleport</div>'
-    + '<div class="ecun-btn">Previous Point</div>'
-    + '<div class="ecun-btn">Next Point</div>'
+    + '<div class="ecun-btn">Previous / Next Point</div>'
     + '</div></div></div></div></div>';
   u.innerHTML = '<div class="ecwk-duo">' + expHtml + uniHtml + '</div>';
   fade(u, true);
