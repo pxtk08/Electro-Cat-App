@@ -279,10 +279,77 @@
     new MutationObserver(staggerList).observe(list, { childList: true });
   }
 
+  /* ---- 4b. Thanh trượt pill gọn cho Cũ/Mới (#chSw), GachaTool/ElectroCat (.wseg), và bộ lọc GachaTool (.awrap/.gwrap) ---- */
+  function attachPill(getBox, btnSel, indCls) {
+    const ind = document.createElement("i");
+    ind.className = indCls;
+    ind.setAttribute("aria-hidden", "true");
+    const raf = { id: 0 };
+    let prev = null, lastBox = null;
+    const sync = (instant) => {
+      const box = getBox();
+      if (!box || box.hidden) {
+        if (raf.id) { cancelAnimationFrame(raf.id); raf.id = 0; }
+        if (box) box.removeAttribute("data-pind");
+        if (ind.parentNode) ind.remove();
+        prev = null; lastBox = null; return;
+      }
+      const on = slideOk() ? box.querySelector(btnSel) : null;
+      if (!on || !on.offsetWidth) {
+        if (raf.id) { cancelAnimationFrame(raf.id); raf.id = 0; }
+        box.removeAttribute("data-pind");
+        if (ind.parentNode) ind.remove();
+        prev = null; return;
+      }
+      const sameBox = box === lastBox;
+      box.setAttribute("data-pind", "");
+      if (ind.parentNode !== box) box.prepend(ind);
+      const dst = readRect(on);
+      placeInd(ind, sameBox ? prev : null, dst, !instant && sameBox && !!prev, raf);
+      prev = dst; lastBox = box;
+    };
+    const capture = (e) => {
+      const box = getBox();
+      if (!box || !box.hasAttribute("data-pind") || !box.contains(e.target)) return;
+      const on = box.querySelector(btnSel);
+      if (on && on.offsetWidth) prev = readRect(on);
+    };
+    document.addEventListener("pointerdown", capture, true);
+    document.addEventListener("click", capture, true);
+    return sync;
+  }
+
+  const syncChPill = attachPill(() => byId("chSw"), "button.on", "pillind chind");
+  const syncWorldPill = attachPill(() => document.querySelector("#langs .wseg"), "button.on", "pillind wind");
+  const syncAreaPill = attachPill(() => document.querySelector("#afilter .awrap"), "button.on", "pillind find");
+  const syncKindPill = attachPill(() => document.querySelector("#kfilter .gwrap"), "button.on", "pillind find");
+
+  if (typeof MutationObserver === "function") {
+    const chSw = byId("chSw");
+    if (chSw) new MutationObserver(() => syncChPill(false)).observe(chSw, { attributes: true, subtree: true, attributeFilter: ["class", "hidden"] });
+    const langs = byId("langs");
+    if (langs) new MutationObserver(ms => {
+      if (ms.some(m => [...m.addedNodes, ...m.removedNodes].some(n => !(n.classList && n.classList.contains("pillind"))))) syncWorldPill(false);
+    }).observe(langs, { childList: true, subtree: true });
+    const af = byId("afilter"), kf = byId("kfilter");
+    const watchFilter = (el, fn) => {
+      if (!el) return;
+      new MutationObserver(ms => {
+        if (ms.some(m => [...m.addedNodes, ...m.removedNodes].some(n => !(n.classList && n.classList.contains("pillind"))))) fn(false);
+      }).observe(el, { childList: true, subtree: true });
+    };
+    watchFilter(af, syncAreaPill);
+    watchFilter(kf, syncKindPill);
+  }
+
   /* ---- Đồng bộ khi đổi chế độ / giảm chuyển động / mật độ / phóng to ---- */
   function syncIndicators(instant) {
     syncTabs(!!instant);
     syncSyLang(!!instant);
+    syncChPill(!!instant);
+    syncWorldPill(!!instant);
+    syncAreaPill(!!instant);
+    syncKindPill(!!instant);
   }
 
   if (typeof MutationObserver === "function") {

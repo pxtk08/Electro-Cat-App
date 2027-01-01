@@ -72,6 +72,7 @@ function dirFingerprint(kdir) {
 
 function createScanner({
   dataDir,
+  getDataDir = () => dataDir,
   gachaRoot,
   pointsFile,
   kindDirOf,
@@ -114,7 +115,9 @@ function createScanner({
           const v = j[k], o = typeof v === 'number' ? v : (v && typeof v === 'object' ? v.o : NaN);
           if (!Number.isFinite(o)) continue;
           const a = v && typeof v === 'object' && typeof v.a === 'string' ? clip(v.a) : '';
-          out[k] = { o, ...(a ? { a } : {}) };
+          const g = v && typeof v === 'object' && typeof v.g === 'string' ? clip(v.g) : '';
+          const p = v && typeof v === 'object' && typeof v.p === 'string' ? clip(v.p) : '';
+          out[k] = { o, ...(a ? { a } : {}), ...(g ? { g } : {}), ...(p ? { p } : {}) };
         }
         if (!Object.keys(out).length) out = null;
       }
@@ -238,7 +241,7 @@ function createScanner({
       }
     }
     const byName = (a, b) => a.file.localeCompare(b.file, undefined, { numeric: true }); // 2. trước 10.
-    if (order) for (const r of rows) { const o = order[r.file]; if (o) { r.ord = o.o; if (o.a) r.area = o.a; } }
+    if (order) for (const r of rows) { const o = order[r.file]; if (o) { r.ord = o.o; if (o.a) r.area = o.a; if (o.g) r.grp = o.g; if (o.p) r.sub = o.p; } }
     if (!order) return rows.sort(byName);
     // có thứ tự gốc của pack (_order.meta) -> giữ nguyên nó, file chưa được đánh số xếp sau theo tên
     return rows.sort((a, b) => ((a.ord == null ? 1e9 : a.ord) - (b.ord == null ? 1e9 : b.ord)) || byName(a, b));
@@ -255,7 +258,8 @@ function createScanner({
         if (l.isDirectory() && NAME_RE.test(l.name)) { await slice(); files[uid]._[l.name] = await scanKind(path.join(unoffDir, l.name), true, slice); }
       }
     }
-    const otherDir = path.join(dataDir, OTHER_ID);
+    const curDataDir = getDataDir();
+    const otherDir = path.join(curDataDir, OTHER_ID);
     files[OTHER_ID] = { _: {} };
     const knownKinds = new Set(OTHER_KINDS);
     for (const sub of listDir(otherDir)) { if (sub.isDirectory() && NAME_RE.test(sub.name)) knownKinds.add(sub.name); }
@@ -302,7 +306,7 @@ function createScanner({
     return { files, readmes, worlds: { gacha: { files: gFiles, readmes: gReadmes } } };
   }
 
-  let scanInFlight = null, lastScan = null;
+  let scanInFlight = null, lastScan = null, scanGen = 0;
   let markFirstScan;
   const firstScanDone = new Promise((r) => { markFirstScan = r; });
 
@@ -312,10 +316,12 @@ function createScanner({
     if (scanInFlight) return scanInFlight;                                   // đang quét thì dùng chung kết quả, không quét chồng
     const win = getWin ? getWin() : null;
     if (lastScan && win && !win.isDestroyed() && (win.isMinimized() || !win.isVisible())) return lastScan; // đang thu nhỏ: không quét
-    scanInFlight = doScan().then((r) => { lastScan = r; markFirstScan(); return r; }).finally(() => { scanInFlight = null; });
-    return scanInFlight;
+    const gen = scanGen;
+    const p = doScan().then((r) => { if (gen === scanGen) lastScan = r; markFirstScan(); return r; }).finally(() => { if (scanInFlight === p) scanInFlight = null; });
+    scanInFlight = p;
+    return p;
   }
-  const resetLastScan = () => { lastScan = null; };
+  const resetLastScan = () => { scanGen++; lastScan = null; scanInFlight = null; };
 
   return {
     TITLES_FILE,

@@ -29,24 +29,24 @@ const OTHER = {"id": "Other", "n": {"vi": "Mục Khác", "en": "Other Categories
 /* Mục lớn thứ hai, nằm dưới cùng (mã thư mục: Unofficial). Chia theo vùng đất + "Other", người dùng tự phân loại */
 const UNOFFICIAL = {"id": "Unofficial", "n": {"vi": "File Không Chính Thức", "en": "Unofficial Files", "ru": "Неофициальные Файлы", "pt": "Arquivos Não Oficiais", "zh": "非官方文件", "ja": "非公式ファイル"}};
 
-/* Tab riêng của từng vùng đất (khóa "Vùng|loại"). Dragonspine: tab oculi đổi tên thành Mã Não Đỏ Thẫm (giữ nguyên thư mục oculi);
+/* Tab riêng của từng vùng đất (khóa "Vùng|loại"). Các vùng phụ không có Thần Đồng đổi tên tab oculi theo vật phẩm thu thập chính thức (giữ nguyên thư mục oculi);
    Snezhnaya: thêm tab wingdrop (Giọt Cảnh Ánh Sinh); Sumeru: thêm tab plume (Tịnh Quang Vũ). */
 const REGION_KIND_TITLES = {
-  vi: { "Dragonspine|oculi": "Mã Não Đỏ Thẫm", "Snezhnaya|wingdrop": "Giọt Cảnh Ánh Sinh", "Sumeru|plume": "Tịnh Quang Vũ" },
-  en: { "Dragonspine|oculi": "Crimson Agate", "Snezhnaya|wingdrop": "Shadow Wingdrops", "Sumeru|plume": "Plume of Purifying Light" },
-  ru: { "Dragonspine|oculi": "Багровый агат", "Snezhnaya|wingdrop": "Тенекрылая капля", "Sumeru|plume": "Оперенье очищающего света" },
-  pt: { "Dragonspine|oculi": "Calcedônia Carmesim", "Snezhnaya|wingdrop": "Gota de Asas Sombrias", "Sumeru|plume": "Plumas da Luz Purificadora" },
-  zh: { "Dragonspine|oculi": "绯红玉髓", "Snezhnaya|wingdrop": "影生翼滴", "Sumeru|plume": "净光翎" },
-  ja: { "Dragonspine|oculi": "緋紅玉髄", "Snezhnaya|wingdrop": "翼影の雫", "Sumeru|plume": "浄光の羽根" },
+  vi: { "Dragonspine|oculi": "Mã Não Đỏ Thẫm", "Chasm|oculi": "Lưu Minh Tinh Thạch", "Enkanomiya|oculi": "Ấn Khóa", "ChenyuVale|oculi": "Cá Chép Thương Linh", "TempleOfSpace|oculi": "Khối Ký Ức", "Snezhnaya|wingdrop": "Giọt Cảnh Ánh Sinh", "Sumeru|plume": "Tịnh Quang Vũ" },
+  en: { "Dragonspine|oculi": "Crimson Agate", "Chasm|oculi": "Lumenspar", "Enkanomiya|oculi": "Key Sigil", "ChenyuVale|oculi": "Spirit Carp", "TempleOfSpace|oculi": "Mnemonic Cluster", "Snezhnaya|wingdrop": "Shadow Wingdrops", "Sumeru|plume": "Plume of Purifying Light" },
+  ru: { "Dragonspine|oculi": "Багровый агат", "Chasm|oculi": "Светоносный кристалл", "Enkanomiya|oculi": "Знак-ключ", "ChenyuVale|oculi": "Духовный карп", "TempleOfSpace|oculi": "Мнемонический кластер", "Snezhnaya|wingdrop": "Тенекрылая капля", "Sumeru|plume": "Оперенье очищающего света" },
+  pt: { "Dragonspine|oculi": "Calcedônia Carmesim", "Chasm|oculi": "Espato Lúmen", "Enkanomiya|oculi": "Padrão de Chave", "ChenyuVale|oculi": "Carpa Espiritual", "TempleOfSpace|oculi": "Conjunto Mnemônico", "Snezhnaya|wingdrop": "Gota de Asas Sombrias", "Sumeru|plume": "Plumas da Luz Purificadora" },
+  zh: { "Dragonspine|oculi": "绯红玉髓", "Chasm|oculi": "流明晶石", "Enkanomiya|oculi": "键纹", "ChenyuVale|oculi": "苍灵鲤", "TempleOfSpace|oculi": "技忆团块", "Snezhnaya|wingdrop": "影生翼滴", "Sumeru|plume": "净光翎" },
+  ja: { "Dragonspine|oculi": "緋紅玉髄", "Chasm|oculi": "流明晶石", "Enkanomiya|oculi": "鍵紋", "ChenyuVale|oculi": "蒼霊の鯉", "TempleOfSpace|oculi": "メモリークラスター", "Snezhnaya|wingdrop": "翼影の雫", "Sumeru|plume": "浄光の羽根" },
 };
-const OTHER_DEFAULT_KINDS = ["tele", "oculi", "mora", "material", "boss", "fishing", "misc"];
+const OTHER_DEFAULT_KINDS = ["tele", "oculi", "mora", "material", "fishing", "reroll", "misc"];
 const OTHER_TITLES = {
-  vi: { tele: "Điểm Tele", oculi: "Oculus Tổng", mora: "Mora", material: "Nguyên Liệu", boss: "Boss", fishing: "Câu Cá", misc: "Linh Tinh" },
-  en: { tele: "All Teleports", oculi: "All Oculi", mora: "Mora", material: "Materials", boss: "Bosses", fishing: "Fishing", misc: "Misc" },
-  ru: { tele: "Все телепорты", oculi: "Все окулусы", mora: "Мора", material: "Материалы", boss: "Боссы", fishing: "Рыбалка", misc: "Разное" },
-  pt: { tele: "Todos os Teleportes", oculi: "Todos os Oculi", mora: "Mora", material: "Materiais", boss: "Chefes", fishing: "Pesca", misc: "Diversos" },
-  zh: { tele: "全部传送点", oculi: "全部神瞳", mora: "摩拉", material: "材料", boss: "首领", fishing: "钓鱼", misc: "杂项" },
-  ja: { tele: "全ワープポイント", oculi: "全神の瞳", mora: "モラ", material: "素材", boss: "ボス", fishing: "釣り", misc: "その他" },
+  vi: { tele: "Điểm Tele", oculi: "Oculus Tổng", mora: "Mora", material: "Nguyên Liệu", fishing: "Câu Cá", reroll: "Reroll", misc: "Linh Tinh" },
+  en: { tele: "All Teleports", oculi: "All Oculi", mora: "Mora", material: "Materials", fishing: "Fishing", reroll: "Reroll", misc: "Misc" },
+  ru: { tele: "Все телепорты", oculi: "Все окулусы", mora: "Мора", material: "Материалы", fishing: "Рыбалка", reroll: "Реролл", misc: "Разное" },
+  pt: { tele: "Todos os Teleportes", oculi: "Todos os Oculi", mora: "Mora", material: "Materiais", fishing: "Pesca", reroll: "Reroll", misc: "Diversos" },
+  zh: { tele: "全部传送点", oculi: "全部神瞳", mora: "摩拉", material: "材料", fishing: "钓鱼", reroll: "刷初始", misc: "杂项" },
+  ja: { tele: "全ワープポイント", oculi: "全神の瞳", mora: "モラ", material: "素材", fishing: "釣り", reroll: "リセマラ", misc: "その他" },
 };
 const PACKAGE_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>';
 const LANGS = {vi:"Tiếng Việt", en:"English", ru:"Русский", pt:"Português", zh:"简体中文", ja:"日本語"};
@@ -240,6 +240,134 @@ const EXTRA12 = {
   ja:{local:"特産品", item:"ファイル名に複数の特産品があります。1 パック 1 特産品にしてください"},
 };
 for(const k in EXTRA12){ UI[k].local = EXTRA12[k].local; UI[k].zipErr = Object.assign({}, UI[k].zipErr, { item: EXTRA12[k].item }); }
+/* Mã lỗi bổ sung + gợi ý cách khắc phục cho từng mã lỗi zipErr (6 ngôn ngữ) */
+const EXTRA_ZIP_FIX = {
+  vi: {
+    err: { norar: "không thể giải nén file .rar", read_error: "không đọc được file nén", unsigned: "file chưa có chữ ký chính thức", perm: "không có quyền ghi hoặc tạo thư mục sao lưu", busy: "file waypoint đang bị ứng dụng khác khóa" },
+    fix: {
+      region: "Đây không phải file chuẩn của app — hãy mở mục File Không Chính Thức rồi thả file này vào.",
+      lang: "Đây không phải file chuẩn của app — hãy mở mục File Không Chính Thức rồi thả file này vào.",
+      item: "File gộp nhiều đặc sản không thuộc chuẩn chính thức — hãy mở mục File Không Chính Thức rồi thả vào.",
+      ambiguous: "File gộp nhiều loại không thuộc chuẩn chính thức — hãy mở mục File Không Chính Thức rồi thả vào.",
+      empty: "Kiểm tra lại bên trong file nén phải có ít nhất 1 file waypoint .json hợp lệ.",
+      bad: "Tải lại file hoặc nén lại bằng định dạng .zip tiêu chuẩn.",
+      encrypted: "Giải nén bằng mật khẩu trước rồi nén lại thành file .zip không đặt mật khẩu.",
+      toobig: "Chia nhỏ gói dữ liệu thành các file zip dưới 300 MB.",
+      zip64: "Nén lại bằng định dạng ZIP thường (tắt Zip64).",
+      method: "Nén lại bằng chuẩn ZIP thông thường (Deflate hoặc Store).",
+      norar: "Giải nén file .rar rồi nén lại sang định dạng .zip.",
+      read_error: "Đóng các ứng dụng đang mở file này hoặc tải lại file rồi thử lại.",
+      unsigned: "Tải gói chính thức từ nút Cập nhật trong app, hoặc mở tab File Không Chính Thức để tự thả vào.",
+      perm: "Tắt app, bấm chuột phải vào ElectroCat chọn Run as administrator (Chạy với quyền quản trị), hoặc chuyển thư mục tool ra khỏi ổ C:\\Program Files.",
+      busy: "Tạm đóng tool hoặc game đang mở waypoints.json rồi thử bấm Dùng lại."
+    }
+  },
+  en: {
+    err: { norar: "cannot extract .rar archive", read_error: "failed to read archive", unsigned: "missing official signature", perm: "no permission to write or create backup folder", busy: "waypoint file is locked by another program" },
+    fix: {
+      region: "This is not an official pack — open Unofficial Files and drop it there instead.",
+      lang: "This is not an official pack — open Unofficial Files and drop it there instead.",
+      item: "Packs combining multiple specialties aren't official — open Unofficial Files and drop it there.",
+      ambiguous: "Packs combining multiple types aren't official — open Unofficial Files and drop it there.",
+      empty: "Make sure the archive contains at least one valid .json waypoint file.",
+      bad: "Re-download the file or re-compress it as a standard .zip archive.",
+      encrypted: "Extract with the password first, then re-zip without a password.",
+      toobig: "Split the pack into smaller zip files under 300 MB.",
+      zip64: "Re-compress using standard ZIP (disable Zip64).",
+      method: "Re-compress using standard ZIP (Deflate or Store).",
+      norar: "Extract the .rar file and re-compress it as .zip.",
+      read_error: "Close any program locking the file or re-download it, then try again.",
+      unsigned: "Download official packs via the in-app Update button, or drop it into Unofficial Files.",
+      perm: "Close the app, right-click ElectroCat and choose Run as administrator, or move your tool folder out of C:\\Program Files.",
+      busy: "Close the tool or game currently using waypoints.json, then try again."
+    }
+  },
+  ru: {
+    err: { norar: "не удалось распаковать .rar", read_error: "ошибка чтения архива", unsigned: "нет официальной подписи", perm: "нет прав на запись или создание резервной копии", busy: "файл waypoints.json занят другой программой" },
+    fix: {
+      region: "Это неофициальный файл — откройте «Неофициальные файлы» и перетащите его туда.",
+      lang: "Это неофициальный файл — откройте «Неофициальные файлы» и перетащите его туда.",
+      item: "Сборники нескольких диковинок — неофициальные. Откройте «Неофициальные файлы» и перетащите туда.",
+      ambiguous: "Смешанные пакеты — неофициальные. Откройте «Неофициальные файлы» и перетащите туда.",
+      empty: "Убедитесь, что внутри архива есть хотя бы один корректный .json файл.",
+      bad: "Скачайте файл заново или перепакуйте в обычный .zip.",
+      encrypted: "Распакуйте архив с паролем и перепакуйте в .zip без пароля.",
+      toobig: "Разделите архив на части меньше 300 МБ.",
+      zip64: "Перепакуйте в обычный ZIP (без Zip64).",
+      method: "Перепакуйте стандартным методом сжатия ZIP (Deflate или Store).",
+      norar: "Распакуйте .rar и перепакуйте в формат .zip.",
+      read_error: "Закройте программы, использующие файл, или скачайте его заново.",
+      unsigned: "Загрузите официальный пакет через кнопку обновления или перетащите в «Неофициальные файлы».",
+      perm: "Закройте приложение, нажмите ПКМ по ElectroCat → «Запуск от имени администратора» или перенесите папку инструмента из C:\\Program Files.",
+      busy: "Закройте инструмент или игру, использующую waypoints.json, и повторите попытку."
+    }
+  },
+  pt: {
+    err: { norar: "não foi possível extrair o .rar", read_error: "erro ao ler o arquivo", unsigned: "sem assinatura oficial", perm: "sem permissão para gravar ou criar pasta de backup", busy: "o arquivo de waypoints está bloqueado por outro programa" },
+    fix: {
+      region: "Este não é um pacote oficial — abra Arquivos Não Oficiais e solte-o lá.",
+      lang: "Este não é um pacote oficial — abra Arquivos Não Oficiais e solte-o lá.",
+      item: "Pacotes com várias especialidades não são oficiais — abra Arquivos Não Oficiais e solte-o lá.",
+      ambiguous: "Pacotes com vários tipos não são oficiais — abra Arquivos Não Oficiais e solte-o lá.",
+      empty: "Verifique se há pelo menos um arquivo .json válido dentro do zip.",
+      bad: "Baixe novamente ou compacte como um arquivo .zip padrão.",
+      encrypted: "Extraia com a senha primeiro e compacte novamente em .zip sem senha.",
+      toobig: "Divida o pacote em arquivos zip menores que 300 MB.",
+      zip64: "Compacte novamente em ZIP padrão (desative o Zip64).",
+      method: "Compacte usando o método ZIP padrão (Deflate ou Store).",
+      norar: "Extraia o .rar e compacte novamente no formato .zip.",
+      read_error: "Feche programas que estejam usando o arquivo ou baixe novamente.",
+      unsigned: "Baixe pacotes oficiais pelo botão Atualizar do app ou solte em Arquivos Não Oficiais.",
+      perm: "Feche o app, clique com o botão direito em ElectroCat → Executar como administrador, ou mova a pasta da ferramenta para fora de C:\\Program Files.",
+      busy: "Feche a ferramenta ou o jogo que está usando waypoints.json e tente novamente."
+    }
+  },
+  zh: {
+    err: { norar: "无法解压 .rar 文件", read_error: "无法读取压缩包", unsigned: "缺少官方签名", perm: "没有写入或创建备份文件夹的权限", busy: "路径点文件正被其他程序占用" },
+    fix: {
+      region: "这不是官方标准包，请打开「非官方文件」分类后再拖入。",
+      lang: "这不是官方标准包，请打开「非官方文件」分类后再拖入。",
+      item: "包含多个特产的压缩包不属于官方包，请打开「非官方文件」后再拖入。",
+      ambiguous: "混合类型的压缩包不属于官方包，请打开「非官方文件」后再拖入。",
+      empty: "请确认压缩包内至少包含 1 个有效的 .json 路径点文件。",
+      bad: "请重新下载，或重新打包为标准 .zip 格式。",
+      encrypted: "请先输入密码解压，再重新打包为无密码的 .zip。",
+      toobig: "请将文件拆分为小于 300 MB 的压缩包。",
+      zip64: "请使用标准 ZIP 格式重新压缩（关闭 Zip64）。",
+      method: "请使用标准 ZIP 压缩方式（Deflate 或 Store）重新打包。",
+      norar: "请先解压 .rar，再重新压缩为 .zip 格式。",
+      read_error: "请关闭占用该文件的程序或重新下载后再试。",
+      unsigned: "请通过应用内更新按钮下载官方包，或拖入「非官方文件」分类。",
+      perm: "请关闭应用，右键 ElectroCat 选择「以管理员身份运行」，或将工具目录移出 C:\\Program Files。",
+      busy: "请先关闭正在占用 waypoints.json 的工具或游戏，然后重试。"
+    }
+  },
+  ja: {
+    err: { norar: ".rar を展開できません", read_error: "アーカイブを読み込めません", unsigned: "公式署名がありません", perm: "書き込みまたはバックアップ作成の権限がありません", busy: "waypoints.json が他のアプリで使用中です" },
+    fix: {
+      region: "公式パックではありません。「非公式ファイル」を開いてドロップしてください。",
+      lang: "公式パックではありません。「非公式ファイル」を開いてドロップしてください。",
+      item: "複数の特産品を含むパックは非公式です。「非公式ファイル」を開いてドロップしてください。",
+      ambiguous: "複数タイプを含むパックは非公式です。「非公式ファイル」を開いてドロップしてください。",
+      empty: "有効な .json ファイルが 1 つ以上含まれているか確認してください。",
+      bad: "再ダウンロードするか、標準の .zip 形式で再圧縮してください。",
+      encrypted: "一度パスワードで展開し、パスワードなしの .zip で再圧縮してください。",
+      toobig: "300 MB 未満になるようファイルを分割してください。",
+      zip64: "Zip64 をオフにして標準 ZIP で再圧縮してください。",
+      method: "標準の ZIP 圧縮方式（Deflate / Store）で再圧縮してください。",
+      norar: ".rar を展開して .zip 形式で再圧縮してください。",
+      read_error: "ファイルを使用中のアプリを閉じるか、再ダウンロードしてお試しください。",
+      unsigned: "アプリ内の更新ボタンから公式パックを取得するか、「非公式ファイル」にドロップしてください。",
+      perm: "アプリを閉じ、ElectroCat を右クリックして「管理者として実行」するか、ツールフォルダを C:\\Program Files 外へ移動してください。",
+      busy: "waypoints.json を使用中のツールやゲームを閉じてからもう一度お試しください。"
+    }
+  }
+};
+for(const k in EXTRA_ZIP_FIX){
+  UI[k].zipErr = Object.assign({}, UI[k].zipErr, EXTRA_ZIP_FIX[k].err);
+  UI[k].zipFix = EXTRA_ZIP_FIX[k].fix;
+}
+
 /* ===== màn tải file toàn cửa sổ (vẽ theo web): tên riêng bắt đầu bằng "sy" để không đụng khoá cũ =====
    mọi chuỗi có {n}/{z} đều được app.js thay số -> đừng nhét số cứng vào từ điển. */
 const EXTRA13 = {

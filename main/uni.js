@@ -20,11 +20,13 @@ function registerUniHandlers({
   targetOfPackDir,
   readTrusted,
   readCollabTrusted,
+  getChannel = () => 'old',
   getWin,
 }) {
   const normTool = (t) => (t === 'waku' ? 'waku' : 'uni');
-  const settingKey = (t) => (normTool(t) === 'waku' ? 'wakuDir' : 'uniDir');
-  const toolLabel = (t) => (normTool(t) === 'waku' ? 'teleports (Waku)' : 'uni');
+  const isNewUni = (t) => normTool(t) === 'uni' && getChannel() === 'new';
+  const settingKey = (t) => (normTool(t) === 'waku' ? 'wakuDir' : (isNewUni(t) ? 'uniDirNew' : 'uniDir'));
+  const toolLabel = (t) => (normTool(t) === 'waku' ? 'teleports (Waku)' : (isNewUni(t) ? 'unicore\\teleports' : 'uni'));
 
   function dirInfo(dir) {
     let exists = false, hasTarget = false, jsonFiles = [];
@@ -90,12 +92,19 @@ function registerUniHandlers({
     return dir ? dirInfo(dir) : { dir: null, exists: false };
   });
 
-  // Tự tìm thư mục "uni" hoặc "teleports" (Waku)
+  // Tự tìm thư mục "uni" (bản cũ), "%LOCALAPPDATA%\unicore\teleports" (bản mới) hoặc "teleports" (Waku)
   ipcMain.handle('uni:detect', (_e, tool) => {
     if (normTool(tool) === 'waku') return detectWakuDirs();
     const found = new Set();
-    if (process.platform === 'win32') for (let c = 67; c <= 90; c++) found.add(String.fromCharCode(c) + ':\\uni');
-    for (const k of ['home', 'desktop', 'documents', 'downloads']) { try { found.add(path.join(app.getPath(k), 'uni')); } catch {} }
+    const addNew = () => {
+      if (process.env.LOCALAPPDATA) found.add(path.join(process.env.LOCALAPPDATA, 'unicore', 'teleports'));
+      if (process.env.APPDATA) found.add(path.join(process.env.APPDATA, 'unicore', 'teleports'));
+    };
+    const addOld = () => {
+      if (process.platform === 'win32') for (let c = 67; c <= 90; c++) found.add(String.fromCharCode(c) + ':\\uni');
+      for (const k of ['home', 'desktop', 'documents', 'downloads']) { try { found.add(path.join(app.getPath(k), 'uni')); } catch {} }
+    };
+    if (getChannel() === 'new') { addNew(); addOld(); } else { addOld(); addNew(); }
     return [...found].map(dirInfo).filter((i) => i.exists);
   });
 
@@ -113,9 +122,16 @@ function registerUniHandlers({
     const info = dirInfo(dir);
     if (!info.exists) return { error: 'Thư mục không tồn tại.' };
     try { fs.accessSync(dir, fs.constants.W_OK); }
-    catch { return { error: 'Không có quyền ghi vào thư mục này (thử mở launcher bằng Run as administrator).' }; }
+    catch { return { error: 'Không có quyền ghi vào thư mục này (thử mở launcher bằng Run as administrator).', code: 'perm' }; }
     const st = loadSettings(); st[settingKey(tool)] = dir; saveSettings(st);
     return info;
+  });
+
+  ipcMain.handle('uni:clear', (_e, tool) => {
+    const st = loadSettings();
+    delete st[settingKey(tool)];
+    saveSettings(st);
+    return { dir: null, exists: false };
   });
 
   let lastUse = null;
@@ -152,15 +168,19 @@ function registerUniHandlers({
   }
 
   const WIN_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
+  // Chuyển sang ASCII không dấu cho đường dẫn tạm Antiaddict (C++/ImGui dễ lỗi khi dán đường dẫn có dấu tiếng Việt)
+  const toAscii = (raw) => String(raw || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^\x20-\x7e]/g, '');
   function safeName(raw, fallback = 'waypoint', max = 100) {
-    let s = String(raw || '').replace(/[\r\n\t]+/g, ' ').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim().replace(/ /g, '_').replace(/^[._]+|[._]+$/g, '');
+    let s = toAscii(raw).replace(/[\r\n\t]+/g, ' ').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim().replace(/ /g, '_').replace(/^[._]+|[._]+$/g, '');
     if (s.length > max) s = s.slice(0, max).replace(/[._]+$/g, '');
     if (!s || WIN_RESERVED.test(s)) s = fallback;
     return s;
   }
 
-  function cleanFolder(raw, fallback = 'waypoints') {
-    const s = String(raw || '').replace(/[\r\n\t]+/g, ' ').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim().replace(/[. ]+$/g, '');
+  function cleanFolder(raw, fallback = 'waypoints', max = 80) {
+    let s = toAscii(raw).replace(/[\r\n\t]+/g, ' ').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim();
+    if (s.length > max) s = s.slice(0, max);
+    s = s.replace(/[. ]+$/g, '');
     return (!s || WIN_RESERVED.test(s)) ? fallback : s;
   }
 
@@ -216,7 +236,7 @@ function registerUniHandlers({
       if (r.trustedBuf) safeWrite(targetPath, r.trustedBuf); else safeCopy(r.src, targetPath);
       lastUse = { targetPath, backup };
       return { ok: true };
-    } catch (err) { return { error: 'Lỗi: ' + err.message }; }
+    } catch (err) { const code = /^(EPERM|EACCES|EROFS)$/i.test(err && err.code) ? 'perm' : /^(EBUSY|EAGAIN)$/i.test(err && err.code) ? 'busy' : ''; return { error: 'Lỗi: ' + err.message, code }; }
   });
 
   function extractAaZip(zipPath, destDir) {
@@ -250,7 +270,7 @@ function registerUniHandlers({
       const count = isZip ? extractAaZip(r.src, destDir) : writeSplitWaypoints(r.trustedBuf || fs.readFileSync(r.src), destDir);
       if (clipboard && typeof clipboard.writeText === 'function') clipboard.writeText(destDir);
       return { ok: true, dir: destDir, count };
-    } catch (err) { return { error: 'Lỗi: ' + err.message }; }
+    } catch (err) { const code = /^(EPERM|EACCES|EROFS)$/i.test(err && err.code) ? 'perm' : /^(EBUSY|EAGAIN)$/i.test(err && err.code) ? 'busy' : ''; return { error: 'Lỗi: ' + err.message, code }; }
   });
 
   // Antiaddict: gộp nhiều bộ vào 1 thư mục cha (nested folders -> mỗi thư mục con thành 1 set trong cùng collection)
@@ -280,7 +300,7 @@ function registerUniHandlers({
       if (!sets) return { error: 'Không có bộ hợp lệ nào để gộp.' };
       if (clipboard && typeof clipboard.writeText === 'function') clipboard.writeText(groupDir);
       return { ok: true, dir: groupDir, sets, count, skipped };
-    } catch (err) { return { error: 'Lỗi: ' + err.message }; }
+    } catch (err) { const code = /^(EPERM|EACCES|EROFS)$/i.test(err && err.code) ? 'perm' : /^(EBUSY|EAGAIN)$/i.test(err && err.code) ? 'busy' : ''; return { error: 'Lỗi: ' + err.message, code }; }
   });
 
   ipcMain.handle('uni:undo', () => {

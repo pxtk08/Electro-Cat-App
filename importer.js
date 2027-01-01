@@ -8,14 +8,14 @@ const OTHER_ID = 'Other'; // Mục đặc biệt không thuộc vùng: mora, mat
 
 // Sub-kind của OTHER_ID - thêm loại mới vào đây khi cần, NAME_RE phải khớp [A-Za-z0-9_-]
 // Thứ tự quan trọng: pattern được kiểm tra từ trên xuống, loại khớp trước sẽ được chọn
-const OTHER_KINDS = ['tele', 'oculi', 'mora', 'material', 'boss', 'fishing', 'misc'];
+const OTHER_KINDS = ['tele', 'oculi', 'mora', 'material', 'fishing', 'reroll', 'misc'];
 const OTHER_PATTERNS = [
   ['tele',       /teleport|\btele\b|diem tele/],
-  ['oculi',      /oculus|oculi|than dong|crimson agate|ma nao do tham|plume of purifying light|tinh quang vu/],
+  ['oculi',      /oculus|oculi|than dong|crimson agate|ma nao do tham|lumenspar|luu minh tinh thach|mnemonic cluster|khoi ky uc|spirit carp|ca chep thuong linh|key sigil|an khoa|plume of purifying light|tinh quang vu/],
   ['mora',       /\bmora\b/],
   ['material',   /\b(material|nguyen lieu|ascension|talent|weapon mat)\b/],
-  ['boss',       /\bboss\b/],
   ['fishing',    /\bfishing\b/],
+  ['reroll',     /(?:^|[^a-z0-9])reroll(?:[^a-z0-9]|$)/],
   ['misc',       /\b(misc|miscellaneous)\b/],
 ]; // thêm ['loại_mới', /pattern/] để mở rộng
 
@@ -39,7 +39,7 @@ const REGION_ALIASES = {
   SeaOfBygoneEras: ['seaofbygoneeras', 'bienkynguyencu', '旧日之海', '往日の海', 'Mar Antigo', 'Mar das Eras Passadas', 'Море древности', 'Моря древности'],
   AncientSacredMountain: ['ancientsacredmountain', 'nuithanhvienco', '远古圣山', '古の聖山', 'Montanha Sagrada Antiga', 'Montanha Sagrada Ancestral', 'Древняя Священная гора', 'Древней Священной горы'],
   TempleOfSpace: ['templeofspace', 'thandienkhonggian', 'Храм Пространства', 'Храма Пространства', 'Templo do Espaço', '空之神殿', '空間の神殿', '空の神殿'],
-  FrostMoon: ['frostmoon', 'suongnguyet', 'Морозная Луна', 'Морозной Луны', 'Lua Gélida', 'Lua Gelada', '霜月']
+  FrostMoon: ['frostmoon', 'suongnguyet', 'Морозная Луна', 'Морозной Луны', 'Lua Gélida', 'Lua Gelada', '霜月', 'dunann', 'dunanna', 'hosau', '杜南纳', 'ドゥナンナ', 'Дунанн', 'Дунанна']
 };
 
 // Tên ngôn ngữ ghi rõ trong tên file (ưu tiên số 1 khi dò ngôn ngữ)
@@ -54,6 +54,10 @@ const LANG_PATTERNS = [
 
 // Từ khoá Thần Đồng ở mọi ngôn ngữ (so khớp sau khi squash)
 const OCULI_WORDS = ['oculus', 'oculi', 'than dong', 'crimson agate', 'ma nao do tham',
+  'lumenspar', 'luu minh tinh thach', '流明晶石', 'Espato Lúmen', 'Светоносный кристалл', 'Светоносные кристаллы', 'Светоносных кристаллов',
+  'mnemonic cluster', 'khoi ky uc', '技忆团块', 'メモリークラスター', 'Conjunto Mnemônico', 'Conjuntos Mnemônicos', 'Мнемонический кластер', 'Мнемонические кластеры', 'Мнемонических кластеров',
+  'spirit carp', 'ca chep thuong linh', '苍灵鲤', '蒼霊の鯉', 'Carpa Espiritual', 'Carpas Espirituais', 'Духовный карп', 'Духовные карпы', 'Духовных карпов',
+  'key sigil', 'an khoa', '键纹', '鍵紋', 'Padrão de Chave', 'Padrões de Chave', 'Знак-ключ', 'Знаки-ключи', 'Знаков-ключей',
   '神瞳', '玉髓', '神の瞳', '玉髄', 'Calcedônia Carmesim', 'Ágata Carmesim',
   'окул', 'агат'];
 // Giọt Cảnh Ánh Sinh (Snezhnaya) ở 6 ngôn ngữ -> kind 'wingdrop' (tab riêng, chỉ áp dụng cho Snezhnaya)
@@ -61,16 +65,16 @@ const WINGDROP_WORDS = ['shadow wingdrop', 'asas sombrias', 'giot canh anh sinh'
 // Tịnh Quang Vũ (Sumeru) ở 6 ngôn ngữ -> kind 'plume' (tab riêng, chỉ áp dụng cho Sumeru)
 const PLUME_WORDS = ['plume of purifying light', 'tinh quang vu', '净光翎', '浄光の羽根', 'Plumas da Luz Purificadora', 'Оперенье очищающего света'];
 
-// Dò ngôn ngữ theo hệ chữ khi tên file không ghi rõ tên ngôn ngữ. 稲 髄 浄 là chữ Hán chỉ tiếng Nhật dùng
+// Dò ngôn ngữ theo hệ chữ khi tên file không ghi rõ tên ngôn ngữ. 稲 髄 浄 層 淵 鉱 鍵 là chữ Hán tiếng Nhật (khác Giản thể 稻 髓 净 层 渊 矿 键)
 const SCRIPT_LANGS = [
   ['ru', /\p{Script=Cyrillic}/u],
-  ['ja', /[\p{Script=Hiragana}\p{Script=Katakana}稲髄浄]|統合|^全(?!部)/u]
+  ['ja', /[\p{Script=Hiragana}\p{Script=Katakana}稲髄浄層淵鉱鍵]|統合|^全(?!部)/u]
 ];
 // Từ khoá Latin nhận diện ngôn ngữ (so trên tên file đã bỏ dấu)
 const LANG_WORDS = [
-  ['vi', /than dong|toan bo|tinh quang vu|giot canh anh sinh|ma nao|long tich tuyet son|nui thanh vien co|bien ky nguyen cu/],
-  ['pt', /\bcomplet[oa]s?\b|calcedonia|agata carmesim|espinha do dragao|\bplumas\b|asas sombrias|montanha sagrada antiga|\bmar antigo\b|culus d[eoa]\b/],
-  ['en', /\bfull\b|crimson agate|plume of purifying light|shadow wingdrop/]
+  ['vi', /than dong|toan bo|tinh quang vu|giot canh anh sinh|ma nao|luu minh tinh thach|khoi ky uc|ca chep thuong linh|an khoa|vuc da sau|khu mo ngam|tram ngoc coc|than dien khong gian|long tich tuyet son|nui thanh vien co|bien ky nguyen cu/],
+  ['pt', /\bcomplet[oa]s?\b|calcedonia|agata carmesim|espato lumen|conjuntos? mnemonicos?|carpas? espiritua(?:l|is)|padr(?:ao|oes) de chave|despenhadeiro|vale chenyu|templo do espaco|espinha do dragao|\bplumas\b|asas sombrias|montanha sagrada antiga|\bmar antigo\b|culus d[eoa]\b/],
+  ['en', /\bfull\b|crimson agate|lumenspar|mnemonic cluster|spirit carp|key sigil|plume of purifying light|shadow wingdrop/]
 ];
 
 // Bỏ dấu tiếng Việt, về chữ thường

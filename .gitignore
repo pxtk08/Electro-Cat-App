@@ -1,6 +1,7 @@
 ﻿node_modules/
 dist/
 data/
+data-new/
 # Dữ liệu collab (Data-Collab/<Vùng>/<Bản>/<loại>) — riêng từng máy, không lên GitHub
 /Data-Collab/
 *.log

@@ -36,6 +36,8 @@ else app.on('second-instance', () => {
 const DATA_DIR = process.env.ELECTROCAT_DATA_DIR
   || (app.isPackaged ? path.join(app.getPath('userData'), 'data') : path.join(__dirname, 'data'));
 try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch {}
+const DATA_DIR_NEW = path.join(path.dirname(DATA_DIR), 'data-new');
+try { fs.mkdirSync(DATA_DIR_NEW, { recursive: true }); } catch {}
 
 // Cây collab GachaTool nằm NGOÀI data/, CÙNG CẤP với data/ để không đụng luồng sync + verify + sign chính thức.
 const GACHA_DIR_NAME = 'Data-Collab';
@@ -45,23 +47,30 @@ try { fs.mkdirSync(GACHA_ROOT, { recursive: true }); } catch {}
 
 const DIR_TARGET_MAP = new Map();
 const normDirKey = (p) => { const r = path.resolve(p); return process.platform === 'win32' ? r.toLowerCase() : r; };
-for (const lang of Object.keys(LANG_DIRS)) {
-  for (const region of REGION_IDS) {
-    for (const kind of kindsForRegion(region)) {
-      const dir = path.join(DATA_DIR, LANG_DIRS[lang], REGION_DIRS[lang][region], KIND_DIRS[lang][kind]);
-      DIR_TARGET_MAP.set(normDirKey(dir), { region, lang, kind });
+for (const root of [DATA_DIR, DATA_DIR_NEW]) {
+  for (const lang of Object.keys(LANG_DIRS)) {
+    for (const region of REGION_IDS) {
+      for (const kind of kindsForRegion(region)) {
+        const dir = path.join(root, LANG_DIRS[lang], REGION_DIRS[lang][region], KIND_DIRS[lang][kind]);
+        DIR_TARGET_MAP.set(normDirKey(dir), { region, lang, kind });
+      }
     }
   }
 }
 
 const isGachaPath = (kdir) => !!kdir && isInside(GACHA_ROOT, kdir);
-const isLocalKindDir = (kdir) => (DIR_TARGET_MAP.get(normDirKey(kdir)) || {}).kind === LOCAL_KIND;
+// Các thư mục cho phép nhiều gói .zip chính thức cùng nằm song song (mỗi gói 1 thư mục con riêng)
+const isLocalKindDir = (kdir) => {
+  const t = DIR_TARGET_MAP.get(normDirKey(kdir));
+  return !!t && (t.kind === LOCAL_KIND || (t.region === 'FrostMoon' && t.kind === 'oculi'));
+};
 
 // Thư mục chứa file theo (vùng, ngôn ngữ, loại); trả về null nếu tham số không hợp lệ
-function kindDirOf(region, lang, kind) {
+function kindDirOf(region, lang, kind, rootOverride) {
   if (!NAME_RE.test(String(region))) return null;
-  if (region === SPECIAL_ID) return SPECIAL_KINDS.includes(kind) ? path.join(DATA_DIR, region, kind) : null;
-  if (region === OTHER_ID) return NAME_RE.test(String(kind)) ? path.join(DATA_DIR, OTHER_ID, kind) : null;
+  const base = rootOverride || activeDataDir();
+  if (region === SPECIAL_ID) return SPECIAL_KINDS.includes(kind) ? path.join(base, region, kind) : null;
+  if (region === OTHER_ID) return NAME_RE.test(String(kind)) ? path.join(base, OTHER_ID, kind) : null;
   if (isUnoffId(region)) return NAME_RE.test(String(kind)) ? path.join(DATA_DIR, region, kind) : null;
   // Thế giới GachaTool: `lang` là tên "bản" (5.0 / Narukami / Toàn vùng), chỉ nhận khi thư mục đã tồn tại.
   if (!/^[a-z]{2}$/.test(String(lang)) && safeSeg(lang) && GACHA_KIND_RE.test(String(kind))) {
@@ -72,7 +81,7 @@ function kindDirOf(region, lang, kind) {
   const lDir = LANG_DIRS[lang] || lang;
   const rDir = (REGION_DIRS[lang] && REGION_DIRS[lang][region]) || region;
   const kDir = (KIND_DIRS[lang] && KIND_DIRS[lang][kind]) || kind;
-  return path.join(DATA_DIR, lDir, rDir, kDir);
+  return path.join(base, lDir, rDir, kDir);
 }
 
 // Target mà manifest PHẢI khai báo cho thư mục kdir
@@ -80,7 +89,8 @@ function targetOfDir(kdir) {
   const mapped = DIR_TARGET_MAP.get(normDirKey(kdir));
   if (mapped) return mapped;
   if (isGachaPath(kdir)) { const g = path.relative(GACHA_ROOT, kdir).split(path.sep); return { region: g[0], lang: 'vi', edition: g[1] }; }
-  const p = path.relative(DATA_DIR, kdir).split(path.sep);
+  const root = isInside(DATA_DIR_NEW, kdir) ? DATA_DIR_NEW : DATA_DIR;
+  const p = path.relative(root, kdir).split(path.sep);
   if (p[0] === SPECIAL_ID) return { special: p[1] };
   if (p[0] === OTHER_ID) return { other: p[1] };
   return { region: p[0], lang: p[1], kind: p[2] };
@@ -99,8 +109,11 @@ const SETTINGS_FILE = path.join(app.getPath('userData'), 'settings.json');
 function loadSettings() { try { return JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')); } catch { return {}; } }
 function saveSettings(o) { fs.mkdirSync(path.dirname(SETTINGS_FILE), { recursive: true }); fs.writeFileSync(SETTINGS_FILE, JSON.stringify(o, null, 2)); }
 const targetName = () => loadSettings().target || 'waypoints.json';
+let dataChannel = loadSettings().dataChannel === 'new' ? 'new' : 'old';
+const activeDataDir = () => (dataChannel === 'new' ? DATA_DIR_NEW : DATA_DIR);
 
 const STATE_FILE = path.join(app.getPath('userData'), 'installed.json');
+const STATE_FILE_NEW = path.join(app.getPath('userData'), 'installed-new.json');
 function loadState() { try { return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch { return {}; } }
 function saveMigrated() { try { fs.writeFileSync(STATE_FILE, JSON.stringify(markMigrated(loadState()), null, 2)); } catch {} }
 
@@ -115,6 +128,7 @@ const { noteUi, makeSlicer, idleWait, UI_PAUSE_MAX } = createSlicerController({
 
 const scanner = createScanner({
   dataDir: DATA_DIR,
+  getDataDir: activeDataDir,
   gachaRoot: GACHA_ROOT,
   pointsFile: POINTS_FILE,
   kindDirOf,
@@ -126,9 +140,23 @@ const scanner = createScanner({
   getLocalMig: () => localMig,
 });
 
-ipcMain.on('get-data-base', (e) => { e.returnValue = pathToFileURL(DATA_DIR).href + '/'; });
+ipcMain.on('get-data-base', (e) => { e.returnValue = pathToFileURL(activeDataDir()).href + '/'; });
 ipcMain.on('get-collab-info', (e) => { e.returnValue = { base: pathToFileURL(GACHA_ROOT).href + '/', name: GACHA_DIR_NAME }; });
 ipcMain.on('get-app-version', (e) => { e.returnValue = app.getVersion(); });
+ipcMain.on('channel:get', (e) => { e.returnValue = dataChannel; });
+ipcMain.handle('channel:set', (_e, ch) => {
+  const next = ch === 'new' ? 'new' : 'old';
+  if (next !== dataChannel) {
+    dataChannel = next;
+    const st = loadSettings();
+    st.dataChannel = next;
+    saveSettings(st);
+    scanner.resetLastScan();
+    scanner.clearVerifyCache();
+  }
+  return { channel: dataChannel, dataBase: pathToFileURL(activeDataDir()).href + '/' };
+});
+ipcMain.on('ui:beat', noteUi);
 
 // Ảnh nền tùy chọn: lưu thành file trong userData
 const BG_FILE = path.join(app.getPath('userData'), 'bg-image.bin');
@@ -160,6 +188,7 @@ registerUniHandlers({
   targetOfPackDir,
   readTrusted,
   readCollabTrusted,
+  getChannel: () => dataChannel,
   getWin: () => win,
 });
 
@@ -269,9 +298,9 @@ function importPaths(region, lang, kind, paths, opts = {}) {
         }
 
         const destDir = asManual ? (kindDirOf(unoffDest, '', c.kind || 'Other') || looseDir)
-          : c.special ? kindDirOf(OTHER_ID, '', c.special)
-          : c.other   ? kindDirOf(OTHER_ID, '', c.other)
-          : kindDirOf(c.region, c.lang, c.kind);
+          : c.special ? kindDirOf(OTHER_ID, '', c.special, opts.rootDir)
+          : c.other   ? kindDirOf(OTHER_ID, '', c.other, opts.rootDir)
+          : kindDirOf(c.region, c.lang, c.kind, opts.rootDir);
 
         // Antiaddict Unofficial: giữ nguyên .zip split để không làm phẳng 100 điểm lẻ thành 100 dòng
         if (asManual && unoffDest === UNOFFICIAL_AA_ID && destDir) {
@@ -416,7 +445,9 @@ ipcMain.handle('gacha:ingest', async (_e, _region, paths) => {
 // ===================== Đổi tên hiển thị, xóa, di chuyển & đọc file =====================
 const aliasKey = (full) => isInside(GACHA_ROOT, full)
   ? GACHA_DIR_NAME + '/' + path.relative(GACHA_ROOT, full).split(path.sep).join('/')
-  : path.relative(DATA_DIR, full).split(path.sep).join('/');
+  : isInside(DATA_DIR_NEW, full)
+    ? path.relative(DATA_DIR_NEW, full).split(path.sep).join('/')
+    : path.relative(DATA_DIR, full).split(path.sep).join('/');
 
 function dropAlias(full, canonKey) {
   try {
@@ -548,7 +579,7 @@ ipcMain.handle('data:read', (_e, region, lang, kind, file) => {
   } catch { return { error: 'Không đọc được file.' }; }
 });
 
-ipcMain.handle('data:open', (_e, collab) => { shell.openPath(collab ? GACHA_ROOT : DATA_DIR); return { ok: true }; });
+ipcMain.handle('data:open', (_e, collab) => { shell.openPath(collab ? GACHA_ROOT : activeDataDir()); return { ok: true }; });
 
 // ===================== Cửa sổ chính =====================
 function createWindow() {
@@ -606,7 +637,7 @@ function createWindow() {
     if (url.startsWith('file:')) {
       try {
         const p = fileURLToPath(url);
-        if ((isInside(DATA_DIR, p) || isInside(GACHA_ROOT, p)) && fs.existsSync(p)) {
+        if ((isInside(DATA_DIR, p) || isInside(DATA_DIR_NEW, p) || isInside(GACHA_ROOT, p)) && fs.existsSync(p)) {
           if (VIEW_EXT.has(path.extname(p).toLowerCase())) shell.openPath(p);
           else shell.showItemInFolder(p); // file lạ/.exe…: chỉ hiện trong thư mục, không mở
         }
@@ -719,21 +750,24 @@ function gatewayHeaders(targetUrl) {
 const MANIFEST_URL = GATEWAY
   ? GATEWAY.url + '/app/manifest.json'
   : 'https://raw.githubusercontent.com/pxtk08/Electro-Cat-App-Data/main/manifest.json';
+const MANIFEST_NEW_URL = GATEWAY
+  ? GATEWAY.url + '/app/manifest-new.json'
+  : 'https://raw.githubusercontent.com/pxtk08/Electro-Cat-App-Data/main/manifest-new.json';
 const SYNC_LANGS = new Set(['vi', 'en', 'ru', 'pt', 'zh', 'ja']);
 const readSyncConfig = () => {
   const st = loadSettings();
   return { autoMissing: st.autoSyncMissing !== false, lang: SYNC_LANGS.has(st.lang) ? st.lang : null };
 };
 
-const updater = createUpdater({
-  manifestUrl: MANIFEST_URL,
+const makeOfficialUpdater = (ch, manifestUrl, stateFile, rootDir, tmpName) => createUpdater({
+  manifestUrl,
   getHeaders: gatewayHeaders,
   onClockSkew: syncGatewayClock,
-  stateFile: STATE_FILE,
-  tmpDir: path.join(app.getPath('temp'), 'electrocat-dl'),
-  importPaths: (paths) => importPaths(null, null, null, paths, { officialOnly: true }),
+  stateFile,
+  tmpDir: path.join(app.getPath('temp'), tmpName),
+  importPaths: (paths) => importPaths(null, null, null, paths, { officialOnly: true, rootDir }),
   hasData: async (c) => {
-    const dir = (c.special || c.other) ? kindDirOf(OTHER_ID, '', c.special || c.other) : kindDirOf(c.region, c.lang, c.kind);
+    const dir = (c.special || c.other) ? kindDirOf(OTHER_ID, '', c.special || c.other, rootDir) : kindDirOf(c.region, c.lang, c.kind, rootDir);
     return !!dir && (await scanner.scanOfficialCached(dir, scanner.getHasDataSlice())).length > 0;
   },
   getAutoOpts: () => {
@@ -741,8 +775,12 @@ const updater = createUpdater({
     return (cfg.autoMissing && cfg.lang) ? { mode: 'missing', lang: cfg.lang } : { mode: 'update' };
   },
   beforeCheck: scanner.clearVerifyCache,
-  onEvent: (ev) => { if (ev && ev.phase === 'done') closeMigration(); if (win && !win.isDestroyed()) win.webContents.send('sync:event', ev); }
+  onEvent: (ev) => { if (ev && ev.phase === 'done' && ch === 'old') closeMigration(); if (win && !win.isDestroyed()) win.webContents.send('sync:event', Object.assign({}, ev, { channel: ch })); }
 });
+
+const updater = makeOfficialUpdater('old', MANIFEST_URL, STATE_FILE, DATA_DIR, 'electrocat-dl');
+const newUpdater = makeOfficialUpdater('new', MANIFEST_NEW_URL, STATE_FILE_NEW, DATA_DIR_NEW, 'electrocat-dl-new');
+const activeUpdater = () => (dataChannel === 'new' ? newUpdater : updater);
 
 const COLLAB_MANIFEST_URL = (!app.isPackaged && process.env.ELECTROCAT_COLLAB_MANIFEST)
   || (GATEWAY ? GATEWAY.url + '/app/Collab/manifest.json' : 'https://raw.githubusercontent.com/pxtk08/Electro-Cat-App-Data/main/Collab/manifest.json');
@@ -766,13 +804,14 @@ const collabUpdater = createUpdater({
 
 ipcMain.handle('sync:check', (_e, mode, collab) => {
   if (collab) return collabUpdater.check({ mode });
+  const up = activeUpdater();
   if (mode === 'missing') {
     const cfg = readSyncConfig();
-    return updater.check({ mode: cfg.lang ? 'missing' : 'update', lang: cfg.lang });
+    return up.check({ mode: cfg.lang ? 'missing' : 'update', lang: cfg.lang });
   }
-  return updater.check({ mode });
+  return up.check({ mode });
 });
-ipcMain.handle('sync:list', (_e, collab) => (collab ? collabUpdater : updater).list());
+ipcMain.handle('sync:list', (_e, collab) => (collab ? collabUpdater : activeUpdater()).list());
 ipcMain.handle('sync:config:get', () => readSyncConfig());
 ipcMain.handle('sync:config:set', (_e, patch) => {
   if (!patch || typeof patch !== 'object') return readSyncConfig();
@@ -853,7 +892,7 @@ async function runBackgroundTasks() {
   try { await localMig; } catch {}
   await orWait(scanner.firstScanDone, 8000);
   await idleWait();
-  try { await updater.start(); } catch {}
+  try { await activeUpdater().start(); } catch {}
   await idleWait();
   setupAppUpdater();
 }

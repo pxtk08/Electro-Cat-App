@@ -3,6 +3,8 @@ contextBridge.exposeInMainWorld('api', {
   dataBase: ipcRenderer.sendSync('get-data-base'),
   collabInfo: ipcRenderer.sendSync('get-collab-info'), // { base, name }: gốc cây Data-Collab (nằm ngoài data/)
   appVersion: ipcRenderer.sendSync('get-app-version'),
+  channel: ipcRenderer.sendSync('channel:get'),
+  channelSet: (ch) => ipcRenderer.invoke('channel:set', ch),
   bgData: ipcRenderer.sendSync('bg:get'), // ảnh nền (data URL) hoặc ''
   bgSet: (url) => ipcRenderer.invoke('bg:set', url),
   bgClear: () => ipcRenderer.invoke('bg:clear'),
@@ -10,6 +12,7 @@ contextBridge.exposeInMainWorld('api', {
   uniDetect: (t) => ipcRenderer.invoke('uni:detect', t),
   uniBrowse: (t) => ipcRenderer.invoke('uni:browse', t),
   uniSet: (dir, t) => ipcRenderer.invoke('uni:set', dir, t),
+  uniClear: (t) => ipcRenderer.invoke('uni:clear', t),
   uniUse: (r, l, k, f, t) => ipcRenderer.invoke('uni:use', r, l, k, f, t),
   aaUse: (r, l, k, f, n) => ipcRenderer.invoke('aa:use', r, l, k, f, n),
   aaBundle: (r, l, k, items, g) => ipcRenderer.invoke('aa:bundle', r, l, k, items, g),
@@ -40,5 +43,6 @@ contextBridge.exposeInMainWorld('api', {
   },
   appUpdateState: () => ipcRenderer.invoke('appupdate:state'),
   appUpdateInstall: () => ipcRenderer.invoke('appupdate:install'),
+  uiBeat: () => ipcRenderer.send('ui:beat'),
   pathOf: (file) => { try { return webUtils.getPathForFile(file); } catch { return ''; } }
 });

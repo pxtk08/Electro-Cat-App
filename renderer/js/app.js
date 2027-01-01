@@ -46,13 +46,30 @@ function syncToolSw(){
     x.setAttribute("aria-selected",on?"true":"false");
     const sm=x.querySelector(".tp-info small"); if(sm && tm) sm.textContent=L[tm.subKey];
   });
+  syncChannelSw();
+}
+const CH_L={vi:{hd:"BỘ FILE",old:"Cũ",new:"Mới",tipOld:"Bộ file cũ (Unicore bản thường)",tipNew:"Bộ file mới (Unicore Beta)"},en:{hd:"PACK",old:"Old",new:"New",tipOld:"Old pack (Unicore Stable)",tipNew:"New pack (Unicore Beta)"},ru:{hd:"ФАЙЛЫ",old:"Старые",new:"Новые",tipOld:"Старые файлы (Unicore Stable)",tipNew:"Новые файлы (Unicore Beta)"},pt:{hd:"PACOTE",old:"Antigos",new:"Novos",tipOld:"Arquivos antigos (Unicore Stable)",tipNew:"Arquivos novos (Unicore Beta)"},zh:{hd:"文件包",old:"旧版",new:"新版",tipOld:"旧版文件（Unicore 正式版）",tipNew:"新版文件（Unicore 测试版）"},ja:{hd:"パック",old:"旧版",new:"新版",tipOld:"旧ファイル（Unicore 安定版）",tipNew:"新ファイル（Unicore ベータ）"}};
+function syncChannelSw(){
+  const wrap=$("chWrap"), w=$("chSw"), badge=$("toolCh"), ttl=$("chTtl"); if(!w) return;
+  const hide = !(API && API.channelSet) || !!S.collab;
+  if(wrap) wrap.hidden = hide; else w.hidden = hide;
+  const L=CH_L[S.lang]||CH_L.vi;
+  if(ttl) ttl.textContent = L.hd;
+  if(badge){ badge.hidden = hide || CHANNEL!=="new"; badge.textContent = L.new; }
+  w.querySelectorAll("button[data-ch]").forEach(x=>{
+    const isNew=x.dataset.ch==="new", on=x.dataset.ch===CHANNEL;
+    x.textContent=isNew?L.new:L.old;
+    x.title=isNew?L.tipNew:L.tipOld;
+    x.classList.toggle("on",on);
+    x.setAttribute("aria-pressed",on?"true":"false");
+  });
 }
 const normQ = s => String(s==null?"":s).normalize("NFD").replace(/\p{M}/gu,"").replace(/đ/g,"d").toLowerCase();
 const filterItems = a => { const q=normQ(Q.trim()); return q ? a.filter(f=>normQ((f.name||"")+" "+(f.file||"")).includes(q)) : a; };
 const sortItems = a => { let r=a.slice(); if(SORT==="name") r.sort((x,y)=>String(x.name||x.file).localeCompare(String(y.name||y.file),undefined,{numeric:true,sensitivity:"base"})); else if(SORT==="recent"){ const pos=f=>f.key?USEDS.lastIndexOf(f.key):-1; r=r.map((f,i)=>[f,i]).sort((x,y)=>(pos(y[0])-pos(x[0]))||(x[1]-y[1])).map(z=>z[0]); } return favSort(r); };
 const TL={vi:{q:"Tìm file…  ( / )",sd:"Mặc định",sn:"Theo tên A→Z",sr:"Dùng gần đây",nm:"Không có file nào khớp",nh:"Thử từ khóa khác hoặc xóa ô tìm.",xo:"Kết quả ở mục khác"},en:{q:"Search files…  ( / )",sd:"Default",sn:"Name A→Z",sr:"Recently used",nm:"No matching files",nh:"Try another keyword or clear the search.",xo:"Results in other sections"},ru:{q:"Поиск файлов…  ( / )",sd:"По умолчанию",sn:"По имени А→Я",sr:"Недавно использованные",nm:"Ничего не найдено",nh:"Попробуйте другой запрос или очистите поиск.",xo:"Результаты в других разделах"},pt:{q:"Buscar arquivos…  ( / )",sd:"Padrão",sn:"Nome A→Z",sr:"Usados recentemente",nm:"Nenhum arquivo encontrado",nh:"Tente outra palavra ou limpe a busca.",xo:"Resultados em outras seções"},zh:{q:"搜索文件…  ( / )",sd:"默认",sn:"名称 A→Z",sr:"最近使用",nm:"没有匹配的文件",nh:"请尝试其他关键词或清空搜索。",xo:"其他分类中有结果"},ja:{q:"ファイルを検索…  ( / )",sd:"デフォルト",sn:"名前順 A→Z",sr:"最近使用",nm:"一致するファイルがありません",nh:"別のキーワードを試すか検索をクリアしてください。",xo:"他のセクションに結果があります"}};
 const noMatchHtml = t => { const T=TL[S.lang]||TL.vi; return `<div class="empty"><div class="eico"><span class="tico"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></span></div><div class="et">${T.nm}</div><div class="eh">${T.nh}</div></div>`; };
-function syncTools(n){ const box=document.getElementById("tools"); if(!box) return; const T=TL[S.lang]||TL.vi, L=toolL(); box.hidden = !(n>0); const q=document.getElementById("q"), sel=document.getElementById("sortSel"), x=document.getElementById("qx"), ab=document.getElementById("aaBundle"); q.placeholder=T.q; const h=[["def",T.sd],["name",T.sn],["recent",T.sr]].map(([k,l])=>`<option value="${k}">${l}</option>`).join(""); if(sel._h!==h){ sel._h=h; sel.innerHTML=h; } sel.value=SORT; x.hidden=!Q; if(ab){ const cnt=API&&TOOL==="anti"?CUR.filter(f=>f.points!=null).length:0; ab.hidden=!cnt; if(cnt){ ab.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/></svg><span>${esc(L.bundle)} (${cnt})</span>`; ab.title=L.bundleTip.replace("{n}",cnt); } } }
+function syncTools(n){ const box=document.getElementById("tools"); if(!box) return; const T=TL[S.lang]||TL.vi, L=toolL(), gMode=ISG()&&!isUnofficial(S.region), cnt=API&&TOOL==="anti"?CUR.filter(f=>f.points!=null).length:0; box.hidden = gMode ? !cnt : !(n>0); const q=document.getElementById("q"), sel=document.getElementById("sortSel"), x=document.getElementById("qx"), ab=document.getElementById("aaBundle"), sb=box.querySelector(".sbox"); if(sb) sb.hidden=gMode; if(sel) sel.hidden=gMode; q.placeholder=T.q; const h=[["def",T.sd],["name",T.sn],["recent",T.sr]].map(([k,l])=>`<option value="${k}">${l}</option>`).join(""); if(sel._h!==h){ sel._h=h; sel.innerHTML=h; } sel.value=SORT; x.hidden=!Q; if(ab){ ab.hidden=!cnt; if(cnt){ ab.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/></svg><span>${esc(L.bundle)} (${cnt})</span>`; ab.title=L.bundleTip.replace("{n}",cnt); } } }
 const STAR = on => `<svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="${on?"currentColor":"none"}" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"/></svg>`;
 const emptyHtml = (t, withSync) => {
   const r=S.region, ic = isSpecial(r) ? `<span class="tico">${COMPASS}</span>` : isUnofficial(r) ? `<span class="tico">${FOLDERPLUS}</span>` : isOther(r) ? `<span class="tico">${PACKAGE_ICON}</span>` : `<i class="rico" data-r="${ricoOf(r)}"></i>`;
@@ -64,7 +81,9 @@ const emptyHtml = (t, withSync) => {
   return `<div class="empty"><div class="eico">${ic}</div><div class="et">${t.none}</div>${API?`<div class="eh">${isUnofficial(r)?t.unoffHint:(g?t.gachaEmpty:t.emptyDrop)}</div>`:""}${dlBtn}</div>`;
 };
 const API = window.api || null;
-const BASE = API ? API.dataBase : "";
+let BASE = API ? API.dataBase : "";
+let CHANNEL = (API && API.channel === "new") ? "new" : "old";
+const scanCacheKey = () => CHANNEL === "new" ? "ecScan_new" : "ecScan";
 /* Cây collab KHÔNG nằm trong data/ nữa mà ở thư mục Data-Collab CÙNG CẤP với data -> main.js đưa luôn
    gốc file:// và tên thư mục ấy (đọc từ GACHA_DIR_NAME) để relDir()/link "Xem" không phải hardcode đường dẫn. */
 const CINF = (API && API.collabInfo) || {};
@@ -159,6 +178,8 @@ const KINDS = ["tong","le","tele","oculi","mora"], SPECIAL_KINDS = ["tele","ocul
 const REGION_KINDS = {
   Mondstadt:   ["tong","le","tele","oculi"],                    // bỏ tab Rương Mora
   Dragonspine: ["tong","le","tele","oculi"],                    // bỏ Rương Mora; tab oculi hiển thị là Mã Não Đỏ Thẫm
+
+  WindrestPeak:["tong","le","tele","mora"],                     // bỏ tab Thần Đồng
   Snezhnaya:   ["tong","le","tele","oculi","wingdrop","mora"],  // thêm Giọt Cảnh Ánh Sinh bên phải oculi
   Sumeru:      ["tong","le","tele","oculi","plume","mora"]      // thêm Tịnh Quang Vũ bên phải oculi
 };
@@ -226,7 +247,7 @@ const get = (r,l,k) => {
   const sc = (((SCAN.files[r]||{})[l])||{})[k] || [];
   return sc.map(x=>{ const m = fb.find(y=>y.file===x.file)||{}, key = `${relDir(r,l,k)}/${x.file}`, orig = m.name||x.title||prettify(x.file);
     return {name:NAMES[key]||orig, orig, key, file:x.file, points:x.points, readme:x.readme, langs:m.langs,
-      ...(ISGR(r) ? {kind:k, ord:x.ord, area:x.area||""} : {})}; });
+      ...(ISGR(r) ? {kind:k, ord:x.ord, area:x.area||"", grp:x.grp||"", sub:x.sub||""} : {})}; });
 };
 const readmeOf = (r,l,k) => (API && SCAN && SCAN.readmes) ? (SCAN.readmes[`${r}|${ISGR(r)?l:(isFlat(r)?"_":l)}|${k}`]||"") : "";   // README đi kèm zip của tab đang mở
 // README của MỘT pack đặc sản (nằm trong thư mục riêng của pack) ưu tiên hơn README của cả tab
@@ -372,7 +393,7 @@ const REG_IND = (()=>{
     const R=document.documentElement;
     return !S.regsFresh && !S.regsBusy && R.dataset.motion!=="off" && R.dataset.sfx!=="off" && R.dataset.xo!=="on" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   };
-  const canShow=()=>!window.matchMedia("(max-width:760px)").matches && !S.regsCollapsed && isOk();
+  const canShow=()=>!window.matchMedia("(max-width:760px)").matches && isOk();
   const buildPath=(w,hh)=>{
     const p=.9, r=Math.min(11.1,hh/2-p,w/2-p), yBot=hh-p;
     const yTop=Math.max(p+r,Math.min(yBot-r-10,hh*.44));
@@ -420,19 +441,49 @@ const REG_IND = (()=>{
   };
   let mraf=0;
   new MutationObserver(ms=>{ if(!ms.some(m=>m.target.getAttribute(m.attributeName)!==m.oldValue)||mraf) return; mraf=requestAnimationFrame(()=>{ mraf=0; const n=$("regs"); if(!n) return; if(!canShow()){ stopSweep(); n.removeAttribute("data-ind"); return; } const on=n.querySelector(".reg.on"); if(!on){ stopSweep(); n.removeAttribute("data-ind"); return; } if(!n.hasAttribute("data-ind")){ if(ind.parentNode!==n) n.prepend(ind); n.setAttribute("data-ind",""); place(true); } else place(false); }); }).observe(document.documentElement,{attributes:true,attributeOldValue:true,attributeFilter:["data-mode","data-dens","data-rp","data-xo","data-motion","data-sfx","data-sp","data-vw","style"]});
-  return (html,collapsed,narrow)=>{
+  const sync=(html,collapsed,narrow)=>{
     const nav=$("regs"), key=html.replace(/class="reg (?:on)?/g,'class="reg ');
     if(!S.regsFresh && nav._k===key && nav._h!==html){ nav.querySelectorAll(".reg").forEach(b=>b.classList.toggle("on",b.dataset.r===S.region)); nav._h=html; }
     else setHTML(nav,html,!!S.regsFresh);
     nav._k=key;
     const on=nav.querySelector(".reg.on");
-    if(!(on && !collapsed && !narrow && isOk())){ stopSweep(); nav.removeAttribute("data-ind"); return; }
+    if(!(on && !narrow && isOk())){ stopSweep(); nav.removeAttribute("data-ind"); return; }
     if(!nav._ro){ nav._ro=new ResizeObserver(()=>place(true)); nav._ro.observe(nav); }
     if(ind.parentNode!==nav) nav.prepend(ind);
     const first=!nav.hasAttribute("data-ind");
     nav.setAttribute("data-ind","");
     place(first);
   };
+  sync.refresh=()=>{
+    const nav=$("regs"); if(!nav) return;
+    const on=nav.querySelector(".reg.on");
+    if(!(on && canShow())){ stopSweep(); nav.removeAttribute("data-ind"); return; }
+    if(!nav._ro){ nav._ro=new ResizeObserver(()=>place(true)); nav._ro.observe(nav); }
+    if(ind.parentNode!==nav) nav.prepend(ind);
+    nav.setAttribute("data-ind","");
+    place(true);
+  };
+  sync.glide=(fromY, dur=480, ease="cubic-bezier(.16,1,.3,1)", toY=null)=>{
+    const nav=$("regs"); if(!nav) return;
+    const on=nav.querySelector(".reg.on");
+    if(!(on && canShow())){ stopSweep(); nav.removeAttribute("data-ind"); return; }
+    if(!nav._ro){ nav._ro=new ResizeObserver(()=>place(true)); nav._ro.observe(nav); }
+    if(ind.parentNode!==nav) nav.prepend(ind);
+    nav.setAttribute("data-ind","");
+    const n=nav.getBoundingClientRect(), a=on.getBoundingClientRect();
+    if(!a.height||!n.width){ place(true); return; }
+    const z=nav.offsetWidth?n.width/nav.offsetWidth:1;
+    const w=a.width/z, hh=a.height/z, x=(a.left-n.left)/z, y=(toY==null?(a.top-n.top)/z:toY);
+    if(Math.abs(w-lastW)>.2||Math.abs(hh-lastH)>.2){ lastW=w; lastH=hh; ind.style.width=w.toFixed(2)+"px"; ind.style.height=hh.toFixed(2)+"px"; buildPath(w,hh); }
+    targetEl=on; lastY=y;
+    stopSweep();
+    ind.style.transition="none";
+    ind.style.transform=`translate3d(${x.toFixed(2)}px,${fromY.toFixed(2)}px,0)`;
+    void ind.offsetWidth;
+    ind.style.transition=`transform ${dur}ms ${ease}`;
+    ind.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
+  };
+  return sync;
 })();
 function renderSide(){
   const t = UI[S.lang];
@@ -443,7 +494,21 @@ function renderSide(){
     ? REGIONS.concat(gRegions().filter(id=>!REGIONS.some(x=>x.id===id)).map(id=>({id, n:{[S.lang]: regionName(id)}})))
     : REGIONS.concat([{...OTHER,other:1}]);
   const rt = $("regTitle"); rt.className = "sidehead" + (collapsed ? " collapsed" : ""); rt.setAttribute("aria-expanded", String(!collapsed));
-  rt.innerHTML = TICK + "<span>" + esc(gMode ? t.gachaRegs : t.official) + "</span>" + (collapsed ? `<small>${list.length}</small>` : "") + CARET;
+  const rtLbl = gMode ? t.gachaRegs : t.official, rtSig = rtLbl + "|" + (collapsed ? list.length : "");
+  if(rt._sig !== rtSig){
+    const sp = rt.querySelector(":scope>span:not(.tickc)");
+    if(sp){
+      sp.textContent = rtLbl;
+      let sm = rt.querySelector(":scope>small");
+      if(collapsed){
+        if(!sm){ sm = document.createElement("small"); const car = rt.querySelector(":scope>.car"); rt.insertBefore(sm, car || null); }
+        sm.textContent = String(list.length);
+      } else if(sm) sm.remove();
+    } else {
+      rt.innerHTML = TICK + "<span>" + esc(rtLbl) + "</span>" + (collapsed ? `<small>${list.length}</small>` : "") + CARET;
+    }
+    rt._sig = rtSig;
+  }
   $("regs").className = S.regsFresh ? "fresh" : "";
   const regsHtml = (list.filter(R=>!collapsed || R.id===S.region).map((R,ri)=>{   // các vùng ở trên, Other ở dưới Frost Moon
     const r = R.id;
@@ -452,7 +517,7 @@ function renderSide(){
   }).join(""));
   REG_IND(regsHtml, collapsed, narrow);
 }
-function render(tabOnly){
+function render(tabOnly, skipSide){
   const t = UI[S.lang];
   if(!tabOnly){
     const T={vi:["Tải / cập nhật dữ liệu","Mở thư mục dữ liệu","Cài đặt thư mục game"],en:["Download / update data","Open data folder","Game folder settings"],ru:["Загрузить / обновить данные","Открыть папку данных","Настройки папки игры"],pt:["Baixar / atualizar dados","Abrir pasta de dados","Configurar pasta do jogo"],zh:["下载 / 更新数据","打开数据文件夹","游戏文件夹设置"],ja:["データのダウンロード / 更新","データフォルダを開く","ゲームフォルダ設定"]}[S.lang];
@@ -495,7 +560,7 @@ function render(tabOnly){
     if(S.collab){ const gc = document.querySelector(".gcredit"); if(gc){ const sp = gc.querySelector("span"); if(sp && sp._g!==t.gcredit){ sp._g=t.gcredit; sp.textContent=t.gcredit; } gc.title = t.gcredit; } }
     const zoneUn = isUnofficial(S.region);
     document.body.dataset.zone = zoneUn ? "unof" : "off";
-    renderSide();
+    if(!skipSide) renderSide();
     const uid = unoffId(), un = $("unoff"), nn = countAll(uid,S.lang);
     un.hidden = !API; un.dataset.r = uid; un.className = "sechead unoffbtn" + (isUnofficial(S.region)?" on":"");
     un.innerHTML = FOLDERPLUS + `<span class="ut"><b>${esc(UNOFFICIAL.n[S.lang])}${TOOL==="anti"?" (AA)":""}</b><small>${esc(t.selfSort)}</small></span><span>${nn||"-"}</span>`;
@@ -551,17 +616,45 @@ function render(tabOnly){
     if(isUnofficial(S.region)){ const c = get(S.region,DKEY(),k).length; if(c) lab += ` (${c})`; }
     return `<button class="${k===S.kind?"on":""}" data-k="${k}" title="${esc(lab)}">${esc(lab)}</button>`;
   }).join("") + (API && allItems.length && !gMode ? `<button type="button" class="delall" data-delall="1"><svg width="13" height="13" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg>${t.delAll}</button>` : "");
-  let LH = items.length ? items.map((f,idx)=>{
+  const rowHtml = (f, idx) => {
     const href = (ISGR(S.region) ? CBASE : BASE) + encodeURI(`${relDir(S.region,DKEY(),S.kind)}/${f.file}`);   // cây collab có gốc file:// riêng
     const rdName = rdOf(f);
     const pinned=FAV.has(f.key), used=isUsed(f);
-    const subFile = gMode ? (f.area || kindText(S.region, f.kind || S.kind)) : (/\.json$/i.test(f.file) ? "waypoints.json" : f.file.replace(/^\d+\.\s*/,""));
+    const subFile = gMode ? (f.area || f.file) : (/\.json$/i.test(f.file) ? "waypoints.json" : f.file.replace(/^\d+\.\s*/,""));
     const canUse = f.points!=null || (TOOL==="anti" && isUnofficial(S.region) && /\.zip$/i.test(f.file));
-    return `<div class="row${used?" inuse":""}${pinned?" pinned":""}"><div class="ico">${ICON}</div>
-      <div class="info"><b>${esc(f.name)}${used?`<em class="uset">✓ ${t.inUse}</em>`:""}</b><small><span class="fn">${esc(subFile)}</span>${f.points==null?"":`<span class="pt"><i class="dot"> · </i>${f.points} ${t.pts}</span>`}</small></div>
+    const subTag = gMode && f.sub ? `<span class="gsub">↳ ${esc(f.sub)}</span>` : "";
+    return `<div class="row${used?" inuse":""}${pinned?" pinned":""}${gMode&&f.sub?" subrow":""}"><div class="ico">${ICON}</div>
+      <div class="info"><b>${subTag}${esc(f.name)}${used?`<em class="uset">✓ ${t.inUse}</em>`:""}</b><small><span class="fn">${esc(subFile)}</span>${f.points==null?"":`<span class="pt"><i class="dot"> · </i>${f.points} ${t.pts}</span>`}</small></div>
       ${API&&rdName?`<button class="btn" data-rd="${idx}" title="${esc(rdName)}">${isUnofficial(S.region)?t.read:t.readme}</button>`:""}
       ${API?`${f.key?`<button class="btn ren favb${pinned?" on":""}" data-fav="${idx}" title="${pinned?t.unpin:t.pin}">${STAR(pinned)}</button>`:""}${canUse?`<button class="btn pri" data-use="${idx}">${t.use}</button>`:""}<button class="btn ren" data-ren="${idx}" title="${t.rename}"><svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"/></svg></button>${isUnofficial(S.region)?`<button class="btn ren" data-mv="${idx}" title="${t.move}"><svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3"/></svg></button>`:""}<button class="btn del" data-del="${idx}" title="${t.del}"><svg class="ic" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.65" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg></button>`:`<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${t.view}</a><a class="btn pri" href="${esc(href)}" download="${esc(f.file.split("/").pop())}">${t.dl}</a>`}</div>`;
-  }).join("") : (allItems.length ? noMatchHtml(t) : emptyHtml(t, true));
+  };
+  let LH;
+  if(!items.length) LH = allItems.length ? noMatchHtml(t) : emptyHtml(t, true);
+  else if(gMode && items.some(f=>f.grp)){
+    const GCL = window._ecGClosed || (window._ecGClosed = new Set());
+    const blocks = [];
+    items.forEach((f, idx) => {
+      const g = f.grp || "";
+      if(!g){ blocks.push({ g: "", list: [[f, idx]] }); return; }
+      let b = blocks.find(x => x.g === g);
+      if(!b){ b = { g, list: [] }; blocks.push(b); }
+      b.list.push([f, idx]);
+    });
+    // Ưu tiên đúng số thứ tự gốc trong _order.meta (ord); chỉ khi trùng số (vd. nhóm theo ngày đều o=1) mới xếp Ngày mở -> Ngày 1..n -> Kết thúc
+    const qRank = n => { const s = normQ(n); return /^(ngay mo|mo nhiem vu)/.test(s) ? 0
+      : /^ngay\s*(\d+)/.test(s) ? 1 + Number(s.match(/^ngay\s*(\d+)/)[1])
+      : /^(ket thuc)/.test(s) ? 99 : 50; };
+    LH = blocks.map(b => {
+      if(!b.g) return b.list.map(([f, i]) => rowHtml(f, i)).join("");
+      const ordered = b.list.slice().sort(([x], [y]) => {
+        const ox = typeof x.ord === "number" ? x.ord : 1e9, oy = typeof y.ord === "number" ? y.ord : 1e9;
+        if(ox !== oy) return ox - oy;
+        return (qRank(x.name || x.file) - qRank(y.name || y.file)) || String(x.name || x.file).localeCompare(String(y.name || y.file), "vi", { numeric: true });
+      });
+      const gk = `${S.region}|${DKEY()}|${S.kind}|${b.g}`, cl = GCL.has(gk);
+      return `<div class="ggrp${cl?" closed":""}"><button type="button" class="ggrp-hd" data-gtog="${esc(gk)}" aria-expanded="${!cl}"><svg class="gcar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>${esc(b.g)}</span><em>${ordered.length}</em></button><div class="ggrp-body"><div class="ggrp-in">${ordered.map(([f, i]) => rowHtml(f, i)).join("")}</div></div></div>`;
+    }).join("");
+  } else LH = items.map((f, idx) => rowHtml(f, idx)).join("");
 if(allItems.length && Q.trim()) LH += crossHtml(t);
   $("path").textContent = `${t.folder}: ${rname()} / ${langTxt.replace(" · "," / ")}${kindText(S.region,S.kind)}`;
   $("total").textContent = `${items.reduce((a,f)=>a+(f.points||0),0)} ${t.all}`;
@@ -585,51 +678,52 @@ const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 function toast(msg, undo, type){
   const el=$("toast"), t=UI[S.lang];
   if(msg==null||msg==="") return;
-  let title="", detail="", items=[], compact=false, rows=[];
-  if(typeof msg==="object"){ title=msg.title||""; detail=msg.detail||""; items=msg.items||[]; compact=!!msg.compact; rows=msg.rows||[]; }
+  let title="", detail="", hint="", items=[], compact=false, rows=[];
+  if(typeof msg==="object"){ title=msg.title||""; detail=msg.detail||""; hint=msg.hint||""; items=msg.items||[]; compact=!!msg.compact; rows=msg.rows||[]; }
   else { const ls=String(msg).split("\n"); title=ls.shift(); detail=ls.join("\n"); }
   if(!type) type = /^⚠/.test(title) ? "err" : undo ? "ok" : "info";
-  const SV='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">';
-  const ic = compact ? (type==="err" ? SV+'<path d="M12 6.5v7M12 17.5v.01"/></svg>' : SV+'<path d="M5 12.5l4.5 4.5L19 7.5"/></svg>') : (type==="err" ? "!" : type==="info" ? "i" : "✓");
+  title = title.replace(/^⚠\s*/, "");
+  const SV='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">';
+  const ic = type==="err"
+    ? SV+'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>'
+    : type==="ok"
+    ? SV+'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.8-5.2"/></svg>'
+    : SV+'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
+  const XIC='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+  const HIC='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.3A7 7 0 0 0 12 2z"/></svg>';
   const MORE='<span class="tmore" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></span>';
   const rowsHtml = rows.length ? `<div class="tlw"><div class="tlist">`+rows.map(x=>`<div class="tr" title="${esc(x.t)}"><div class="trm"><div class="trt">${esc(x.t)}</div>${x.s?`<div class="trs">${esc(x.s)}</div>`:""}</div>${x.n?`<span class="trn">${esc(x.n)}</span>`:""}</div>`).join("")+`</div></div>` : "";
   const MAX=3, chips=items.slice(0,MAX).map(x=>`<span class="tc" title="${esc(x)}">${esc(x)}</span>`).join("")+(items.length>MAX?`<span class="tc more">+${items.length-MAX}</span>`:"");
+  const hintHtml = hint ? `<div class="thint">${HIC}<span>${esc(hint)}</span></div>` : "";
   el.className="toast "+type+(compact?" compact":"");
-  el.innerHTML=`<i class="ti">${ic}</i><div class="tb"><div class="tt">${esc(title)}</div>${rowsHtml}${chips?`<div class="tcs">${chips}</div>`:""}${detail?`<div class="td">${esc(detail)}</div>`:""}</div>${undo?`<button class="btn" data-undo="1">${t.undo}</button>`:""}${compact?`<div class="tside"><button class="tx" data-tclose="1" aria-label="×">×</button>${rows.length?MORE:""}</div>`:`<button class="tx" data-tclose="1" aria-label="×">×</button>`}`;
-  const len=title.length+detail.length+items.join("").length*0.3+rows.length*10;
-  const ms = undo ? 8000 : Math.min(8000, Math.max(3000, 2200 + len*40));
+  el.innerHTML=`<i class="ti">${ic}</i><div class="tb"><div class="tt">${esc(title)}</div>${rowsHtml}${chips?`<div class="tcs">${chips}</div>`:""}${detail?`<div class="td">${esc(detail)}</div>`:""}${hintHtml}</div>${undo?`<button class="btn" data-undo="1">${t.undo}</button>`:""}${compact?`<div class="tside"><button class="tx" data-tclose="1" aria-label="×">${XIC}</button>${rows.length?MORE:""}</div>`:`<button class="tx" data-tclose="1" aria-label="×">${XIC}</button>`}`;
+  const len=title.length+detail.length+hint.length+items.join("").length*0.3+rows.length*10;
+  const ms = undo ? 8000 : (type==="err" || hint) ? Math.min(11000, Math.max(5500, 3200 + len*40)) : Math.min(8000, Math.max(3000, 2200 + len*40));
   el.style.setProperty("--tdur", ms+"ms");
-  el.hidden=false; el.classList.remove("out"); void el.offsetWidth;
+  el.hidden=false; el.classList.remove("out","hold"); void el.offsetWidth;
   { const lw=el.querySelector&&el.querySelector(".tlw"), ls=lw&&lw.querySelector(".tlist");
     if(ls){ const upd=()=>el.classList.toggle("more", ls.scrollHeight-ls.clientHeight>2 && ls.scrollTop+ls.clientHeight<ls.scrollHeight-2); ls.onscroll=upd; upd(); } }
   clearTimeout(toast.t); clearTimeout(toast.h); toast.t=setTimeout(hideToast, ms);
-  if(compact){ // thông báo có danh sách: rê chuột vào thì không tự tắt; bấm vào danh sách (cuộn) không đóng, chỉ bấm chỗ khác / nút × mới đóng
-    el.onmouseenter=()=>{ clearTimeout(toast.t); el.style.setProperty("--tdur","0ms"); };
-    el.onmouseleave=()=>{ clearTimeout(toast.t); toast.t=setTimeout(hideToast,2500); };
-    el.onclick=e=>{ if(!(e.target.closest&&e.target.closest(".tlw"))) hideToast(); }; // bấm vào danh sách (để cuộn) không đóng
+  if(compact || type==="err" || hint){
+    el.onmouseenter=()=>{ clearTimeout(toast.t); el.classList.add("hold"); };
+    el.onmouseleave=()=>{ el.classList.remove("hold"); clearTimeout(toast.t); toast.t=setTimeout(hideToast,2600); };
+    el.onclick=e=>{ if(!(e.target.closest&&e.target.closest(".tlw,.thint"))) hideToast(); };
   } else { el.onmouseenter=null; el.onmouseleave=null; el.onclick=hideToast; }
 }
-/* Thông báo dạng danh sách (kết quả thả file): nền/viền giữ như toast thường, chỉ chỉnh bố cục + chữ */
-(()=>{ const st=document.createElement("style");
-  st.textContent=".toast.compact{width:380px;min-width:0;max-width:calc(100vw - 24px);padding:14px 16px;gap:12px;align-items:flex-start}"
-    +".toast.compact .ti{display:flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;min-width:24px;margin-top:1px;border-radius:50%;background:none;box-shadow:none;border:2px solid currentColor;color:var(--pink,#5fd6c0);font-size:0;line-height:0}"
-    +".toast.compact.err .ti{color:#ff8a8a}"
-    +".toast.compact .tb{min-width:0;flex:1}"
-    +".toast.compact .tt{font-size:14.5px;font-weight:600;line-height:1.3}"
-    +".toast.compact .tlw{margin-top:8px}.toast.compact .tside{display:flex;flex-direction:column;align-items:center;justify-content:space-between;align-self:stretch;flex:none}.toast.compact .tmore{display:none;color:var(--text,#fff);opacity:.35;line-height:0;pointer-events:none;margin-bottom:1px}.toast.compact.more .tmore{display:block}.toast.compact .tlist{max-height:216px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-ms-overflow-style:none}.toast.compact .tlist::-webkit-scrollbar{display:none;width:0;height:0}"
-    +".toast.compact .tr{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line,rgba(255,255,255,.1))}"
-    +".toast.compact .tr:first-child{border-top:0}"
-    +".toast.compact .trm{min-width:0;flex:1}"
-    +".toast.compact .trt{font-size:13px;line-height:1.3;color:var(--text,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
-    +".toast.compact .trs{margin-top:1px;font-size:11.5px;line-height:1.3;color:var(--mute,rgba(255,255,255,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
-    +".toast.compact .trn{flex:none;font-size:12px;font-weight:600;color:var(--pink,#5fd6c0)}"
-    +".toast.compact .td{margin-top:8px;font-size:12px;line-height:1.4;white-space:pre-line;color:var(--mute,rgba(255,255,255,.7))}";
-  document.head.appendChild(st); })();
 function hideToast(){
   const el=$("toast"); if(el.hidden) return;
   el.classList.add("out"); clearTimeout(toast.h); toast.h=setTimeout(()=>{ el.hidden=true; el.classList.remove("out"); },200);
 }
-function toastErr(msg){ toast(msg,false,"err"); }
+function toastErr(msg, code){
+  const t = UI[S.lang] || {}, s = String(msg || "");
+  const c = code || (/EPERM|EACCES|EROFS|không có quyền ghi/i.test(s) ? "perm" : /EBUSY|EAGAIN/i.test(s) ? "busy" : "");
+  if(c && t.zipErr && t.zipErr[c]){
+    const detail = (s && !/^không có quyền ghi/i.test(s)) ? s.replace(/^Lỗi:\s*/i, "") : "";
+    toast({ title: t.zipErr[c], detail, hint: (t.zipFix && t.zipFix[c]) || "" }, false, "err");
+    return;
+  }
+  toast(msg, false, "err");
+}
 function askConfirm(msg, okText, cancelText){
   return new Promise(res=>{
     const d=$("dlg"), b=$("dbody"), parts=String(msg).split("\n"), title=parts.shift(), rest=parts.join("\n");
@@ -654,10 +748,27 @@ function autoLinkDir(tool){
     });
   }).catch(()=>openSetup(tool));
 }
+const uniCustomKey = tool => `ecUniCustom_${tool==="waku"?"waku":(CHANNEL==="new"?"uni_new":"uni")}`;
+const getUniCustom = tool => { const a = lsGet(uniCustomKey(tool), []); return Array.isArray(a) ? a.filter(x=>x&&typeof x.dir==="string") : []; };
+const setUniCustom = (tool, list) => lsSet(uniCustomKey(tool), list);
+const UNI_SEC_L = { vi:{man:"Tự thêm",rm:"Xóa khỏi danh sách"}, en:{man:"Added manually",rm:"Remove from list"}, ru:{man:"Добавлено вручную",rm:"Удалить из списка"}, pt:{man:"Adicionado manualmente",rm:"Remover da lista"}, zh:{man:"手动添加",rm:"从列表移除"}, ja:{man:"手動追加",rm:"リストから削除"} };
 function openSetup(tool=dirTool()){
   const cur=DIRS[tool]||UNI;
-  ecOpen($("modal")); SETUP.tool=tool; SETUP.chosen = cur.exists ? cur : null; SETUP.auto = false; SETUP.scanning = true; renderModal();
-  API.uniDetect(tool).then(c=>{ SETUP.scanning = false; SETUP.cands=c; if(cur.exists && !c.some(x=>x.dir===cur.dir)) c.unshift(cur); if(!SETUP.chosen && c.length===1) SETUP.chosen=c[0]; SETUP.auto = !cur.exists && !!SETUP.chosen; renderModal(); }).catch(()=>{ SETUP.scanning = false; renderModal(); });
+  ecOpen($("modal")); SETUP.tool=tool; SETUP.chosen = cur.exists ? cur : null; SETUP.auto = false; SETUP.scanning = true; SETUP.cands = []; renderModal();
+  API.uniDetect(tool).then(det=>{
+    SETUP.scanning = false;
+    const autoList = (det||[]).map(x=>({ ...x, _src:"auto" }));
+    const autoSet = new Set(autoList.map(x=>x.dir.toLowerCase()));
+    const custom = getUniCustom(tool).filter(x=>!autoSet.has(x.dir.toLowerCase())).map(x=>({ ...x, _src:"manual" }));
+    if(cur.exists && !autoSet.has(cur.dir.toLowerCase()) && !custom.some(x=>x.dir.toLowerCase()===cur.dir.toLowerCase())){
+      custom.unshift({ ...cur, _src:"manual" });
+      setUniCustom(tool, custom.map(({_src,...rest})=>rest));
+    }
+    SETUP.cands = autoList.concat(custom);
+    if(!SETUP.chosen && SETUP.cands.length===1) SETUP.chosen=SETUP.cands[0];
+    SETUP.auto = !cur.exists && !!SETUP.chosen && SETUP.chosen._src==="auto";
+    renderModal();
+  }).catch(()=>{ SETUP.scanning = false; renderModal(); });
 }
 /* Màn nối thư mục uni: đường dẫn chỉ nói MỘT lần ngay trên thẻ (bỏ hộp "Đang chọn" lặp lại như trước),
    trạng thái đẩy thành pill cho dễ thấy, "Chọn thư mục khác" thành ô nét đứt để không nhầm với ứng viên.
@@ -668,20 +779,27 @@ const UNI_ADD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function renderModal(){
   const t=UI[S.lang], L=toolL(), wk=SETUP.tool==="waku", cur=DIRS[SETUP.tool||"uni"]||UNI;
   const c=SETUP.chosen, using=!!(cur&&cur.exists&&c&&c.dir===cur.dir);
-  const row=x=>{ const sel=!!c&&c.dir===x.dir, nf=x.jsonFiles&&x.jsonFiles.length;
-    return `<button type="button" class="unirow${sel?" on":""}" data-pick="${esc(x.dir)}">`
+  const UL = UNI_SEC_L[S.lang] || UNI_SEC_L.vi;
+  const UNI_DEL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg>`;
+  const row=x=>{ const sel=!!c&&c.dir===x.dir, nf=x.jsonFiles&&x.jsonFiles.length, isMan=x._src==="manual";
+    const btn = `<button type="button" class="unirow${sel?" on":""}" data-pick="${esc(x.dir)}">`
       +`<i class="uniic">${UNI_IC}</i><span class="unip"><span class="unipath">${esc(x.dir)}</span>`
-      +`<span class="unimeta"><span class="unipill ${x.hasTarget?"ok":"no"}">${esc(x.hasTarget?t.has:t.noHas)} ${esc(x.target)}</span>`
-      +(nf?`<span class="unipill">${nf} .json</span>`:"")+`</span>`
+      +`<span class="unimeta"><span class="unipill ${x.hasTarget?"ok":"no"}">${esc(x.hasTarget?t.has:t.noHas)} ${esc(x.target||"waypoints.json")}</span>`
+      +(nf?`<span class="unipill">${nf} .json</span>`:"")
+      +(isMan?`<span class="unipill man">${esc(UL.man)}</span>`:"")+`</span>`
       +(sel&&nf?`<span class="unifiles">${esc(x.jsonFiles.join(" · "))}</span>`:"")+`</span>`
       +(sel?`<span class="unibadge${using?"":" ghost"}">${esc(using?t.uniOn:t.cur)}</span>`:"")+`</button>`;
+    return isMan ? `<div class="unirow-wrap">${btn}<button type="button" class="unidel" data-unidel="${esc(x.dir)}" title="${esc(UL.rm)}" aria-label="${esc(UL.rm)}">${UNI_DEL}</button></div>` : btn;
   };
+  const autoCands = SETUP.cands.filter(x=>x._src!=="manual"), manCands = SETUP.cands.filter(x=>x._src==="manual");
   const seg=String((wk?L.wakuAuto:t.uniAuto)||"").split("{d}");
   $("mbody").innerHTML = `<h2>${wk?L.wakuTitle:t.uniTitle}</h2><p class="mute">${wk?L.wakuDesc:t.uniDesc}</p>`
     +(SETUP.auto&&c?`<div class="uninote">${UNI_OK}<span>${esc(seg[0])}<b>${esc(c.dir)}</b>${esc(seg[1]||"")}</span></div>`:"")
     +`<h6>${t.found}</h6><div class="unilist">`
-    +(SETUP.cands.map(row).join("")||`<p class="uninone">${esc(wk?L.wakuNone:t.uniNone)}</p>`)
-    +`<button type="button" class="unibrowse${SETUP.cands.length?"":" only"}" data-browse="1">${UNI_ADD}<span>${t.browse}</span></button></div>`
+    +(autoCands.map(row).join("")||`<p class="uninone">${esc(wk?L.wakuNone:t.uniNone)}</p>`)+`</div>`
+    +`<h6 class="unisec-hd">${esc(UL.man)}</h6><div class="unilist">`
+    +manCands.map(row).join("")
+    +`<button type="button" class="unibrowse${manCands.length?"":" only"}" data-browse="1">${UNI_ADD}<span>${t.browse}</span></button></div>`
     +`<div class="mact"><button class="btn" data-mclose="1">${t.later}</button><button class="btn pri" data-msave="1" ${c?"":"disabled"}>${t.save}</button></div>`;
 }
 function useBundle(){
@@ -1311,6 +1429,40 @@ $("aupill").addEventListener("click",()=>{ if(AU.state==="ready"){ AU.dismissed=
 const APP_VERSION = (API && API.appVersion) || "1.0.0";   // PHẢI khớp "version" trong package.json (hoặc thêm API.appVersion ở preload để tự lấy)
 // Mỗi lần phát hành: thêm 1 mục LÊN ĐẦU danh sách. t: new = Mới · imp = Cải tiến · fix = Sửa lỗi · rm = Đã bỏ
 const CHANGELOG = [
+  {v:"1.1.6", date:"2027-01-02", items:[
+    {t:"new", vi:"Làm lại toàn bộ các file cho bản Uni beta và hỗ trợ song song bộ file Cũ & Mới cho cả người dùng cũ và người dùng tham gia beta test.",
+          en:"Reworked all packs for Unicore Beta and added side-by-side Old & New pack support for both stable users and beta testers.",
+          ru:"Переработаны все файлы для Unicore Beta и добавлена параллельная поддержка старых и новых файлов для всех пользователей.",
+          pt:"Todos os arquivos foram refeitos para o Unicore Beta com suporte paralelo para pacotes Antigos e Novos.",
+          zh:"为 Unicore 测试版重制全部文件，并支持旧版与新版文件包并行切换。",
+          ja:"Unicore ベータ版向けに全ファイルを刷新し、旧版・新版パックの並行切替に対応しました。"},
+    {t:"fix", vi:"Sửa khựng khi kéo thanh sidebar lúc mới mở app và khi chuyển tab trong Kho tải.",
+          en:"Fixed stutter when scrolling the sidebar on startup and switching tabs in the Download Library.",
+          ru:"Устранены подтормаживания при прокрутке боковой панели после запуска и переключении вкладок в библиотеке загрузок.",
+          pt:"Corrigido o travamento ao rolar a barra lateral ao abrir o app e ao trocar abas na biblioteca de downloads.",
+          zh:"修复了刚打开应用拖动侧边栏以及在下载库切换标签时的卡顿。",
+          ja:"起動直後のサイドバー操作やダウンロード庫のタブ切替時のカクつきを修正しました。"},
+    {t:"imp", vi:"Làm mượt chuyển động toàn app và thu gọn header.",
+          en:"Smoothed animations across the app and streamlined the header.",
+          ru:"Улучшена плавность анимаций во всём приложении и упрощена верхняя панель.",
+          pt:"Animações suavizadas em todo o app e cabeçalho mais limpo.",
+          zh:"优化了全应用动画流畅度并精简了顶部栏。",
+          ja:"アプリ全体のアニメーションを滑らかにし、ヘッダーをすっきり整理しました。"}
+  ]},
+  {v:"1.1.5", date:"2026-12-20", items:[
+    {t:"new", vi:"App giờ đây hỗ trợ thêm 2 tool mới là Antiaddict và Waku.",
+          en:"The app now supports 2 new tools: Antiaddict and Waku.",
+          ru:"Приложение теперь поддерживает 2 новых инструмента: Antiaddict и Waku.",
+          pt:"O app agora oferece suporte a 2 novas ferramentas: Antiaddict e Waku.",
+          zh:"应用现已支持 2 款新工具：Antiaddict 和 Waku。",
+          ja:"アプリが新たに 2 つのツール（Antiaddict・Waku）に対応しました。"},
+    {t:"imp", vi:"Cải thiện phần hướng dẫn trực quan, dễ hiểu hơn.",
+          en:"Improved the interactive guide to be clearer and easier to follow.",
+          ru:"Интерактивное руководство стало нагляднее и понятнее.",
+          pt:"Guia interativo aprimorado para ficar mais claro e fácil de seguir.",
+          zh:"优化了交互式指引，更加直观易懂。",
+          ja:"操作ガイドをより分かりやすく視覚的に改善しました。"}
+  ]},
   {v:"1.1.4", date:"2026-12-17", items:[
     {t:"new", vi:"Thêm hướng dẫn sử dụng trực tiếp trong app để làm quen nhanh cách nối thư mục uni, tải file và dùng waypoint (mở lại bất cứ lúc nào qua nút ? ở góc dưới).",
           en:"Added an interactive user guide inside the app to walk you through linking your uni folder, downloading packs, and using waypoints (reopen anytime via the ? button in the bottom corner).",
@@ -1636,7 +1788,7 @@ function uiClick(b){
     const w=$("toolSw"), p=$("toolPop"), open=w && !w.classList.contains("open");
     if(!open){ closeToolPop(); return true; }
     const lw=$("langs"), lp=$("langPop"); if(lw) lw.classList.remove("open"); if(lp && !lp.hidden) ecClose(lp);
-    w.classList.add("open"); b.setAttribute("aria-expanded","true"); ecOpen(p);
+    w.classList.add("open"); b.setAttribute("aria-expanded","true"); ecOpen(p); if(window.ecMotion) requestAnimationFrame(()=>window.ecMotion.syncIndicators(true));
     return true;
   }
   if(d.tool!==undefined){
@@ -1651,12 +1803,40 @@ function uiClick(b){
     }
     return true;
   }
+  if(d.ch!==undefined && API && API.channelSet){
+    const next=d.ch==="new"?"new":"old";
+    if(next!==CHANNEL){
+      const gen=++window._ecChGen||(window._ecChGen=1);
+      CHANNEL=next; syncChannelSw();
+      API.channelSet(next).then(r=>{
+        if(gen!==window._ecChGen) return;
+        CHANNEL=r.channel; BASE=r.dataBase; _scanKey=""; syncChannelSw();
+        try{ const c=localStorage.getItem(scanCacheKey()); if(c){ const csh=normScan(JSON.parse(c)); _scanKey=c; setWorlds(csh); ensureSel(); render(); } }catch{}
+        reload().then(()=>{ if(gen!==window._ecChGen) return; try{ if(_scanKey) localStorage.setItem(scanCacheKey(),_scanKey); }catch{} render(); });
+        if(syncOpen()) syncRefresh(false);
+        API.uniGet("uni").then(u=>{ if(gen!==window._ecChGen) return; UNI=u; DIRS.uni=u; if(!u.exists) autoLinkDir("uni"); });
+        const L=CH_L[S.lang]||CH_L.vi;
+        toast(CHANNEL==="new"?L.tipNew:L.tipOld,false,"info");
+      });
+    }
+    return true;
+  }
+  if(d.gtog!==undefined){
+    const GCL = window._ecGClosed || (window._ecGClosed = new Set());
+    const box = b.closest(".ggrp"), body = box && box.querySelector(".ggrp-body");
+    const closed = box ? box.classList.toggle("closed") : false;
+    if(closed) GCL.add(d.gtog); else GCL.delete(d.gtog);
+    if(body) body.setAttribute("aria-hidden", String(closed));
+    b.setAttribute("aria-expanded", String(!closed));
+    return true;
+  }
   if(b.id==="aaBundle"){ useBundle(); return true; }
   if(d.use!==undefined){ useFile(+d.use); return true; }
   if(b.id==="gear"){ openSetup(); return true; }
   if(b.id==="openData"){ API.openData(ISGR(S.region)); return true; }   // đang ở nguồn nào thì mở đúng gốc thư mục của nguồn ấy
   if(d.pick!==undefined){ SETUP.chosen=SETUP.cands.find(x=>x.dir===d.pick); SETUP.auto=false; renderModal(); return true; }
-  if(d.browse){ API.uniBrowse(SETUP.tool||dirTool()).then(i=>{ if(!i) return; if(!SETUP.cands.some(x=>x.dir===i.dir)) SETUP.cands.push(i); SETUP.chosen=i; SETUP.auto=false; renderModal(); }); return true; }
+  if(d.browse){ const st=SETUP.tool||dirTool(); API.uniBrowse(st).then(i=>{ if(!i) return; const ex=SETUP.cands.find(x=>x.dir.toLowerCase()===i.dir.toLowerCase()); if(ex){ SETUP.chosen=ex; } else { const item={ ...i, _src:"manual" }; SETUP.cands.push(item); const curMan=getUniCustom(st).filter(x=>x.dir.toLowerCase()!==i.dir.toLowerCase()); curMan.push(i); setUniCustom(st, curMan); SETUP.chosen=item; } SETUP.auto=false; renderModal(); }); return true; }
+  if(d.unidel!==undefined){ const st=SETUP.tool||dirTool(), delDir=d.unidel; SETUP.cands=SETUP.cands.filter(x=>x.dir.toLowerCase()!==delDir.toLowerCase()); setUniCustom(st, getUniCustom(st).filter(x=>x.dir.toLowerCase()!==delDir.toLowerCase())); if(SETUP.chosen && SETUP.chosen.dir.toLowerCase()===delDir.toLowerCase()) SETUP.chosen=SETUP.cands[0]||null; const cur=DIRS[st]||UNI; if(cur && cur.dir && cur.dir.toLowerCase()===delDir.toLowerCase() && API.uniClear){ API.uniClear(st).then(r=>{ DIRS[st]=r; if(st==="uni") UNI=r; renderModal(); }); } else renderModal(); return true; }
   if(d.msave){ const st=SETUP.tool||dirTool(); API.uniSet(SETUP.chosen.dir,st).then(r=>{ if(r.error){ toastErr(r.error); return; } DIRS[st]=r; if(st==="uni") UNI=r; ecClose($("modal")); toast(UI[S.lang].saved+": "+r.dir); }); return true; }
   if(d.mclose){ ecClose($("modal")); return true; }
   if(d.undo){ API.uniUndo().then(r=>{ if(!r.error){ USEDS.pop(); lsSet("ecUsed",USEDS); render(); } toast(r.error||UI[S.lang].undone); }); return true; }
@@ -1682,19 +1862,91 @@ document.addEventListener("click",e=>{
   }
 if(b.id==="verBtn"){ openNews(true); return; }
 if(API && uiClick(b)) return;
-  if(b.dataset.sc){   // thu gọn / mở rộng danh sách vùng đất: các vùng trượt, chiều cao co giãn mượt nên nút File Không Chính Thức bị kéo theo
+  if(b.dataset.sc){   // thu gọn: giữ nguyên các tab vùng để mép dưới kéo lên che/mờ dần tới đâu mất tới đó, càng cuối càng chậm dần; mở rộng: FLIP mượt
     if(S.regsBusy) return;
     const nav=$("regs"), anim=document.documentElement.dataset.motion!=="off" && document.documentElement.dataset.sfx!=="off" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const clr=()=>{ clearTimeout(nav._ht); nav.style.height=nav.style.transition=nav.style.overflow=""; };
-    const animH=(from,to)=>{ clr(); nav.style.overflow="hidden"; nav.style.height=from+"px"; void nav.offsetHeight; nav.style.transition="height .44s cubic-bezier(.2,.8,.2,1)"; nav.style.height=to+"px"; nav._ht=setTimeout(clr,500); };
-    const flip=(grow)=>{ const h0=nav.offsetHeight; S.regsCollapsed=!S.regsCollapsed; try{ localStorage.setItem("regsCollapsed", S.regsCollapsed?"1":"0"); }catch{} S.regsFresh=true; renderSide(); S.regsFresh=false; if(grow&&anim) animH(h0,nav.offsetHeight); };
-    if(!S.regsCollapsed && anim){
-      const on=nav.querySelector(".reg.on"); let h1=nav.offsetHeight;
-      if(on){ const c=nav.cloneNode(false); c.removeAttribute("id"); c.className=""; c.style.cssText="position:absolute;visibility:hidden;pointer-events:none;width:"+nav.offsetWidth+"px"; c.innerHTML=on.outerHTML; nav.parentNode.appendChild(c); h1=c.offsetHeight; c.remove(); }
-      S.regsBusy=true; nav.classList.add("closing"); animH(nav.offsetHeight,h1);
-      setTimeout(()=>{ S.regsBusy=false; clr(); flip(false); },450); return;
+    const relY=(el)=>{ if(!el) return 0; const nr=nav.getBoundingClientRect(), er=el.getBoundingClientRect(), z=nav.offsetWidth?nr.width/nav.offsetWidth:1; return (er.top-nr.top)/z; };
+    const expanding=S.regsCollapsed;
+    const dur=expanding?680:500, ease="cubic-bezier(.16,1,.3,1)";
+    clearTimeout(nav._ht); clearTimeout(nav._ft);
+    nav.style.height=nav.style.transition=nav.style.overflow="";
+    nav.classList.remove("fresh","closing");
+    if(!anim){
+      S.regsCollapsed=!S.regsCollapsed;
+      try{ localStorage.setItem("regsCollapsed", S.regsCollapsed?"1":"0"); }catch{}
+      renderSide(); REG_IND.refresh(); return;
     }
-    flip(true); return;
+    if(!expanding){   // THU GỌN: giữ nguyên DOM trong lúc kéo chiều cao lên -> vùng bị che & mờ dần tới đâu mất tới đó
+      const h0=nav.offsetHeight, on0=nav.querySelector(".reg.on"), y0=relY(on0);
+      let h1=on0 ? on0.offsetHeight : 0;
+      if(on0){ const cs=getComputedStyle(on0); h1 += (parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0); }
+      const totalRegs=nav.querySelectorAll(".reg").length;
+      const rt=$("regTitle");
+      if(rt){
+        rt.classList.add("collapsed"); rt.setAttribute("aria-expanded","false");
+        let sm=rt.querySelector(":scope>small");
+        if(!sm){ sm=document.createElement("small"); const car=rt.querySelector(":scope>.car"); rt.insertBefore(sm, car||null); }
+        sm.textContent=String(totalRegs);
+        const sp=rt.querySelector(":scope>span:not(.tickc)");
+        if(sp) rt._sig=sp.textContent+"|"+totalRegs;
+      }
+      if(on0 && y0>0.5) REG_IND.glide(y0, dur, ease, 0);
+      S.regsBusy=true;
+      nav.classList.add("closing");
+      if(on0 && y0>0.5){
+        on0.style.transition=`transform ${dur}ms ${ease}`;
+        on0.style.transform=`translate3d(0,${(-y0).toFixed(2)}px,0)`;
+      }
+      nav.style.overflow="hidden";
+      nav.style.height=h0+"px";
+      void nav.offsetHeight;
+      nav.style.transition=`height ${dur}ms ${ease}`;
+      nav.style.height=h1+"px";
+      nav._ht=setTimeout(()=>{
+        S.regsBusy=false;
+        S.regsCollapsed=true;
+        try{ localStorage.setItem("regsCollapsed","1"); }catch{}
+        nav.style.height=nav.style.transition=nav.style.overflow="";
+        nav.classList.remove("closing");
+        nav.querySelectorAll(".reg:not(.on)").forEach(el=>el.remove());
+        if(on0){ on0.style.transition="none"; on0.style.transform=""; void on0.offsetHeight; on0.style.transition=""; }
+        nav._h=nav._k=null;
+        const indEl=nav.querySelector(".regind"); if(indEl) indEl.style.transition="";
+        REG_IND.refresh();
+      }, dur+30);
+      return;
+    }
+    // MỞ RỘNG: FLIP thẻ đang chọn + viền trượt xuống, các vùng còn lại hiện theo nhịp sóng
+    const h0=nav.offsetHeight, y0=relY(nav.querySelector(".reg.on"));
+    S.regsCollapsed=false;
+    try{ localStorage.setItem("regsCollapsed","0"); }catch{}
+    renderSide();
+    const h1=nav.offsetHeight, on1=nav.querySelector(".reg.on"), y1=relY(on1);
+    REG_IND.glide(y0, dur, ease);
+    S.regsBusy=true;
+    nav.classList.add("fresh");
+    const dy=y0-y1;
+    if(on1 && Math.abs(dy)>0.5){
+      on1.style.transition="none";
+      on1.style.transform=`translate3d(0,${dy.toFixed(2)}px,0)`;
+      void on1.offsetHeight;
+      on1.style.transition=`transform ${dur}ms ${ease}`;
+      on1.style.transform="translate3d(0,0,0)";
+    }
+    nav.style.overflow="hidden";
+    nav.style.height=h0+"px";
+    void nav.offsetHeight;
+    nav.style.transition=`height ${dur}ms ${ease}`;
+    nav.style.height=h1+"px";
+    nav._ht=setTimeout(()=>{
+      S.regsBusy=false;
+      nav.style.height=nav.style.transition=nav.style.overflow="";
+      if(on1){ on1.style.transition=on1.style.transform=""; }
+      const indEl=nav.querySelector(".regind"); if(indEl) indEl.style.transition="";
+      REG_IND.refresh();
+    }, dur+30);
+    nav._ft=setTimeout(()=>nav.classList.remove("fresh"), 1150);
+    return;
   }
   const nav0 = S.region+"|"+S.kind;   // ghi TRƯỚC khi đổi: để nhận ra người dùng bấm trúng đúng vùng/loại đang xem
   if(b.dataset.l){ if(S.collab) return;   // đang ở collab: tiếng Việt đã khóa cứng (nút đổi không được vẽ) - chốt an toàn
@@ -1801,7 +2053,7 @@ function swapRender(side){
     return;
   }
   swapRender.r=requestAnimationFrame(()=>{
-    try{ render(); } finally {
+    try{ render(false, true); } finally {
       /* chạy lại mIn ngay trong cùng task (gỡ class -> ép tính lại style -> gắn lại) để khung hình đầu tiên
          của nội dung mới đã là khung hình đang fade, không còn frame 'lộ nguyên văn' ở giữa */
       m.classList.remove("mi"); void m.offsetWidth; m.classList.add("mi");
@@ -1866,20 +2118,25 @@ if(API){
       const redir=(r.zips||[]).filter(z=>z.redirected).map(z=>z.zip);
       // Bundle web (zip chứa zip): nói rõ file nào được bóc thành bao nhiêu gói con, kẻo tưởng app bỏ qua file đó
       const bund=(r.bundled||[]).map(b=>`📦 ${String(b.zip).replace(/\.zip$/i,"")} → ${b.inner} ${t.bundleInner}`);
-      const fails=(r.zipFailed||[]).map(z=>`⚠ ${z.zip}: ${t.zipErr[z.code]||z.code}`);
+      const zf=r.zipFailed||[], zfix=t.zipFix||{};
+      const fails=zf.map(z=>`${z.zip}: ${t.zipErr[z.code]||z.code}`);
       const m=[];
       if(redir.length) m.push(`↗ ${cut(redir,2)} ${t.redirected}`);
       bund.slice(0,2).forEach(x=>m.push(x)); if(bund.length>2) m.push(`📦 +${bund.length-2}`);
-      fails.slice(0,3).forEach(x=>m.push(x)); if(fails.length>3) m.push(`⚠ +${fails.length-3}`);
+      fails.slice(0,3).forEach(x=>m.push(x)); if(fails.length>3) m.push(`+${fails.length-3}`);
       if(r.added.length) m.push(`${t.added}: ${cut(r.added,3)}`);
       if(r.updated.length) m.push(`${t.updated}: ${cut(r.updated,3)}`);
       if(r.failed.length) m.push(`${t.failed}: ${cut(r.failed,3)}`);
+      const firstCode = zf.length ? zf[0].code : null;
+      const hint = firstCode ? (zfix[firstCode] || "") : "";
       // Nhảy tới nơi vừa nhập (chỉ khi cùng ngôn ngữ đang xem, vì ngôn ngữ cũng là ngôn ngữ giao diện)
       const hit = [...(r.zips||[])].reverse().find(z=>!z.lang || z.lang===S.lang);
       if(hit){ S.region=hit.region; S.kind=hit.kind; }
       // Tiêu đề = hành động ("Đã nhập gói dữ liệu: 11"); không có gói zip nào thành công thì dòng đầu (lỗi / file lẻ) làm tiêu đề
-      const title = rows.length ? `${t.imp}: ${rows.length}` : (m.shift()||"");
-      toast({title, rows, detail:m.join("\n"), compact:true}, false, rows.length ? "ok" : undefined); reload();
+      const onlyFail = !rows.length && !r.added.length && !r.updated.length && zf.length>0;
+      const title = rows.length ? `${t.imp}: ${rows.length}` : onlyFail ? zf[0].zip : (m.shift()||"");
+      const detail = onlyFail ? ([t.zipErr[zf[0].code]||zf[0].code].concat(fails.slice(1,3), zf.length>3?[`+${zf.length-3}`]:[]).join("\n")) : m.join("\n");
+      toast({title, rows, detail, hint, compact:true}, false, rows.length ? "ok" : onlyFail ? "err" : undefined); reload();
     });
   });
   document.addEventListener("keydown",e=>{
@@ -1896,10 +2153,10 @@ if(API){
   $("openData").hidden=false; window.splashLog&&splashLog("connect launcher api");
   /* khởi động nhanh: vẽ ngay từ danh sách file đã lưu lần trước, quét thật chạy nền rồi chỉ vẽ lại nếu có thay đổi */
   let cached = false;
-  try{ const c=localStorage.getItem("ecScan"); if(c){ const csh=normScan(JSON.parse(c)); _scanKey=c; setWorlds(csh); ensureSel(); render(); cached=true; window.splashLog&&splashLog("restore cached index"); } }catch(e){}
+  try{ const c=localStorage.getItem(scanCacheKey()); if(c){ const csh=normScan(JSON.parse(c)); _scanKey=c; setWorlds(csh); ensureSel(); render(); cached=true; window.splashLog&&splashLog("restore cached index"); } }catch(e){}
   // Có index lưu sẵn -> chờ đồng bộ xong build ui rồi tắt màn khởi động NGAY, không bắt người dùng chờ quét lại
   if(cached) queueMicrotask(()=>window.splashHide&&splashHide());
-  reload().then(()=>{ window.splashLog&&splashLog("scan data files"); try{ if(_scanKey) localStorage.setItem("ecScan",_scanKey); }catch(e){} }).finally(()=>{ if(!cached) window.splashHide&&splashHide(); });
+  reload().then(()=>{ window.splashLog&&splashLog("scan data files"); try{ if(_scanKey) localStorage.setItem(scanCacheKey(),_scanKey); }catch(e){} }).finally(()=>{ if(!cached) window.splashHide&&splashHide(); });
   /* Quét lại khi quay lại app, nhưng ĐỢI cửa sổ vẽ xong đã: data:scan chạy đồng bộ trong tiến trình chính, nếu chạy ngay lúc focus (vd. mở lại từ thu nhỏ) thì cửa sổ bị đơ và hiện khung TRẮNG */
   { let _ft=0; window.addEventListener("focus",()=>{ clearTimeout(_ft); _ft=setTimeout(()=>{ if(!document.hidden && Date.now()-_lastScanAt>=15000) reload(); },1200); }); }
   if(API.syncList) $("syncBtn").hidden=false;
@@ -1932,6 +2189,7 @@ if(API){
   { const sv=$("syncView"); let _sqt=0;
     if(sv) sv.addEventListener("input",e=>{ const q=e.target; if(!q || q.id!=="syq") return; SY.q=q.value; clearTimeout(_sqt); _sqt=setTimeout(()=>renderSync(),140); }); }
   if(API.onSync) API.onSync(ev=>{
+    if(!ev.collab && ev.channel && ev.channel!==CHANNEL) return;
     const t=UI[S.lang];
     if(ev.phase==="checking" || ev.phase==="downloading"){ if(!!ev.collab!==!!SYNC.collab) return; SYNC.prog=ev; updProg(); return; }
     if(ev.phase==="done"){
@@ -1942,15 +2200,22 @@ if(API){
         const fm=fl.map(f=>`⚠ ${f.name}: ${f.error}`), fshow=fm.slice(0,5); if(fm.length>5) fshow.push(`… +${fm.length-5}`);
         if(up.length) toast({title:`${t.syncDone}: ${up.length}`, items:up, detail:fshow.join("\n")}, false, fl.length?"err":undefined);
         else toast({title:fshow[0], detail:fshow.slice(1).join("\n")}, false, "err");
-        reload();
       }
-      if(syncOpen() && !SYNC.busy && !!ev.collab===!!SYNC.collab) syncRefresh(false);
+      const didRefresh = syncOpen() && !SYNC.busy && !!ev.collab===!!SYNC.collab;
+      if(didRefresh){ const pr=syncRefresh(false); if(up.length || fl.length) Promise.resolve(pr).finally(()=>setTimeout(reload,250)); }
+      else if(up.length || fl.length) reload();
     }
   });
   if(API.onAppUpdate){ API.onAppUpdate(auEvent); API.appUpdateState().then(auEvent); }
   syncToolSw();
   $("gear").hidden=false; Promise.all([API.uniGet("uni"), API.uniGet("waku")]).then(([u,w])=>{ UNI=u; DIRS.uni=u; DIRS.waku=w; if(TOOL!=="anti" && !DIRS[TOOL].exists) autoLinkDir(TOOL); }); }
 render();
+// Giải mã trước icon vùng đất (.rico) lúc mới mở để lần cuộn sidebar đầu tiên không khựng vì decode PNG mask
+setTimeout(()=>{ try{ document.querySelectorAll("#regs .rico").forEach(el=>{ const m=getComputedStyle(el).getPropertyValue("--m").match(/data:image\/[^"')]+/); if(m){ const im=new Image(); im.src=m[0]; if(im.decode) im.decode().catch(()=>{}); } }); }catch{} }, 0);
+// Báo tương tác cuộn/kéo về main process để slicer tạm nhường CPU khi data:scan đang chạy nền lúc mới vào app
+if(API && API.uiBeat){ let lastBeat=0; const beat=()=>{ const now=Date.now(); if(now-lastBeat<180) return; lastBeat=now; API.uiBeat(); };
+  window.addEventListener("wheel",beat,{passive:true}); window.addEventListener("pointerdown",beat,{passive:true});
+  const side=document.querySelector("aside"); if(side) side.addEventListener("scroll",beat,{passive:true}); }
 if(window.splashLog){ if(!API) splashLog("launcher api","n/a"); splashLog("build ui"); }
 if(!API && window.splashHide) splashHide();
 
